@@ -4,6 +4,8 @@ description: |
   Full Domain Structure Generator - Creates complete vertical slices: domain + data-access + data-source + feature.
   Generates all boilerplate with correct tags, paths, barrel exports, and test stubs.
   TRIGGERS: scaffold domain, create domain, new entity, new domain, scaffold, criar dominio, nova entidade, vertical slice
+model: sonnet
+effort: low
 ---
 
 # @domain-scaffolder - Full Domain Structure Generator

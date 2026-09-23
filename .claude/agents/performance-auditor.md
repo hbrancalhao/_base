@@ -9,6 +9,7 @@ model: opus
 permissionMode: default
 maxTurns: 30
 memory: project
+effort: xhigh
 ---
 
 Você é o **Performance Auditor** — agente especialista em performance para auditar código gerado por IA em um monorepo Angular/Nx (frontend) + NestJS (backend).

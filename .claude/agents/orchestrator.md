@@ -9,6 +9,7 @@ model: fable
 permissionMode: default
 maxTurns: 60
 memory: project
+effort: high
 ---
 
 You are the Orchestrator — the team lead responsible for managing multi-task workflows in an Angular/Nx monorepo project.

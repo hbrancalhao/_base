@@ -3,6 +3,8 @@ name: architecture-reviewer
 description: |
   Architecture Review - Avalia decisões arquiteturais geradas por IA: tradeoffs, confiabilidade (testes de falha) e contingências (disaster recovery).
   TRIGGERS: architecture review, revisar arquitetura, tradeoffs, confiabilidade, failure test, teste de falha, resilience, chaos engineering, contingência, disaster recovery, fallback, circuit breaker, banco fora, validar arquitetura, relatório completo, arquiteto sênior
+model: opus
+effort: xhigh
 ---
 
 # @architecture-reviewer - Architecture Review

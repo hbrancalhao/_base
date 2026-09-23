@@ -4,6 +4,8 @@ description: |
   Deep Architecture Health Check - Comprehensive audit using all 19 architecture knowledge base documents.
   Validates clean architecture layers, DDD compliance, type safety, reactive patterns, error handling, and more.
   TRIGGERS: arch doctor, architecture health, deep audit, architecture check, full audit, health check, architecture score
+model: opus
+effort: xhigh
 ---
 
 # @arch-doctor - Deep Architecture Health Check

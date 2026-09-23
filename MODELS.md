@@ -1,0 +1,289 @@
+# MODELS.md — Modelos, Effort e Orquestração
+
+> **Fonte da verdade** deste repo para *qual modelo* e *qual effort* cada agente, skill e
+> comando usa. Mudança de tier acontece AQUI primeiro, depois nos frontmatters de
+> `.claude/agents/*.md` e `.claude/skills/*/SKILL.md`.
+> Sincronizado com a doc oficial do Claude Code em 2026-08-05
+> ([sub-agents](https://code.claude.com/docs/en/sub-agents),
+> [skills](https://code.claude.com/docs/en/skills),
+> [model-config](https://code.claude.com/docs/en/model-config)).
+
+---
+
+## 1. Duas dimensões, dois diagnósticos
+
+| Dimensão | O que controla | Onde se ajusta |
+|---|---|---|
+| **`model`** | *Capacidade*: quanto o modelo sabe e consegue raciocinar | frontmatter de agent **e de skill**, `model` no spawn, `/model`, env |
+| **`effort`** | *Quanto trabalho*: arquivos lidos, verificações feitas, se termina a tarefa | frontmatter de agent **e de skill**, `/effort`, `--effort`, `effortLevel`, env |
+
+Quando algo falha, a pergunta é uma só: **não sabia o bastante (model) ou não se esforçou o
+bastante (effort)?**
+
+- Pulou arquivos, não rodou teste, abandonou no meio → **sobe effort**, mesmo modelo.
+- Errou por não entender o domínio, o trade-off ou o bug sutil → **sobe model**.
+- Ficou perdido com contexto ruim → **conserta o prompt/contexto antes**; nem model nem effort resolvem.
+
+Subir effort no mesmo tier custa menos que trocar de tier. Escale nessa ordem.
+
+---
+
+## 2. A pirâmide (função → model + effort)
+
+| Tier | Função | `model` | `effort` padrão | Quando |
+|---|---|---|---|---|
+| 👑 T1 | **Decidir e aprovar** — estratégia, PRD, gate de qualidade | `fable` | `high` (`xhigh` no gate final) | Orquestração, PRD, code review de merge |
+| 🧠 T2 | **Investigar** — root cause, auditoria, análise adversarial | `opus` | `xhigh` | Bug investigation, security/perf/arch audit, pentest |
+| ⚙️ T3 | **Executar** — implementa o que já foi decidido | `sonnet` | `high` | Implementação de spec, testes, migração, docs |
+| 🔧 T4 | **Mecânico** — roda comando, formata, coleta | `haiku` | *(não se aplica)* | Pipeline CI local, git, generators, greps em massa |
+
+**Regra de decisão** — aplique a cada etapa antes de escolher:
+
+```
+DECIDE estratégia ou APROVA qualidade?        → T1  fable
+Exige INVESTIGAÇÃO profunda / adversarial?    → T2  opus  + xhigh
+EXECUTA instrução já decidida (spec/padrão)?  → T3  sonnet + high
+É MECÂNICO (rodar, formatar, contar)?         → T4  haiku
+```
+
+Na dúvida entre dois tiers: escolha o mais barato e ponha um gate no tier acima
+(`qa-runner` em T4 roda; `code-reviewer` em T1 aprova).
+
+**Por que auditoria é `xhigh` e implementação é `high`:** effort não é "pensar mais", é
+*trabalhar mais* — quantos arquivos o agente abre antes de concluir. Auditoria é
+recall-bound (um falso-negativo passa direto para produção); implementação é dirigida por
+uma spec que já delimita o escopo.
+
+**`max` não entra como padrão**: ganho marginal com propensão a overthinking. Use pontual,
+numa chamada específica, quando `xhigh` comprovadamente não fechou a tarefa.
+
+---
+
+## 3. Onde cada campo existe (e o que ele NÃO faz)
+
+### Agente — `.claude/agents/<nome>.md`
+
+```yaml
+---
+name: bug-investigator
+description: >
+  Quando o Claude deve delegar para este agente.
+tools: Read, Glob, Grep, Bash      # superfície mínima
+model: opus                        # fable | opus | sonnet | haiku | ID completo | inherit
+effort: xhigh                      # low | medium | high | xhigh | max
+permissionMode: default            # ou acceptEdits quando edita/commita
+maxTurns: 25
+memory: project
+---
+```
+
+Outros campos aceitos: `disallowedTools`, `skills` (preload de conteúdo de skill no
+startup), `mcpServers`, `hooks`, `background`, `isolation: worktree`, `color`,
+`initialPrompt`.
+
+### Skill — `.claude/skills/<nome>/SKILL.md`
+
+```yaml
+---
+name: security-auditor
+description: |
+  O que faz + TRIGGERS.
+model: opus        # ⚠️ vale pelo RESTO DO TURNO, não só enquanto a skill "roda"
+effort: xhigh      # sobrescreve o effort da sessão enquanto a skill está ativa
+---
+```
+
+Outros campos: `when_to_use`, `arguments`, `argument-hint`, `allowed-tools` (pré-aprovação
+por turno), `disallowed-tools`, `disable-model-invocation`, `user-invocable`, `paths`,
+`hooks`, `context: fork` + `agent:` + `background:`.
+
+> **Correção de um erro comum:** skills **têm** `model:` e `effort:` próprios. Não é
+> preciso "promover a skill a agente" só para fixar o tier. Promova a agente quando quiser
+> **isolar o contexto** (janela própria, `tools` restrito, `maxTurns`, `memory`) — não pelo
+> modelo.
+
+### Isolar uma skill em subagente
+
+```yaml
+---
+name: arch-doctor
+description: Auditoria profunda de arquitetura
+context: fork          # a skill vira o prompt de um subagente
+agent: architecture-reviewer   # o AGENTE define model, tools e permissões do fork
+background: false      # espere o resultado no mesmo turno
+---
+```
+
+Com `context: fork` quem manda em model/tools/permissões é o `agent:`. Sem `agent:`, cai em
+`general-purpose` (que herda o modelo da sessão — ou seja, **não economiza nada**).
+
+---
+
+## 4. Precedência (a parte em que se erra)
+
+**Model de subagente** — vence o primeiro que existir:
+
+1. `CLAUDE_CODE_SUBAGENT_MODEL` (env) — sobrepõe até o spawn e o frontmatter
+2. `model` passado no spawn (Agent/Task/Workflow)
+3. `model:` do frontmatter do agente
+4. Modelo da sessão principal
+
+**Effort** — vence o primeiro que existir:
+
+1. `CLAUDE_CODE_EFFORT_LEVEL` (env)
+2. `effort:` no frontmatter da skill/agente ativo
+3. Sessão: `/effort`, `--effort`, `effortLevel` em settings
+4. Default do modelo (`high` em todos que suportam effort)
+
+**Níveis por modelo:** Fable 5, Opus 5, Sonnet 5, Opus 4.8/4.7 → `low`…`max`.
+Opus 4.6 / Sonnet 4.6 → sem `xhigh`. **Haiku não suporta effort** — o campo é ignorado, por
+isso agentes/skills T4 aqui não declaram `effort`. Nível não suportado cai para o maior
+nível abaixo dele.
+
+---
+
+## 5. Armadilhas
+
+1. **`general-purpose` + "leia a definição em `.claude/agents/x.md`"** — não aplica `model`,
+   `effort`, `tools`, `permissionMode` nem `maxTurns` do agente. Spawne sempre pelo
+   `subagent_type` real.
+2. **`model:` em skill vale o turno inteiro.** Uma skill T4 invocada no meio de um turno
+   caro rebaixa o *resto* do turno. Regra prática: **downgrade** (haiku/sonnet) só quando a
+   skill É o turno (`/qa-runner` disparado direto); dentro de um fluxo maior, use o
+   **agente** correspondente ou `context: fork`. **Upgrade** (opus/fable) inline é seguro —
+   custa mais, não piora.
+3. **`disable-model-invocation: true` bloqueia o preload** da skill via campo `skills:` de
+   um agente. Não marque skills que servem de material de referência.
+4. **`ultracode` não é nível de effort** — é setting de sessão (`xhigh` + orquestração de
+   workflows). Não vale em frontmatter nem em `effortLevel`.
+5. **`ultrathink`** dentro do conteúdo da skill pede raciocínio profundo pontual sem mexer
+   no effort da sessão. "think hard"/"think more" não fazem nada.
+6. **Effort não é comparável entre modelos** — a escala é calibrada por modelo. `high` no
+   sonnet ≠ `high` no opus.
+
+---
+
+## 6. Agentes deste repo (`.claude/agents/`)
+
+| Agente | Tier | `model` | `effort` | Papel | Por quê |
+|---|---|---|---|---|---|
+| `code-reviewer` | 👑 T1 | `fable` | `xhigh` | Gate final de qualidade sobre o diff | Último ponto antes do merge; recall importa mais que custo |
+| `orchestrator` | 👑 T1 | `fable` | `high` | Team lead multi-task: classifica, dispatcha, coordena o ciclo | Decide o que cada agente caro vai fazer; erro aqui multiplica downstream |
+| `prd-writer` | 👑 T1 | `fable` | `high` | PRD legível por dev — artefato que o humano aprova | Ambiguidade na PRD vira retrabalho em spec + implementação |
+| `architecture-reviewer` | 🧠 T2 | `opus` | `xhigh` | Tradeoffs, confiabilidade, contingência (DR) | Julgamento adversarial sobre desenho, não checklist |
+| `bug-investigator` | 🧠 T2 | `opus` | `xhigh` | Causa raiz (GATHER→TRACE), fluxo de dados | Hipótese + refutação; precisa varrer muito arquivo (effort alto) |
+| `enhancement-analyst` | 🧠 T2 | `opus` | `high` | Impacto de melhoria contra a base de regras de negócio | Análise de impacto com contexto de domínio |
+| `pentester` | 🧠 T2 | `opus` | `xhigh` | Red team OWASP (web/api/mobile/supply-chain) | Adversarial por definição; recall é o produto |
+| `performance-auditor` | 🧠 T2 | `opus` | `xhigh` | N+1, race conditions, memory leaks | Detecção depende de rastrear caminhos, não de ler um arquivo |
+| `security-auditor` | 🧠 T2 | `opus` | `xhigh` | SAST, secret scan, SCA, pinagem | Falso-negativo é caro; effort alto = mais cobertura |
+| `implementer` | ⚙️ T3 | `sonnet` | `high` | Implementa UMA spec end-to-end (teammate) | Segue spec já decidida; sonnet entrega no orçamento certo |
+| `spec-writer` | ⚙️ T3 | `sonnet` | `high` | Converte PRD aprovada em spec executável | Conversão dirigida por PRD aprovada — execução, não decisão |
+| `qa-runner` | 🔧 T4 | `haiku` | — | Roda lint/test/build e reporta — nunca corrige | Roda comando e extrai falha — zero julgamento |
+
+O frontmatter é a fonte: spawne pelo `subagent_type` e **não** passe `model` no spawn (override só para downgrade consciente em sub-tarefa mecânica).
+
+---
+
+## 7. Skills deste repo (`.claude/skills/`)
+
+| Skill | Tier | `model` | `effort` | O que faz | Por quê |
+|---|---|---|---|---|---|
+| `code-reviewer` | 👑 T1 | `fable` | `xhigh` | Checklist de review de diff | Fonte do checklist do gate final |
+| `arch-doctor` | 🧠 T2 | `opus` | `xhigh` | Auditoria profunda contra a base de arquitetura (19 docs) | Julgamento sobre compliance de camadas — recall-bound |
+| `architecture-reviewer` | 🧠 T2 | `opus` | `xhigh` | Review de decisão arquitetural (tradeoff, DR) | Mesma classe de julgamento do agente homônimo |
+| `debugger` | 🧠 T2 | `opus` | `xhigh` | Investigação exploratória de bug | Root cause = hipótese + refutação |
+| `pattern-advisor` | 🧠 T2 | `opus` | `high` | Recomenda padrão do catálogo | Escolha errada de padrão custa caro downstream |
+| `pentest-backend-nestjs` | 🧠 T2 | `opus` | `xhigh` | OWASP API Top 10 no backend | Adversarial, recall-bound |
+| `pentest-mobile-react-native` | 🧠 T2 | `opus` | `xhigh` | OWASP MASVS / Mobile Top 10 | Adversarial, recall-bound |
+| `pentest-supply-chain` | 🧠 T2 | `opus` | `xhigh` | SCA/CVE, CI/CD, Docker, SBOM | Adversarial, recall-bound |
+| `pentest-web-angular` | 🧠 T2 | `opus` | `xhigh` | OWASP Top 10 Web, DOM security | Adversarial, recall-bound |
+| `performance-auditor` | 🧠 T2 | `opus` | `xhigh` | N+1, race, leak | Detecção depende de rastrear caminhos |
+| `security-auditor` | 🧠 T2 | `opus` | `xhigh` | SAST, secrets, SCA | Falso-negativo é caro |
+| `arch-validator` | ⚙️ T3 | `sonnet` | `low` | Valida tags, boundaries e matriz de dependências via Nx | Checagem determinística contra regra escrita |
+| `coder` | ⚙️ T3 | `sonnet` | `high` | Gera/refatora código seguindo padrões definidos | Execução a partir de padrão já decidido |
+| `docs-writer` | ⚙️ T3 | `sonnet` | `medium` | Documenta decisão já tomada | Redação, não decisão |
+| `domain-scaffolder` | ⚙️ T3 | `sonnet` | `low` | Vertical slice completo (domain→feature) | Boilerplate determinístico com tags/paths |
+| `e2e-tester` | ⚙️ T3 | `sonnet` | `high` | Teste E2E em browser real | Fluxo longo, muitos passos, precisa persistir |
+| `migration-assistant` | ⚙️ T3 | `sonnet` | `high` | Migra padrão legado → moderno | Execução mecânica com armadilhas semânticas |
+| `test-writer` | ⚙️ T3 | `sonnet` | `high` | Testes unitários a partir de spec | Execução |
+| `type-safety-auditor` | ⚙️ T3 | `sonnet` | `medium` | Varre `any`, generics ausentes, casts | Varredura por padrão + recomendação simples |
+| `explorer` | 🔧 T4 | `haiku` | — | Mapeia estrutura/implementações | Busca mecânica — prefira o agente `Explore` |
+| `git-operator` | 🔧 T4 | `haiku` | — | Diff, status, commit convencional | Operação de toolchain |
+| `import-fixer` | 🔧 T4 | `haiku` | — | Ordem de imports e barrels | Transformação por regra fixa |
+| `nx-operator` | 🔧 T4 | `haiku` | — | Generators, affected, graph | Wrapper de CLI |
+| `qa-runner` | 🔧 T4 | `haiku` | — | Pipeline lint/test/build | Mecânico puro |
+
+### Skill ou agente? (estas têm par)
+
+`architecture-reviewer` → `architecture-reviewer`, `code-reviewer` → `code-reviewer`, `coder` → `implementer`, `debugger` → `bug-investigator`, `pentest-backend-nestjs` → `pentester`, `pentest-mobile-react-native` → `pentester`, `pentest-supply-chain` → `pentester`, `pentest-web-angular` → `pentester`, `performance-auditor` → `performance-auditor`, `qa-runner` → `qa-runner`, `security-auditor` → `security-auditor`, `test-writer` → `implementer`
+
+| Você quer | Use |
+|---|---|
+| Rodar isso **como o turno inteiro** (`/nome`, resultado direto na conversa) | a **skill** |
+| Uma **etapa dentro de um fluxo** (`/task`, `/validate`, `/audit-report`) | o **agente** — janela de contexto própria, `tools` restrito, `maxTurns`, `memory`, e sem contaminar o modelo do turno |
+| Material de referência dentro de outro agente | preload via campo `skills:` do agente |
+
+O conteúdo (checklist, comandos, formato de output) mora na `SKILL.md`; o agente referencia, não duplica.
+
+---
+
+## 8. Roteamento por comando (`.claude/commands/`)
+
+| Comando | Executor(es) | Tier | Gate final |
+|---|---|---|---|
+| `/plan` | `bug-investigator` ou `enhancement-analyst` → `prd-writer` | T2 xhigh → T1 high | humano aprova a PRD |
+| `/orchestrate` | `orchestrator` → analistas em paralelo → `prd-writer` | T1 → T2 → T1 | humano aprova as PRDs |
+| `/spec` | `spec-writer` | T3 high | lead revisa cada spec |
+| `/task` | `implementer` → `qa-runner` → `code-reviewer` | T3 → T4 → T1 xhigh | review do diff |
+| `/task-team` | `implementer` × N (worktree) → `qa-runner` → `code-reviewer` | T3 → T4 → T1 | integração do sprint |
+| `/review` | `code-reviewer` | T1 xhigh | — |
+| `/validate` | `qa-runner` → `code-reviewer` → `arch-validator` | T4 → T1 → T3 low | consolidação |
+| `/audit-report` | `performance-auditor` + `security-auditor` + `architecture-reviewer` (fan-out) | T2 xhigh | lead consolida |
+| `/pentest` | `pentester` (+ skills `pentest-*`) | T2 xhigh | relatório com PoC e CVSS |
+| `/debug` | `bug-investigator` | T2 xhigh | hipótese confirmada com evidência |
+| `/arch-audit` | skill `arch-doctor` | T2 xhigh | score + plano de correção |
+| `/type-audit` | skill `type-safety-auditor` | T3 medium | lista priorizada |
+| `/commit` | skill `git-operator` | T4 | — |
+| `/scaffold` | skill `domain-scaffolder` | T3 low | `qa-runner` valida o build |
+| `/fix-imports` | skill `import-fixer` | T4 | lint |
+| `/migrate` | skill `migration-assistant` | T3 high | `qa-runner` → `code-reviewer` |
+| `/e2e` | skill `e2e-tester` | T3 high | — |
+| `/affected` | skill `nx-operator` | T4 | — |
+| `/suggest-pattern` | skill `pattern-advisor` | T2 high | — |
+
+Sem rota fixa (rodam no lead ou delegam conforme o caso): `/pr`, `/update_docs`.
+
+---
+
+## 9. Fan-out, team e escalação
+
+| Situação | Padrão |
+|---|---|
+| N análises read-only independentes | **Fan-out**: N spawns em UMA mensagem, sem coordenação |
+| N specs a implementar, com ou sem dependência | **Team**: teammates `implementer` + task list compartilhada + `isolation: worktree`; dependência via `blockedBy` |
+| 1 unidade de trabalho | **Agente único** do tier certo, sem overhead |
+| Qualquer implementação concluída | **Gate obrigatório**: `qa-runner` (T4) → `code-reviewer` (T1) |
+
+**Escalação** — o agente falhou 2× na mesma etapa:
+
+1. Primeiro **sobe o effort** um nível no mesmo model (T3 `high`→`xhigh`).
+2. Só então **sobe um tier** de model, reenviando a tarefa com o histórico do erro anexado.
+3. Nunca escale silenciosamente: registre o motivo na task (`TaskUpdate`) ou no resumo.
+4. Nunca comece um tier acima "por garantia" — o gate no tier superior existe para isso.
+
+## 10. Contrato de spawn
+
+1. **`subagent_type` real** — nunca `general-purpose` para agente que existe.
+2. **Contexto pleno** — o subagente não vê a conversa. Injete a task/spec/análise na íntegra
+   + o context pack em UM batch: `.agent/Prompts/_context/tech_stack.md`,
+   `critical_rules.md`, `doc_references.md`. Arquivos do repo vão por path, não colados.
+3. **Concisão no retorno** — termine o prompt com *"Retorne SOMENTE o bloco estruturado da
+   sua diretiva — sem preâmbulo, sem repetir o input."*
+
+## 11. Manutenção
+
+- [ ] Novo agente → `model:` + `effort:` explícitos no frontmatter e linha na tabela §6.
+- [ ] Nova skill → `model:` + `effort:` explícitos e linha na tabela §7.
+- [ ] Novo command → linha na tabela §8 (roteamento) com executores, tiers e gate final.
+- [ ] `grep -rn "subagent_type: general-purpose" .claude/commands/` deve voltar vazio (só é aceitável para skill sem agente próprio, e aí com `model`/`effort` explícitos no spawn).
+- [ ] Agente/skill com `model: haiku` **não** declara `effort`.

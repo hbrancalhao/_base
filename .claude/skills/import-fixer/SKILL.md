@@ -4,6 +4,7 @@ description: |
   Import Organization Enforcer - Detects and auto-fixes import order violations and barrel imports.
   Enforces Angular > third-party > PrimeNG > shared > local grouping and direct imports over barrels.
   TRIGGERS: fix imports, import order, organize imports, barrel imports, import groups, corrigir imports
+model: haiku
 ---
 
 # @import-fixer - Import Organization Enforcer

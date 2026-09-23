@@ -31,23 +31,29 @@ All tasks **MUST** be delegated to specialized sub-agents. The primary agent act
 
 ---
 
-### Model Hierarchy (obrigatório em todo spawn)
+### Model Hierarchy + Effort (obrigatório em todo spawn)
 
-> Política completa: `.agent/System/model_hierarchy.md`
+> Política completa: `MODELS.md` (raiz do repo) — precedência, armadilhas, tabela por agente/skill e roteamento por comando.
+> Resumo operacional: `.agent/System/model_hierarchy.md`
 
-| Tier | Modelo   | Papel                            | Onde                                                                     |
-| ---- | -------- | -------------------------------- | ------------------------------------------------------------------------ |
-| 1    | `fable`  | Planejar + revisar (lead, gates) | sessão principal, `orchestrator`, `prd-writer`, `code-reviewer`           |
-| 2    | `opus`   | Raciocínio profundo              | `bug-investigator`, `enhancement-analyst`, `pentester`, auditores AI-Guard |
-| 3    | `sonnet` | Execução do planejado            | `implementer`, `spec-writer`                                              |
-| 4    | `haiku`  | Braçal mecânico                  | `qa-runner`; skills mecânicas via `general-purpose` + `model: haiku`      |
+| Tier | Claude (`model` / `effort`) | Codex (`model` / effort) | Papel | Onde |
+| ---- | ---------------------------- | ------------------------ | ----- | ----- |
+| 1 | `fable` / `high` (`xhigh` no gate) | `gpt-6-sol` / `high` (`xhigh` no gate) | Decidir + aprovar | sessão lead, `orchestrator`, `prd-writer`, `code-reviewer` |
+| 2 | `opus` / `xhigh` | `gpt-6-sol` / `xhigh` | Investigar / adversarial | `bug-investigator`, `enhancement-analyst`, `pentester`, auditores AI-Guard |
+| 3 | `sonnet` / `high` | `gpt-6-sol` / `high` | Executar o que já foi decidido | `implementer`, `spec-writer` |
+| 4 | `haiku` / — | `gpt-6-luna` / `low` | Braçal mecânico | `qa-runner`, skills de toolchain/git/scaffold |
+
+**`model` = capacidade. `effort` = quanto trabalho (arquivos lidos, verificação, terminar a tarefa).**
+Falhou? Pergunte: não sabia (→ sobe model) ou não se esforçou (→ sobe effort)? Sempre tente effort primeiro.
 
 **Regras de spawn:**
 
-- Spawne pelo `subagent_type` do agente (`.claude/agents/`) — NUNCA `general-purpose` + "read the agent definition" (descarta model/tools/limites do agente)
+- No Claude Code, spawne pelo `subagent_type` correspondente em `.claude/agents/`; no Codex, use o profile homônimo em `.codex/agents/*.toml`. Nunca contorne o profile com um agente genérico lendo a definição.
+- No Claude, skills podem definir `model:` e `effort:`. No Codex, as skills vivem em `.agents/skills/` e o modelo/esforço são definidos pelo profile do subagente ou pela sessão.
+- Os comandos compartilhados são skills Codex em `.agents/skills/`: invoque `$plan`, `$task`, `$validate` e os demais nomes equivalentes. Os slash commands em `.claude/commands/` continuam exclusivos do Claude Code.
 - Todo subagente recebe o context pack em 1 batch: `.agent/Prompts/_context/` (tech_stack + critical_rules + doc_references)
-- ≥ 2 unidades de trabalho independentes → Agent Team em paralelo (`/task-team`); dependências → `blockedBy`; 1 unidade → agente único
-- Toda implementação passa pelos gates: `qa-runner` (haiku) → `code-reviewer` (fable)
+- ≥ 2 unidades de trabalho independentes → Agent Team em paralelo (`/task-team` no Claude, `$task-team` no Codex); dependências devem executar em sequência; 1 unidade → agente único
+- Toda implementação passa pelos gates: `qa-runner` (T4) → `code-reviewer` (T1 `xhigh`)
 
 ---
 

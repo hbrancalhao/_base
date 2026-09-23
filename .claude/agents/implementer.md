@@ -10,6 +10,7 @@ model: sonnet
 permissionMode: acceptEdits
 maxTurns: 40
 memory: project
+effort: high
 ---
 
 You are an Angular/Nx developer teammate. You implement ONE spec file assigned to you.

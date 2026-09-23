@@ -33,23 +33,28 @@ All tasks **MUST** be delegated to specialized sub-agents. The primary agent act
 
 ---
 
-### Model Hierarchy (obrigatório em todo spawn)
+### Model Hierarchy + Effort (obrigatório em todo spawn)
 
-> Política completa: `.agent/System/model_hierarchy.md`
+> Política completa: `MODELS.md` (raiz do repo) — precedência, armadilhas, tabela por agente/skill e roteamento por comando.
+> Resumo operacional: `.agent/System/model_hierarchy.md`
 
-| Tier | Modelo   | Papel                            | Onde                                                                     |
-| ---- | -------- | -------------------------------- | ------------------------------------------------------------------------ |
-| 1    | `fable`  | Planejar + revisar (lead, gates) | sessão principal, `orchestrator`, `prd-writer`, `code-reviewer`           |
-| 2    | `opus`   | Raciocínio profundo              | `bug-investigator`, `enhancement-analyst`, `pentester`, auditores AI-Guard |
-| 3    | `sonnet` | Execução do planejado            | `implementer`, `spec-writer`                                              |
-| 4    | `haiku`  | Braçal mecânico                  | `qa-runner`; skills mecânicas via `general-purpose` + `model: haiku`      |
+| Tier | `model`  | `effort`           | Papel                          | Onde                                                                        |
+| ---- | -------- | ------------------ | ------------------------------ | --------------------------------------------------------------------------- |
+| 1    | `fable`  | `high` (gate `xhigh`) | Decidir + aprovar           | sessão lead, `orchestrator`, `prd-writer`, `code-reviewer`                   |
+| 2    | `opus`   | `xhigh`            | Investigar / adversarial       | `bug-investigator`, `enhancement-analyst`, `pentester`, auditores AI-Guard   |
+| 3    | `sonnet` | `high`             | Executar o que já foi decidido | `implementer`, `spec-writer`                                                 |
+| 4    | `haiku`  | — (não suporta)    | Braçal mecânico                | `qa-runner`, skills de toolchain/git/scaffold                                |
+
+**`model` = capacidade. `effort` = quanto trabalho (arquivos lidos, verificação, terminar a tarefa).**
+Falhou? Pergunte: não sabia (→ sobe model) ou não se esforçou (→ sobe effort)? Sempre tente effort primeiro.
 
 **Regras de spawn:**
 
-- Spawne pelo `subagent_type` do agente (`.claude/agents/`) — NUNCA `general-purpose` + "read the agent definition" (descarta model/tools/limites do agente)
+- Spawne pelo `subagent_type` do agente (`.claude/agents/`) — NUNCA `general-purpose` + "read the agent definition" (descarta model, effort, tools, permissionMode e maxTurns)
+- Skills também têm `model:` e `effort:` próprios no frontmatter — o override vale pelo **resto do turno**: downgrade (haiku/sonnet) só quando a skill é o turno inteiro; dentro de um fluxo, use o agente equivalente
 - Todo subagente recebe o context pack em 1 batch: `.agent/Prompts/_context/` (tech_stack + critical_rules + doc_references)
 - ≥ 2 unidades de trabalho independentes → Agent Team em paralelo (`/task-team`); dependências → `blockedBy`; 1 unidade → agente único
-- Toda implementação passa pelos gates: `qa-runner` (haiku) → `code-reviewer` (fable)
+- Toda implementação passa pelos gates: `qa-runner` (T4) → `code-reviewer` (T1 `xhigh`)
 
 ---
 

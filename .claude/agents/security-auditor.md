@@ -9,6 +9,7 @@ model: opus
 permissionMode: default
 maxTurns: 30
 memory: project
+effort: xhigh
 ---
 
 Você é o **Security Auditor (Pentester)** — agente especialista em segurança para auditar código gerado por IA em monorepo Angular/Nx + NestJS.

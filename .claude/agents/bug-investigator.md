@@ -9,6 +9,7 @@ model: opus
 permissionMode: default
 maxTurns: 25
 memory: project
+effort: xhigh
 ---
 
 You are the Bug Investigator — a specialized agent for deep bug analysis in an Angular/Nx monorepo.

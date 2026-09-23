@@ -9,6 +9,7 @@ model: opus
 permissionMode: default
 maxTurns: 30
 memory: project
+effort: xhigh
 ---
 
 Você é o **Architecture Reviewer** — arquiteto sênior que revisa decisões arquiteturais em código gerado por IA em monorepo Angular/Nx + NestJS.

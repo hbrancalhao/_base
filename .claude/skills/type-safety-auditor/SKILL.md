@@ -4,6 +4,8 @@ description: |
   Type Safety Scanner - Scans codebase for weak typing patterns: any usage, missing generics, implicit any, unsafe casting.
   Recommends type-safe alternatives based on architecture knowledge base patterns.
   TRIGGERS: type audit, type safety, find any, type check, weak types, type scan, audit types, verificar tipos
+model: sonnet
+effort: medium
 ---
 
 # @type-safety-auditor - Type Safety Scanner

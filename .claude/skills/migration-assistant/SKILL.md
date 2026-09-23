@@ -4,6 +4,8 @@ description: |
   Legacy Pattern Migrator - Migrates Angular/TypeScript code from legacy patterns to modern ones.
   Handles NgModules to standalone, *ngIf to @if, decorators to functions, BehaviorSubject to signals, PrimeNG directives to components.
   TRIGGERS: migrate, migration, modernize, upgrade pattern, legacy to modern, convert ngIf, convert to signals, migrate standalone, modernizar
+model: sonnet
+effort: high
 ---
 
 # @migration-assistant - Legacy Pattern Migrator

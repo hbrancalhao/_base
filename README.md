@@ -2,7 +2,7 @@
 
 Template de Nx Workspace pré-configurado para desenvolvimento assistido por IA.
 
-Clone, escolha seu framework, e tenha tudo pronto para usar com Claude Code ou qualquer outro agente.
+Clone, escolha seu framework, e tenha tudo pronto para usar com Claude Code e Codex, com o mesmo contexto e workflow.
 
 ---
 
@@ -27,24 +27,19 @@ Arquitetura de libs documentada com:
 | `firecrawl` | Web scraping |
 | `angular-cli` | Operações Angular CLI |
 | `primeng` | Docs PrimeNG |
+| `openaiDeveloperDocs` | Documentação oficial atual de Codex e OpenAI |
 
-### Commands Customizados
+### Workflows compartilhados
 
-| Command | Propósito |
-|---------|-----------|
-| `/plan` | Planeja uma task (WORK-xxxx) com investigação e criação de DEV_PRD |
-| `/orchestrate` | Orquestra multiplas tasks em paralelo (classificação, análise, PRDs) |
-| `/spec` | Converte DEV_PRDs aprovadas em specs executáveis |
-| `/task` | Implementa uma spec seguindo padrões |
-| `/task-team` | Implementa multiplas specs em paralelo via Agent Teams |
-| `/review` | Code review automatizado |
-| `/validate` | Roda lint, test, build |
-| `/commit` | Gera commit convencional |
-| `/debug` | Investigação de bugs |
-| `/e2e` | Testes E2E |
-| `/pr` | Cria/revisa PRs |
-| `/affected` | Análise de impacto |
-| `/audit-report` | **AI-Guard**: roda performance + segurança + arquitetura em paralelo |
+| Propósito | Claude Code | Codex |
+|---------|-------------|-------|
+| Planejar uma task | `/plan` | `$plan` |
+| Orquestrar múltiplas tasks | `/orchestrate` | `$orchestrate` |
+| Gerar specs | `/spec` | `$spec` |
+| Implementar uma ou várias specs | `/task`, `/task-team` | `$task`, `$task-team` |
+| Revisar e validar | `/review`, `/validate` | `$review`, `$validate` |
+| Operações auxiliares | `/commit`, `/debug`, `/e2e`, `/pr`, `/affected` | `$commit`, `$debug`, `$e2e`, `$pr`, `$affected` |
+| AI-Guard completo | `/audit-report` | `$audit-report` |
 
 ### Hooks Automatizados
 
@@ -67,6 +62,13 @@ Arquitetura de libs documentada com:
 ├── prd-writer.md             → Cria DEV_PRDs legíveis para review
 ├── spec-writer.md            → Converte PRDs em specs executáveis
 └── implementer.md            → Teammate que implementa 1 spec end-to-end
+
+.codex/agents/                → Perfis TOML equivalentes para subagentes Codex
+└── mesmos papéis e context pack de `.claude/agents/`
+
+.agents/skills/               → Skills nativas do Codex
+├── 24 skills especializadas compartilhadas
+└── 21 workflows equivalentes aos commands do Claude, invocados com `$nome`
 
 .agent/Agents/                → 15+ sub-agentes de desenvolvimento
 ├── @coder, @test-writer, @docs-writer
@@ -144,16 +146,16 @@ pnpm install
 
 ```bash
 # De dentro do projeto alvo (auto-detecta _base)
-.claude/hooks/setup.sh --update
+.codex/hooks/setup.sh --update
 
 # Preview sem fazer alterações
-.claude/hooks/setup.sh --update --dry-run
+.codex/hooks/setup.sh --update --dry-run
 
 # Com _base customizado
-.claude/hooks/setup.sh --update --base ~/dev/_base
+.codex/hooks/setup.sh --update --base ~/dev/_base
 
 # De dentro do _base, apontando para o projeto
-.claude/hooks/setup.sh --update --target ~/projects/meu-projeto
+.codex/hooks/setup.sh --update --target ~/projects/meu-projeto
 ```
 
 ---
@@ -166,16 +168,16 @@ Atualiza projetos existentes com a configuração mais recente do _base. Roda de
 
 ```bash
 # Preview do que seria atualizado
-.claude/hooks/setup.sh --update --dry-run
+.codex/hooks/setup.sh --update --dry-run
 
 # Aplica atualizações (auto-detecta _base)
-.claude/hooks/setup.sh --update
+.codex/hooks/setup.sh --update
 
 # Especifica o _base manualmente
-.claude/hooks/setup.sh --update --base ~/Development/_base
+.codex/hooks/setup.sh --update --base ~/Development/_base
 
 # Sem sincronizar MCP ou Tasks específicas
-.claude/hooks/setup.sh --update --no-mcp --no-tasks
+.codex/hooks/setup.sh --update --no-mcp --no-tasks
 ```
 
 | Flag | Descrição |
@@ -188,7 +190,7 @@ Atualiza projetos existentes com a configuração mais recente do _base. Roda de
 | `--no-tasks` | Não sincroniza .agent/Tasks/ (exceto templates) |
 | `--verbose` | Mostra progresso detalhado |
 
-**O que sincroniza**: `.claude/agents/`, `.claude/commands/`, `.claude/hooks/`, `.agent/SOPs/`, `.agent/Tasks/`, `.agent/System/`, `.agent/Agents/`, `.ruler/`, `CLAUDE.md`, `.claudeignore`
+**O que sincroniza**: `.claude/agents/`, `.claude/commands/`, `.claude/hooks/`, `.codex/agents/`, `.codex/hooks/`, `.agents/skills/`, `.agent/SOPs/`, `.agent/Tasks/`, `.agent/System/`, `.agent/Agents/`, `.ruler/`, `AGENTS.md`, `CLAUDE.md`, `.claudeignore`, `.mcp.json`
 
 **O que preserva**: `settings.local.json` (pessoal), `Tasks/README.md` (projeto-específico)
 
@@ -407,6 +409,12 @@ Crie `.claude/settings.local.json` para configurações pessoais (não commitado
 │   │       ├── update.sh      # Sync _base config
 │   │       └── maintenance.sh # Manutenção
 │   └── settings.json          # Configurações e hooks
+├── .codex/                    # Configuração Codex
+│   ├── agents/                # Perfis TOML dos subagentes
+│   ├── hooks/                 # Hooks nativos e setup compartilhado
+│   ├── config.toml            # Agentes, MCPs e políticas do projeto
+│   └── hooks.json             # Eventos de lifecycle
+├── .agents/skills/            # Skills nativas: especializadas + workflows `$nome`
 ├── .ruler/                    # Regras de injeção
 ├── scripts/                   # Scripts utilitários
 │   ├── sync-context.sh        # Sincroniza contextos
@@ -415,6 +423,7 @@ Crie `.claude/settings.local.json` para configurações pessoais (não commitado
 │   └── README.md              # Documentação scripts
 ├── .claudeignore              # Exclusões de contexto
 ├── .mcp.json                  # MCPs configurados
+├── AGENTS.md                  # Instruções carregadas por Codex
 ├── CLAUDE.md                  # Instruções principais
 └── README.md                  # Este arquivo
 ```

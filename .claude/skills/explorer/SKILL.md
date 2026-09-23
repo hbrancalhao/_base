@@ -3,6 +3,7 @@ name: explorer
 description: |
   Codebase Exploration - Explores and understands codebase structure, patterns, and implementations.
   TRIGGERS: explore code, find pattern, understand flow, how does it work, where is implemented, find implementation, codebase structure
+model: haiku
 ---
 
 # @explorer - Codebase Exploration

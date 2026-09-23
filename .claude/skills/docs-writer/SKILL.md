@@ -3,6 +3,8 @@ name: docs-writer
 description: |
   Documentation Writer - Creates and maintains documentation for code, APIs, and features.
   TRIGGERS: write docs, create readme, document api, add jsdoc, documentation, create documentation
+model: sonnet
+effort: medium
 ---
 
 # @docs-writer - Documentation Writer

@@ -3,6 +3,7 @@ name: git-operator
 description: |
   Git Operations - Manages git operations: analyzes changes, creates commits following conventions.
   TRIGGERS: git commit, create commit, commit changes, git status, analyze changes, conventional commit, git branch
+model: haiku
 ---
 
 # @git-operator - Git Operations

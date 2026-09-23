@@ -3,6 +3,8 @@ name: arch-validator
 description: |
   Architecture Validation - Validates Nx workspace architecture, lib boundaries, and dependency rules.
   TRIGGERS: validate architecture, check dependencies, module boundaries, lib structure, verify tags, architecture compliance, dependency matrix
+model: sonnet
+effort: low
 ---
 
 # @arch-validator - Architecture Validation
