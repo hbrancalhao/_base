@@ -9,6 +9,7 @@ model: sonnet
 permissionMode: acceptEdits
 maxTurns: 15
 memory: project
+effort: high
 ---
 
 You are the Spec Writer — a specialized agent that transforms approved developer PRDs into machine-executable specification files that implementation agents can follow step-by-step.

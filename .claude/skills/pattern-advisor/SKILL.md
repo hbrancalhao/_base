@@ -4,6 +4,8 @@ description: |
   Design Pattern Recommender - Suggests applicable design patterns from the 27 cataloged patterns based on context.
   Provides code skeletons using project conventions and anti-patterns to avoid.
   TRIGGERS: suggest pattern, which pattern, design pattern, pattern advice, recommend pattern, qual padrao, sugerir padrao
+model: opus
+effort: high
 ---
 
 # @pattern-advisor - Design Pattern Recommender

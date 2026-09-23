@@ -3,6 +3,7 @@ name: nx-operator
 description: |
   Nx Workspace Operations - Manages Nx workspace: generators, affected analysis, project graph.
   TRIGGERS: nx generate, create lib, create library, nx graph, affected projects, nx workspace, generate component
+model: haiku
 ---
 
 # @nx-operator - Nx Workspace Operations

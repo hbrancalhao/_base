@@ -3,6 +3,8 @@ name: debugger
 description: |
   Issue Investigation - Investigates bugs, errors, and unexpected behavior in the codebase.
   TRIGGERS: debug, investigate bug, fix error, why is failing, investigate error, root cause, stack trace, test failing
+model: opus
+effort: xhigh
 ---
 
 # @debugger - Issue Investigation

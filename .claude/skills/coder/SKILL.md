@@ -3,6 +3,8 @@ name: coder
 description: |
   Code Generation - Writes and refactors code following established patterns and architecture rules.
   TRIGGERS: implement feature, write code, create component, create service, create facade, refactor code, fix code, implement
+model: sonnet
+effort: high
 ---
 
 # @coder - Code Generation

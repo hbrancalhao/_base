@@ -3,6 +3,8 @@ name: test-writer
 description: |
   Unit Test Writer - Creates unit tests following Jest patterns with proper mocking.
   TRIGGERS: write tests, create tests, unit tests, test facade, test component, test service, add tests, jest tests
+model: sonnet
+effort: high
 ---
 
 # @test-writer - Unit Test Writer

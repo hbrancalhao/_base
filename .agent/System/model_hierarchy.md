@@ -1,45 +1,42 @@
-# Hierarquia de Modelos por Função
+# Hierarquia de Modelos e Effort por Função
 
-> Política obrigatória para todos os comandos e agentes. Cada spawn de subagente DEVE respeitar esta matriz.
+> Resumo operacional. **Fonte da verdade completa: `MODELS.md` na raiz do repo** —
+> precedência, armadilhas, tabela por agente/skill e roteamento por comando.
 
-## Matriz
+| Tier | `model` | `effort` | Função | Onde |
+|---|---|---|---|---|
+| 1 | `fable` | `high` (gate: `xhigh`) | Planejar + aprovar | sessão lead, `orchestrator`, `prd-writer`, `code-reviewer` |
+| 2 | `opus` | `xhigh` | Raciocínio profundo / adversarial | `bug-investigator`, `enhancement-analyst`, `pentester`, auditores AI-Guard |
+| 3 | `sonnet` | `high` | Execução do que já foi decidido | `implementer`, `spec-writer` |
+| 4 | `haiku` | — (não suporta) | Braçal mecânico | `qa-runner`, skills de toolchain/git/scaffold |
 
-| Tier | Modelo | Alias (frontmatter/override) | Função | Onde |
-|------|--------|------------------------------|--------|------|
-| 1 | **Fable 5** | `fable` | Planejar + revisar (gates de decisão e qualidade) | Sessão principal (lead), `orchestrator`, `prd-writer`, `code-reviewer` |
-| 2 | **Opus 4.8** | `opus` | Raciocínio profundo (root cause, auditorias, ofensivo) | `bug-investigator`, `enhancement-analyst`, `pentester`, `performance-auditor`, `security-auditor`, `architecture-reviewer` |
-| 3 | **Sonnet 5** | `sonnet` | Execução padrão do que já foi planejado | `implementer`, `spec-writer` |
-| 4 | **Haiku 4.5** | `haiku` | Trabalho braçal mecânico (rodar pipeline, coletar, formatar) | `qa-runner`, exploração em massa, scaffolding |
+IDs completos (SDK/CI): `claude-fable-5`, `claude-opus-5`, `claude-sonnet-5`, `claude-haiku-4-5-20251001`.
 
-IDs completos (para SDK/CI): `claude-fable-5`, `claude-opus-4-8`, `claude-sonnet-5`, `claude-haiku-4-5-20251001`.
-
-## Regra de Decisão
+## Regra de decisão
 
 ```
-A etapa DECIDE estratégia ou APROVA qualidade?      → fable
-A etapa exige INVESTIGAÇÃO profunda / adversária?    → opus
-A etapa EXECUTA instruções já decididas (spec)?      → sonnet
-A etapa é MECÂNICA (rodar comando, formatar, contar)? → haiku
+DECIDE estratégia ou APROVA qualidade?        → fable
+Exige INVESTIGAÇÃO profunda / adversarial?    → opus  + xhigh
+EXECUTA instrução já decidida (spec/padrão)?  → sonnet + high
+É MECÂNICO (rodar, formatar, contar)?         → haiku
 ```
 
-Na dúvida entre dois tiers, use o mais barato e configure gate de revisão no tier acima.
+Na dúvida, o tier mais barato + gate no tier acima.
 
-## Como Aplicar
+## Como aplicar
 
-1. **Agentes de `.claude/agents/`**: o campo `model:` no frontmatter é a fonte de verdade. Spawne SEMPRE pelo `subagent_type` com o nome do agente — nunca `general-purpose` + "leia o agent definition" (isso descarta model, tools, maxTurns e permissionMode do agente).
-2. **Skills mecânicas sem agente próprio** (git-operator, import-fixer, nx-operator, domain-scaffolder): spawne `general-purpose` com override `model: haiku` e prompt "Read `.claude/skills/[nome]/SKILL.md` and execute it for: [tarefa]".
-3. **Exploração**: use o agente built-in `Explore` (já otimizado para busca barata). Investigação com julgamento é opus (`bug-investigator`), não Explore.
-4. **Sessão principal**: é o lead (Fable). Orquestra, decide e revisa — não implementa nem roda pipeline inline quando há agente para isso.
+1. **Agentes** (`.claude/agents/`): `model:` + `effort:` no frontmatter são a fonte. Spawne
+   pelo `subagent_type` real — `general-purpose` + "leia o agent definition" descarta
+   model, effort, tools, permissionMode e maxTurns.
+2. **Skills** (`.claude/skills/`): também têm `model:` e `effort:` próprios. O override vale
+   pelo **resto do turno** — downgrade (haiku/sonnet) só quando a skill é o turno inteiro;
+   dentro de um fluxo, use o agente equivalente ou `context: fork` + `agent:`.
+3. **Escalação**: falhou 2× → primeiro sobe `effort` no mesmo model; só depois sobe de tier.
+   Registre o motivo.
+4. **Sessão principal** é o lead (T1): orquestra, decide e revisa; não implementa nem roda
+   pipeline inline quando existe agente para isso.
 
-## Escalação
-
-- Agente falhou 2× na mesma etapa → o lead escala UM tier (haiku→sonnet→opus) reenviando a tarefa com o histórico do erro.
-- Nunca escale silenciosamente: registre o motivo na task (TaskUpdate) ou no resumo.
-- Nunca comece um tier acima "por garantia" — o gate de revisão existe para isso.
-
-## Context Pack (obrigatório em todo spawn)
-
-Todo prompt de subagente inclui esta instrução:
+## Context pack (obrigatório em todo spawn)
 
 ```
 Context pack — leia em UM batch antes de qualquer coisa:
@@ -48,25 +45,11 @@ Context pack — leia em UM batch antes de qualquer coisa:
 .agent/Prompts/_context/doc_references.md   (demais docs: just-in-time)
 ```
 
-Além do pack, o prompt carrega SOMENTE o insumo da tarefa (spec, análise, diff range). Nada de colar documentação inteira — ponteiros + pack dão contexto pleno pelo caminho mais curto.
-
-## Team Activation Policy
+## Ativação de team
 
 | Situação | Ação |
-|----------|------|
-| ≥ 2 unidades de trabalho independentes (specs, tasks, auditorias) | Team: N teammates em paralelo + task list compartilhada (`/task-team`, `/orchestrate`, `/audit-report`) |
-| Unidades com dependência entre si | Mesmo team, wire com `blockedBy` — o teammate espera o bloqueador |
-| 1 unidade | 1 agente único do tier certo (sem overhead de team) |
-| Qualquer implementação concluída | Gate: `qa-runner` (haiku) → `code-reviewer` (fable) antes de considerar done |
-
-## Fluxo de Referência (plan → exec)
-
-```
-/plan ou /orchestrate   lead fable + análise opus + PRD fable
-        ↓ (humano aprova PRD)
-/spec                   conversão sonnet (paralela) + gate de paths pelo lead
-        ↓
-/task ou /task-team     implementer(s) sonnet [worktree se paralelo]
-        ↓
-qa-runner haiku → code-reviewer fable → merge/commit
-```
+|---|---|
+| ≥ 2 unidades independentes | Team em paralelo + task list compartilhada (`/task-team`, `/orchestrate`, `/audit-report`) |
+| Unidades com dependência | Mesmo team, wire com `blockedBy` |
+| 1 unidade | 1 agente único do tier certo |
+| Implementação concluída | Gate: `qa-runner` (T4) → `code-reviewer` (T1 `xhigh`) |

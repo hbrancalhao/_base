@@ -3,6 +3,8 @@ name: e2e-tester
 description: |
   Browser E2E Testing - Tests functionality end-to-end in a real browser using Chrome DevTools MCP.
   TRIGGERS: e2e test, browser test, test in browser, test login flow, test form, visual test, responsive test, test user flow
+model: sonnet
+effort: high
 ---
 
 # @e2e-tester - Browser E2E Testing

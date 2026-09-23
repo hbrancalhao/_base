@@ -3,6 +3,7 @@ name: qa-runner
 description: |
   Quality Assurance Runner - Executes lint, test, and build validation pipeline.
   TRIGGERS: run tests, run lint, run build, validate code, qa check, pre-commit validation, affected projects, nx affected, check quality
+model: haiku
 ---
 
 # @qa-runner - Quality Assurance Runner

@@ -3,6 +3,8 @@ name: performance-auditor
 description: |
   Performance Audit - Detecta problemas de performance gerados por IA em código Angular/NestJS: N+1 queries, race conditions e memory leaks.
   TRIGGERS: audit performance, performance review, detectar N+1, race condition, memory leak, vazamento de memoria, relatório completo, validar performance, performance report, concurrency issue, subscription leak, queries redundantes
+model: opus
+effort: xhigh
 ---
 
 # @performance-auditor - Performance Audit
