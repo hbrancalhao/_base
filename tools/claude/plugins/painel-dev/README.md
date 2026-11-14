@@ -10,6 +10,14 @@ Mod do Claude Code (hooks module) agnóstico de projeto, derivado do `specifor-4
 - `/painel-status` (resumo para colar), `/painel-sessao`, `/painel-tamanho`, `/painel-guia`.
 - Envio de comandos com confirmação (`validate`, `commit`, `pr`, `review`, `spec`, `task`); o resto só preenche o prompt.
 
+## Tamanho
+
+Abre cheio por padrão (`/painel normal` ou `/painel-tamanho` alterna).
+
+- Tela principal: o painel fica acima do prompt, na largura total e com toda a altura que sobra.
+- Layout fullscreen (alt-screen, a partir de 110 colunas): o painel fica ao lado da transcrição, e o engine limita a largura a 45%. Para largura total, rode na tela principal: `CLAUDE_CODE_NO_FLICKER=0 claude`, ou fixe `"tui": "default"` e `"env": { "CLAUDE_CODE_NO_FLICKER": "0" }` em `~/.claude/settings.json`.
+- Um tamanho que você ajustou com `ctrl+x ←/→/↑/↓` vence o pedido do plugin.
+
 ## Agnóstico
 
 - Branch base: `origin/HEAD`, senão o primeiro de `origin/main`, `origin/master`, `origin/develop`.
