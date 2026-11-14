@@ -28,7 +28,7 @@ import { TABS } from './ui/kit';
 import type { PanelData } from './ui/props';
 
 const DEFAULT_TAB: TabId = 'agents';
-const DEFAULT_SIZE: PanelSize = 'normal';
+const DEFAULT_SIZE: PanelSize = 'full';
 
 const tabState = atom(
   { plugin: 'painel-dev', key: 'tab' } as const,

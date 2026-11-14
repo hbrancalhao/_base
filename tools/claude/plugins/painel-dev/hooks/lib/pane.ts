@@ -1,6 +1,6 @@
 import type { PanelSize } from '../../types/index';
 
-export const FULL_ROWS = 40;
+export const FULL_ROWS = 500;
 export const FULL_COLUMNS_PERCENT = 45;
 export const MIN_PANE_COLUMNS = 24;
 
@@ -38,8 +38,9 @@ export function fullNote(placement: PanePlacement): string {
 
 /**
  * Size asked of the engine for the panel. `normal` asks nothing. `full` asks
- * rows and, when the window width is known, columns capped at 45% of it and
- * never under 24. The engine decides what is granted.
+ * more rows than any terminal has, so inline the panel takes every row the
+ * layout spares, and, when the window width is known, the dock's 45% ceiling
+ * of columns, never under 24. The engine decides what is granted.
  */
 export function paneRequest(
   size: PanelSize,

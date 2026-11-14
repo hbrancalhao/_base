@@ -91,7 +91,7 @@
  * FM-98: /painel sessao não grava a aba Sessão, ou grava e não abre o painel.
  * FM-99: /painel cheio não grava 'full', ou não chama ui.open com columns e rows, ou com o painel aberto reabre sem ui.close antes, ou a abertura por comando e a do resize pedem `focus` e tiram o teclado do prompt.
  * FM-100: argumento desconhecido muda a aba salva, ou não responde com a lista de argumentos válidos.
- * FM-101: /painel-tamanho não alterna normal e cheio, ou a segunda chamada ainda pede columns e rows, ou o ui.open do resize pede `focus`.
+ * FM-101: o painel não abre cheio por padrão (columns no teto e rows acima de qualquer terminal), /painel-tamanho não alterna cheio e normal, o normal ainda pede columns e rows, ou o ui.open do resize pede `focus`.
  * FM-102: com Client falho (clientFault) a aba Sessão fica vazia ou derruba o painel em vez de desenhar a timeline estática.
  * FM-103: sem foco o cabeçalho não mostra a dica "ctrl+x tab para usar as teclas", ou a mostra com foco.
  * FM-104: o cabeçalho mostra o rótulo do botão de tamanho errado, o tamanho concedido errado, ou omite a nota do pedido ao engine (com a tecla de ajuste) em tamanho cheio.
@@ -246,6 +246,7 @@ type World = {
   changedPath: string;
   brokenGit: boolean;
   forcedTab: string | null;
+  sizeStored: 'normal' | 'full' | null;
   spawned: number;
   spawnDeny: string | null;
   agentsStored: AgentsStored | null;
@@ -306,6 +307,7 @@ const newWorld = (patch: Partial<World> = {}): World => ({
   changedPath: 'a.ts',
   brokenGit: false,
   forcedTab: null,
+  sizeStored: null,
   spawned: 0,
   spawnDeny: null,
   agentsStored: null,
@@ -514,6 +516,7 @@ function answerWorld(on: On, world: World): void {
   on('state.set', (_$, e, next) => {
     if (e.key === world.deniedKey) return { deny: 'state down' };
     if (e.key === 'agents') world.agentWrites.push(JSON.stringify(e));
+    if (e.key === 'size') world.sizeStored = null;
     return next(e);
   });
   on('session.id', () => ({ value: 'test-session' }));
@@ -598,6 +601,14 @@ function answerWorld(on: On, world: World): void {
     if (e.key === 'agents' && world.agentsStored === 'old-shape') {
       const old = { shape: 'agents-0', value: [{ id: 'ag-0' }] };
       return { value: { value: old, version: 1 } };
+    }
+    if (world.sizeStored !== null && e.key === 'size') {
+      return {
+        value: {
+          value: { shape: 'size-1', value: world.sizeStored },
+          version: 1,
+        },
+      };
     }
     if (world.forcedTab !== null && e.key === 'tab') {
       return {
@@ -2424,7 +2435,7 @@ test('FM-97 pedido cheio respeita o teto de 45% e o piso de 24', async ($, on) =
   expect(world.opens.at(-1)).toMatchObject({
     title: PANEL_TITLE,
     columns: 90,
-    rows: 40,
+    rows: 500,
   });
   await runPanel($, 'cheio', 100);
   expect(world.opens.at(-1)?.columns).toBe(45);
@@ -2433,23 +2444,23 @@ test('FM-97 pedido cheio respeita o teto de 45% e o piso de 24', async ($, on) =
 });
 
 test('FM-97 pedido cheio sem largura conhecida só pede rows', async ($, on) => {
-  const world = newWorld();
+  const world = newWorld({ sizeStored: 'normal' });
   const clock = await boot($, on, world);
   const pane = await mountPane($);
   await pane.press({ key: 'size' });
   await flush(clock);
-  expect(world.opens.at(-1)?.rows).toBe(40);
+  expect(world.opens.at(-1)?.rows).toBe(500);
   expect(world.opens.at(-1)?.columns).toBeUndefined();
   await runPanel($, 'normal', 200);
   await pane.press({ key: 'size' });
   await flush(clock);
-  expect(world.opens.at(-1)).toMatchObject({ columns: 90, rows: 40 });
+  expect(world.opens.at(-1)).toMatchObject({ columns: 90, rows: 500 });
   await startSession($, clock);
   await pane.press({ key: 'size' });
   await flush(clock);
   await pane.press({ key: 'size' });
   await flush(clock);
-  expect(world.opens.at(-1)?.rows).toBe(40);
+  expect(world.opens.at(-1)?.rows).toBe(500);
   expect(world.opens.at(-1)?.columns).toBeUndefined();
 });
 
@@ -2474,7 +2485,7 @@ test('FM-99 /painel cheio grava full e pede tamanho', async ($, on) => {
   expect(out.text).toContain('Painel em tamanho cheio (pedido ao engine).');
   const pane = await mountPane($);
   expect(await pane.find({ text: /⤡ Normal/ })).not.toBeUndefined();
-  expect(world.opens.at(-1)).toMatchObject({ columns: 90, rows: 40 });
+  expect(world.opens.at(-1)).toMatchObject({ columns: 90, rows: 500 });
 });
 
 test('FM-99 com o painel aberto, trocar tamanho fecha antes de abrir', async ($, on) => {
@@ -2512,22 +2523,29 @@ test('FM-100 argumento desconhecido não muda a aba e lista os válidos', async 
   expect(await pane.find({ text: /Árvore de trabalho/ })).not.toBeUndefined();
 });
 
-test('FM-101 painel-tamanho alterna normal e cheio', async ($, on) => {
+test('FM-101 painel-tamanho alterna do cheio padrão para normal e volta', async ($, on) => {
   const world = newWorld();
   await boot($, on, world);
+  const opened = await runPanel($, '');
+  expect(opened.text).toBe('Painel Dev aberto.');
+  expect(world.opens.at(-1)).toMatchObject({ columns: 90, rows: 500 });
   const first = await runCommandLine($, 'painel-tamanho', '', 200);
-  expect(first.text).toContain('Painel em tamanho cheio (pedido ao engine).');
-  expect(world.opens.at(-1)).toMatchObject({ columns: 90, rows: 40 });
-  const pane = await mountPane($);
-  expect(await pane.find({ text: /⤡ Normal/ })).not.toBeUndefined();
-  await pane.unmount();
-  const second = await runCommandLine($, 'painel-tamanho', '', 200);
-  expect(second.text).toBe('Painel em tamanho normal.');
-  expect(world.opens.map((open) => open.focus)).toEqual([undefined, undefined]);
+  expect(first.text).toBe('Painel em tamanho normal.');
   expect(world.opens.at(-1)?.columns).toBeUndefined();
   expect(world.opens.at(-1)?.rows).toBeUndefined();
+  const pane = await mountPane($);
+  expect(await pane.find({ text: /⤢ Expandir/ })).not.toBeUndefined();
+  await pane.unmount();
+  const second = await runCommandLine($, 'painel-tamanho', '', 200);
+  expect(second.text).toContain('Painel em tamanho cheio (pedido ao engine).');
+  expect(world.opens.at(-1)).toMatchObject({ columns: 90, rows: 500 });
+  expect(world.opens.map((open) => open.focus)).toEqual([
+    undefined,
+    undefined,
+    undefined,
+  ]);
   const again = await mountPane($);
-  expect(await again.find({ text: /⤢ Expandir/ })).not.toBeUndefined();
+  expect(await again.find({ text: /⤡ Normal/ })).not.toBeUndefined();
 });
 
 type Drawn = { texts: string[]; types: string[] };
@@ -2566,7 +2584,7 @@ test('FM-102 com clientFault a aba Sessão desenha a timeline estática', () => 
       Input: 'Input',
     },
     columns: 96,
-    rows: 40,
+    rows: 500,
     placement: 'dock',
     isFocused: true,
     viewAgentId: null,
@@ -2599,7 +2617,7 @@ test('FM-103 sem foco mostra a dica de teclas', async ($, on) => {
 });
 
 test('FM-104 cabeçalho mostra concedido e a nota do pedido', async ($, on) => {
-  await boot($, on, newWorld());
+  await boot($, on, newWorld({ sizeStored: 'normal' }));
   const normal = await mountPane($);
   expect(await normal.find({ text: /100×40 · docado/ })).not.toBeUndefined();
   expect(await normal.find({ text: /pedido ao engine/ })).toBeUndefined();
@@ -2744,7 +2762,7 @@ test('FM-148 sem ler o estado de size os comandos ainda abrem o painel', async (
   expect(session.text).toBe('Painel aberto na aba Sessão.');
   expect(world.opens).toHaveLength(2);
   const size = await runCommandLine($, 'painel-tamanho', '', 200);
-  expect(size.text).toContain('Painel em tamanho cheio (pedido ao engine).');
+  expect(size.text).toBe('Painel em tamanho normal.');
   expect(world.opens).toHaveLength(3);
   expect(world.paneOpen).toBe(true);
 });
@@ -3634,7 +3652,7 @@ const NOTE_BASE =
   'pedido ao engine; se o tamanho não mudar, vale o que você já definiu: ajuste com';
 
 test('FM-153 o cabeçalho diz as teclas que redimensionam, docado e inline, com ou sem foco', async ($, on) => {
-  await boot($, on, newWorld());
+  await boot($, on, newWorld({ sizeStored: 'normal' }));
   const dock = await mountPane($);
   expect(await dock.find({ text: DOCK_HINT })).not.toBeUndefined();
   expect(await dock.find({ text: INLINE_HINT })).toBeUndefined();
@@ -3676,7 +3694,7 @@ test('FM-155 dispensar e falhar devolvem o foco ao painel; enviar e só preenche
       await pane.press({ key });
       await flush(clock);
     });
-  const asked = { focus: true, columns: 90, rows: 40 };
+  const asked = { focus: true, columns: 90, rows: 500 };
   expect(await press('/validate')).toMatchObject([asked]);
   expect(await press('/validate')).toEqual([]);
   expect(world.commandRuns).toHaveLength(1);
