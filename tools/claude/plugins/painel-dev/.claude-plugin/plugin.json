@@ -1,0 +1,7 @@
+{
+  "name": "painel-dev",
+  "version": "0.1.0",
+  "description": "Painel interativo com abas (uso e limites do plano, agentes animados, timeline da sessão, Git & PR, fluxo com QA local do projeto, guia), faixa de alertas, rodapé por estado, avisos de commit/PR/CI, triagem guiada e envio de comandos com confirmação. Agnóstico de projeto.",
+  "author": { "name": "Halisson Brancalhao" },
+  "types": "./types/index.d.ts"
+}
