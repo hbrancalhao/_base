@@ -1,0 +1,7 @@
+{
+  "name": "painel-dev",
+  "version": "0.2.0",
+  "description": "Faixa de alertas acima do prompt: conflito, branch atrás do upstream, contexto e limite do plano altos.",
+  "author": { "name": "Halisson Brancalhao" },
+  "types": "./types/index.d.ts"
+}
