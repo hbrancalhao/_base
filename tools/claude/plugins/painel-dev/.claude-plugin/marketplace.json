@@ -1,0 +1,12 @@
+{
+  "name": "halisson-plugins",
+  "description": "Plugins pessoais do Claude Code.",
+  "owner": { "name": "Halisson Brancalhao" },
+  "plugins": [
+    {
+      "name": "painel-dev",
+      "source": "./",
+      "description": "Faixa de alertas acima do prompt: conflito, branch atrás do upstream, contexto e limite do plano altos."
+    }
+  ]
+}
