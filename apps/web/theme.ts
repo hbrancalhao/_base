@@ -8,7 +8,7 @@ const primary = {
   200: '#bae6fd',
   300: '#7dd3fc',
   400: '#38bdf8',
-  500: '#0ea5e9', // Base primary color
+  500: '#0ea5e9',
   600: '#0284c7',
   700: '#0369a1',
   800: '#075985',
@@ -19,13 +19,16 @@ const primary = {
 const ThemePreset = definePreset(Aura, {
   semantic: {
     primary,
+    focusRing: {
+      width: '2px',
+    },
     colorScheme: {
       light: {
         primary: {
-          color: primary[500],
+          color: primary[700],
           contrastColor: '#ffffff',
-          hoverColor: primary[600],
-          activeColor: primary[700],
+          hoverColor: primary[800],
+          activeColor: primary[900],
         },
         highlight: {
           background: primary[50],
@@ -60,6 +63,31 @@ const ThemePreset = definePreset(Aura, {
           800: '#27272a',
           900: '#18181b',
           950: '#09090b',
+        },
+      },
+    },
+  },
+  components: {
+    button: {
+      colorScheme: {
+        light: {
+          root: {
+            danger: {
+              background: '{red.600}',
+              hoverBackground: '{red.700}',
+              activeBackground: '{red.800}',
+              borderColor: '{red.600}',
+              hoverBorderColor: '{red.700}',
+              activeBorderColor: '{red.800}',
+              focusRing: { color: '{red.600}' },
+            },
+          },
+          outlined: {
+            danger: { color: '{red.700}' },
+          },
+          text: {
+            danger: { color: '{red.700}' },
+          },
         },
       },
     },

@@ -33,7 +33,7 @@ Utilize as classes do Tailwind que mapeiam para as variáveis CSS do PrimeNG ger
 <div class="border border-surface-200 dark:border-surface-700">
 
 <!-- Cores Primárias (Definidas no Preset) -->
-<!-- A cor 'primary' adapta-se automaticamente (ex: 500 no light, 200 no dark) se configurado semanticamente -->
+<!-- A cor 'primary' adapta-se automaticamente (700 no light, 200 no dark, ver apps/web/theme.ts). Texto em primary-600 só se for grande: ver DESIGN.md -->
 <i class="text-primary-600 dark:text-primary-400"></i>
 ```
 
