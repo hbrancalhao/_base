@@ -85,6 +85,7 @@ Architecture (Always Read First)
 | [Libs Architecture](.agent/System/libs_architecture_pattern.md)       | Scope/Lib structure                |
 | [Interface-DTO Patterns](.agent/System/interface-dto-architecture.md) | DTO conventions                    |
 | [Barrel Best Practices](.agent/System/barrel_best_practices.md)       | Export rules                       |
+| [Design System & Anti-slop](DESIGN.md)                                | Tokens, UI rules, anti-slop        |
 
 ## 🎯 Primary Directive
 
@@ -365,6 +366,13 @@ Frontend (`type:data-access`, `type:feature`, `type:ui`, `type:app` — `apps/we
 
 ✅ Mobile-first, Tailwind breakpoints (`sm:`, `md:`, `lg:`), min 44px touch targets  
 ❌ NO fixed widths without breakpoints, small text on mobile (< 16px)
+
+### Design (anti-slop)
+
+→ See `DESIGN.md` (raiz). Ler antes de qualquer trabalho de UI
+
+✅ Tokens do preset, 4 estados por região de dados (carregando/vazio/erro/cheio), contraste AA, um botão primário por tela, copy específica  
+❌ NO gradiente decorativo, card dentro de card, eyebrow/labels em caps espaçadas, métrica ou depoimento inventado, `transition-all`
 
 ### Architecture
 

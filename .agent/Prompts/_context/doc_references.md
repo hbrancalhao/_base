@@ -15,6 +15,7 @@
 | Testes unitários | `.agent/System/angular_unit_testing_guide.md` |
 | Dark mode | `.agent/System/dark_mode_reference.md` |
 | Responsividade | `.agent/System/responsive_design_guide.md` |
+| Design / UI (tokens, anti-slop) | `DESIGN.md` (raiz) |
 | DTO/Interface | `.agent/System/interface-dto-architecture.md` |
 | Barrel exports | `.agent/System/barrel_best_practices.md` |
 | Commits | `.agent/SOPs/git_commit_instructions.md` |

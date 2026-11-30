@@ -73,6 +73,7 @@ stack:
 |----------|---------|
 | [Dark Mode Reference](./System/dark_mode_reference.md) | Theme colors |
 | [Responsive Design](./System/responsive_design_guide.md) | Breakpoints |
+| [DESIGN.md](../DESIGN.md) | Design system & anti-slop rules |
 | [Unit Testing Guide](./System/angular_unit_testing_guide.md) | Test patterns |
 
 ### P3 - Procedures (Before Commits)
