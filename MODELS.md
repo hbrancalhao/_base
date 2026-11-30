@@ -32,7 +32,8 @@ Subir effort no mesmo tier custa menos que trocar de tier. Escale nessa ordem.
 
 | Tier | Função | `model` | `effort` padrão | Quando |
 |---|---|---|---|---|
-| 👑 T1 | **Decidir e aprovar** — estratégia, PRD, gate de qualidade | `fable` | `high` (`xhigh` no gate final) | Orquestração, PRD, code review de merge |
+| 👑 T1 | **Decidir** — estratégia, PRD, orquestração | `opus` + advisor `fable` | `high` | Sessão lead, orquestração, PRD |
+| 👑 T1-gate | **Aprovar** — gate de qualidade antes do merge | `fable` | `xhigh` | Code review de merge |
 | 🧠 T2 | **Investigar** — root cause, auditoria, análise adversarial | `opus` | `xhigh` | Bug investigation, security/perf/arch audit, pentest |
 | ⚙️ T3 | **Executar** — implementa o que já foi decidido | `sonnet` | `high` | Implementação de spec, testes, migração, docs |
 | 🔧 T4 | **Mecânico** — roda comando, formata, coleta | `haiku` | *(não se aplica)* | Pipeline CI local, git, generators, greps em massa |
@@ -40,7 +41,8 @@ Subir effort no mesmo tier custa menos que trocar de tier. Escale nessa ordem.
 **Regra de decisão** — aplique a cada etapa antes de escolher:
 
 ```
-DECIDE estratégia ou APROVA qualidade?        → T1  fable
+DECIDE estratégia?                            → T1  opus + high (advisor fable)
+APROVA qualidade no gate final?               → T1-gate  fable + xhigh
 Exige INVESTIGAÇÃO profunda / adversarial?    → T2  opus  + xhigh
 EXECUTA instrução já decidida (spec/padrão)?  → T3  sonnet + high
 É MECÂNICO (rodar, formatar, contar)?         → T4  haiku
@@ -53,6 +55,18 @@ Na dúvida entre dois tiers: escolha o mais barato e ponha um gate no tier acima
 *trabalhar mais* — quantos arquivos o agente abre antes de concluir. Auditoria é
 recall-bound (um falso-negativo passa direto para produção); implementação é dirigida por
 uma spec que já delimita o escopo.
+
+### 2.1 Advisor: por que o lead é Opus e não Fable
+
+O Opus 5.5 entrega nível Fable 5.1 na maioria das tarefas a menos da metade do preço por token, e o Fable tem cota semanal própria. O lead é quem mais consome tokens (lê, delega, consolida), então rodá-lo em Fable gasta a cota cara em trabalho de coordenação.
+
+Configuração (`.claude/settings.json`): `"model": "opus"`, `"effortLevel": "high"`, `"advisorModel": "fable"`. O advisor recebe a sessão inteira a cada consulta e devolve orientação; o Opus aplica. Consultas:
+
+- antes de fechar plano que toca ≥ 3 libs ou muda arquitetura;
+- quando o mesmo erro aparece pela segunda vez;
+- antes de declarar concluída uma tarefa longa.
+
+Custo: cada consulta relê a conversa inteira em tarifa Fable. Em sessão longa, compacte antes de consultar. O Fable só executa diretamente no `code-reviewer` (gate final).
 
 **`max` não entra como padrão**: ganho marginal com propensão a overthinking. Use pontual,
 numa chamada específica, quando `xhigh` comprovadamente não fechou a tarefa.
@@ -135,7 +149,7 @@ Com `context: fork` quem manda em model/tools/permissões é o `agent:`. Sem `ag
 3. Sessão: `/effort`, `--effort`, `effortLevel` em settings
 4. Default do modelo (`high` em todos que suportam effort)
 
-**Níveis por modelo:** Fable 5, Opus 5, Sonnet 5, Opus 4.8/4.7 → `low`…`max`.
+**Níveis por modelo:** Fable 5.1/5, Opus 5.5/5, Sonnet 5.5/5, Opus 4.8/4.7 → `low`…`max`. Default: Fable 5.1 `high`, Opus 5.5 `medium` — por isso a sessão fixa `effortLevel: high`.
 Opus 4.6 / Sonnet 4.6 → sem `xhigh`. **Haiku não suporta effort** — o campo é ignorado, por
 isso agentes/skills T4 aqui não declaram `effort`. Nível não suportado cai para o maior
 nível abaixo dele.
@@ -167,9 +181,9 @@ nível abaixo dele.
 
 | Agente | Tier | `model` | `effort` | Papel | Por quê |
 |---|---|---|---|---|---|
-| `code-reviewer` | 👑 T1 | `fable` | `xhigh` | Gate final de qualidade sobre o diff | Último ponto antes do merge; recall importa mais que custo |
-| `orchestrator` | 👑 T1 | `fable` | `high` | Team lead multi-task: classifica, dispatcha, coordena o ciclo | Decide o que cada agente caro vai fazer; erro aqui multiplica downstream |
-| `prd-writer` | 👑 T1 | `fable` | `high` | PRD legível por dev — artefato que o humano aprova | Ambiguidade na PRD vira retrabalho em spec + implementação |
+| `code-reviewer` | 👑 T1-gate | `fable` | `xhigh` | Gate final de qualidade sobre o diff | Último ponto antes do merge; recall importa mais que custo |
+| `orchestrator` | 👑 T1 | `opus` | `high` | Team lead multi-task: classifica, dispatcha, coordena o ciclo | Decide o que cada agente caro vai fazer; erro aqui multiplica downstream |
+| `prd-writer` | 👑 T1 | `opus` | `high` | PRD legível por dev — artefato que o humano aprova | Ambiguidade na PRD vira retrabalho em spec + implementação |
 | `architecture-reviewer` | 🧠 T2 | `opus` | `xhigh` | Tradeoffs, confiabilidade, contingência (DR) | Julgamento adversarial sobre desenho, não checklist |
 | `bug-investigator` | 🧠 T2 | `opus` | `xhigh` | Causa raiz (GATHER→TRACE), fluxo de dados | Hipótese + refutação; precisa varrer muito arquivo (effort alto) |
 | `enhancement-analyst` | 🧠 T2 | `opus` | `high` | Impacto de melhoria contra a base de regras de negócio | Análise de impacto com contexto de domínio |

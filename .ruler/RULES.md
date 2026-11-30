@@ -38,7 +38,8 @@ All tasks **MUST** be delegated to specialized sub-agents. The primary agent act
 
 | Tier | Claude (`model` / `effort`) | Codex (`model` / effort) | Papel | Onde |
 | ---- | ---------------------------- | ------------------------ | ----- | ----- |
-| 1 | `fable` / `high` (`xhigh` no gate) | `gpt-6-sol` / `high` (`xhigh` no gate) | Decidir + aprovar | sessão lead, `orchestrator`, `prd-writer`, `code-reviewer` |
+| 1 | `opus` / `high` + advisor `fable` | `gpt-6-sol` / `high` | Decidir | sessão lead, `orchestrator`, `prd-writer` |
+| 1-gate | `fable` / `xhigh` | `gpt-6-sol` / `xhigh` | Aprovar (gate final) | `code-reviewer` |
 | 2 | `opus` / `xhigh` | `gpt-6-sol` / `xhigh` | Investigar / adversarial | `bug-investigator`, `enhancement-analyst`, `pentester`, auditores AI-Guard |
 | 3 | `sonnet` / `high` | `gpt-6-sol` / `high` | Executar o que já foi decidido | `implementer`, `spec-writer` |
 | 4 | `haiku` / — | `gpt-6-luna` / `low` | Braçal mecânico | `qa-runner`, skills de toolchain/git/scaffold |
@@ -53,7 +54,9 @@ Falhou? Pergunte: não sabia (→ sobe model) ou não se esforçou (→ sobe eff
 - Os comandos compartilhados são skills Codex em `.agents/skills/`: invoque `$plan`, `$task`, `$validate` e os demais nomes equivalentes. Os slash commands em `.claude/commands/` continuam exclusivos do Claude Code.
 - Todo subagente recebe o context pack em 1 batch: `.agent/Prompts/_context/` (tech_stack + critical_rules + doc_references)
 - ≥ 2 unidades de trabalho independentes → Agent Team em paralelo (`/task-team` no Claude, `$task-team` no Codex); dependências devem executar em sequência; 1 unidade → agente único
-- Toda implementação passa pelos gates: `qa-runner` (T4) → `code-reviewer` (T1 `xhigh`)
+- Toda implementação passa pelos gates: `qa-runner` (T4) → `code-reviewer` (T1-gate `xhigh`)
+
+**Advisor (Claude Code):** consulte o advisor antes de fechar um plano que toca ≥ 3 libs ou muda arquitetura, quando o mesmo erro aparecer pela segunda vez e antes de declarar concluída uma tarefa longa. Fora disso, não consulte — cada chamada relê a sessão inteira.
 
 ---
 
