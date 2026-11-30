@@ -33,6 +33,7 @@ Technical documentation for AI agents and developers.
 | [primeng_best_practices.md](./primeng_best_practices.md) | PrimeNG 21+ patterns | Before UI work |
 | [dark_mode_reference.md](./dark_mode_reference.md) | Theme system (surface colors) | For styling |
 | [responsive_design_guide.md](./responsive_design_guide.md) | Mobile-first, breakpoints | For layouts |
+| [DESIGN.md](../../DESIGN.md) | Tokens, Piso/Reflexo, anti-slop workflow | Before any UI work |
 
 ### Backend (NestJS)
 
