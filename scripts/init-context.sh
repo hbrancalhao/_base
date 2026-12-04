@@ -7,7 +7,7 @@
 # Downloads and initializes the AI context structure in the current directory.
 # Can be run directly with curl:
 #
-#   curl -fsSL https://raw.githubusercontent.com/USER/REPO/main/scripts/init-context.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/hbrancalhao/_base/main/scripts/init-context.sh | bash
 #
 # Or locally:
 #   ./scripts/init-context.sh [target-dir]
@@ -26,8 +26,7 @@ NC='\033[0m'
 BOLD='\033[1m'
 
 # Configuration
-REPO_URL="https://github.com/halissonbrancalhao/ai-context-base"
-BRANCH="main"
+REPO_URL="https://github.com/hbrancalhao/_base.git"
 TARGET_DIR="${1:-.}"
 
 print_header() {
@@ -73,7 +72,7 @@ echo -e "${BOLD}Target:${NC} $TARGET_DIR\n"
 
 # Create temp directory
 TEMP_DIR=$(mktemp -d)
-trap "rm -rf $TEMP_DIR" EXIT
+trap 'rm -rf "$TEMP_DIR"' EXIT
 
 # Clone repository (sparse checkout for efficiency)
 print_step "Downloading context structure..."
@@ -89,7 +88,7 @@ git clone --depth 1 --filter=blob:none --sparse "$REPO_URL" base-context 2>/dev/
 cd base-context
 
 # Enable sparse checkout for only what we need
-git sparse-checkout set .agent .claude .ruler .claudeignore .mcp.json CLAUDE.md scripts 2>/dev/null || true
+git sparse-checkout set .agent .claude .ruler scripts 2>/dev/null || true
 
 print_success "Downloaded successfully"
 
@@ -106,18 +105,21 @@ else
     # Copy directories
     for dir in .agent .claude .ruler; do
         if [[ -d "$dir" ]]; then
-            cp -r "$dir" "$TARGET_DIR/"
+            cp -Rn "$dir" "$TARGET_DIR/"
             print_success "Copied $dir/"
         fi
     done
 
     # Copy files
-    for file in .claudeignore .mcp.json CLAUDE.md; do
+    for file in .claudeignore .mcp.json CLAUDE.md MODELS.md DESIGN.md; do
         if [[ -f "$file" ]]; then
-            cp "$file" "$TARGET_DIR/"
+            cp -n "$file" "$TARGET_DIR/"
             print_success "Copied $file"
         fi
     done
+    if [[ -f "$TARGET_DIR/.ruler/checkout.md.template" ]]; then
+        cp -n "$TARGET_DIR/.ruler/checkout.md.template" "$TARGET_DIR/AGENTS.md"
+    fi
 fi
 
 # =============================================================================
@@ -134,6 +136,8 @@ echo "  .claude/       → Commands, hooks, skills, settings"
 echo "  .ruler/        → Rules injection"
 echo "  .claudeignore  → Context exclusions"
 echo "  .mcp.json      → MCP servers config"
+echo "  AGENTS.md      → Instruções do checkout"
+echo "  MODELS.md      → Política de modelos"
 echo "  CLAUDE.md      → Main instructions"
 
 echo -e "\n${BOLD}Next steps:${NC}"
@@ -156,7 +160,7 @@ echo "   - Angular project? Keep angular_*.md"
 echo "   - React project? Remove angular_*.md, add react docs"
 echo ""
 echo "4. ${CYAN}Add to git${NC}"
-echo "   git add .agent .claude .ruler .claudeignore .mcp.json CLAUDE.md"
+echo "   git add AGENTS.md MODELS.md DESIGN.md .agent .claude .ruler"
 echo "   git commit -m 'chore: initialize AI context structure'"
 echo ""
 echo "5. ${CYAN}Teste o AI-Guard (auditoria de código IA)${NC}"

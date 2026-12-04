@@ -52,6 +52,10 @@ SYNC_DIRS=(
 
 SYNC_ROOT_FILES=(
   "CLAUDE.md"
+  "MODELS.md"
+  "DESIGN.md"
+  ".agent/README.md"
+  ".claude/CLAUDE.md"
   ".claudeignore"
 )
 
@@ -175,6 +179,19 @@ sync_single_file() {
   local dest="$TARGET_DIR/$rel_path"
   local dest_dir
   dest_dir="$(dirname "$dest")"
+
+  # Seed the checkout's instruction sources while preserving project-specific rules.
+  case "$rel_path" in
+    AGENTS.md|CLAUDE.md|MODELS.md|DESIGN.md|.ruler/*|.claude/CLAUDE.md|.agent/README.md|.agent/System/model_hierarchy.md|.agent/System/barrel_best_practices.md|\
+      .agent/System/libs_architecture_pattern.md|.agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md|\
+      .agent/System/angular_best_practices.md|.agent/System/project_architecture.md)
+      if [[ -e "$dest" || -L "$dest" ]]; then
+        verbose "Keeping existing checkout instructions: $rel_path"
+        SKIPPED=$((SKIPPED + 1))
+        return 0
+      fi
+      ;;
+  esac
 
   # Skip system files
   if [[ "$(basename "$src")" == ".DS_Store" ]]; then
@@ -367,6 +384,13 @@ run_update() {
   for dir in "${SYNC_DIRS[@]}"; do
     sync_directory "$dir"
   done
+
+  # Prefer the target's portable entry when it has one.
+  local entry="$TARGET_DIR/.ruler/checkout.md.template"
+  [[ -f "$entry" ]] || entry="$BASE_DIR/.ruler/checkout.md.template"
+  if [[ -f "$entry" ]]; then
+    sync_single_file "$entry" "AGENTS.md"
+  fi
 
   # Summary
   display_update_summary

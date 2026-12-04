@@ -334,7 +334,7 @@ Frontend (`type:data-access`, `type:feature`, `type:ui`, `type:app` — `apps/we
 
 ### Angular
 
-→ See `.agent/System/angular_best_practices.md`
+→ See `.agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md`
 
 ✅ Standalone components, signals, `input()`/`output()`, `@if`/`@for`  
 ❌ NO NgModules, decorators, `*ngIf`/`*ngFor`, `ngClass`/`ngStyle`
@@ -376,7 +376,7 @@ Frontend (`type:data-access`, `type:feature`, `type:ui`, `type:app` — `apps/we
 
 ### Architecture
 
-→ See `.agent/System/project_architecture.md`
+→ See `.agent/System/libs_architecture_pattern.md`
 
 ✅ Facade Pattern, Repository Pattern, Component Pattern (dumb/presentational)  
 ❌ NO business logic in components, NO direct HTTP in components
