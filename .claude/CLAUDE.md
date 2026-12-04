@@ -40,7 +40,8 @@ All tasks **MUST** be delegated to specialized sub-agents. The primary agent act
 
 | Tier | `model`  | `effort`           | Papel                          | Onde                                                                        |
 | ---- | -------- | ------------------ | ------------------------------ | --------------------------------------------------------------------------- |
-| 1    | `fable`  | `high` (gate `xhigh`) | Decidir + aprovar           | sessão lead, `orchestrator`, `prd-writer`, `code-reviewer`                   |
+| 1 | `opus` + advisor `fable` | `high` | Decidir | sessão lead, `orchestrator`, `prd-writer` |
+| 1-gate | `fable` | `xhigh` | Aprovar (gate final) | `code-reviewer` |
 | 2    | `opus`   | `xhigh`            | Investigar / adversarial       | `bug-investigator`, `enhancement-analyst`, `pentester`, auditores AI-Guard   |
 | 3    | `sonnet` | `high`             | Executar o que já foi decidido | `implementer`, `spec-writer`                                                 |
 | 4    | `haiku`  | — (não suporta)    | Braçal mecânico                | `qa-runner`, skills de toolchain/git/scaffold                                |
@@ -54,7 +55,9 @@ Falhou? Pergunte: não sabia (→ sobe model) ou não se esforçou (→ sobe eff
 - Skills também têm `model:` e `effort:` próprios no frontmatter — o override vale pelo **resto do turno**: downgrade (haiku/sonnet) só quando a skill é o turno inteiro; dentro de um fluxo, use o agente equivalente
 - Todo subagente recebe o context pack em 1 batch: `.agent/Prompts/_context/` (tech_stack + critical_rules + doc_references)
 - ≥ 2 unidades de trabalho independentes → Agent Team em paralelo (`/task-team`); dependências → `blockedBy`; 1 unidade → agente único
-- Toda implementação passa pelos gates: `qa-runner` (T4) → `code-reviewer` (T1 `xhigh`)
+- Toda implementação passa pelos gates: `qa-runner` (T4) → `code-reviewer` (T1-gate `xhigh`)
+
+**Advisor (Claude Code):** consulte o advisor antes de fechar um plano que toca ≥ 3 libs ou muda arquitetura, quando o mesmo erro aparecer pela segunda vez e antes de declarar concluída uma tarefa longa. Fora disso, não consulte — cada chamada relê a sessão inteira.
 
 ---
 
