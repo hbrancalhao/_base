@@ -11,6 +11,21 @@ Scripts para gerenciar a estrutura de contextos de IA.
 | `init-context.sh` | Inicializa estrutura em projeto novo (baixa do GitHub) |
 | `update-ai-guard.sh` | Aplica APENAS AI-Guard (performance + segurança + arquitetura) |
 
+## Instruções do checkout
+
+Mantenha o `AGENTS.md` na raiz versionado no Git. Clones e worktrees recebem
+as instruções junto com os arquivos da branch, antes de executar o setup.
+Os links apontam para as regras do Ruler, as convenções do projeto, o índice
+de `.agent` e a política de modelos na mesma revisão.
+
+Ao inicializar um projeto, os scripts usam `.ruler/00-checkout.md` para criar
+o `AGENTS.md` se ele estiver ausente. Personalize o arquivo da raiz para o
+projeto e inclua-o no primeiro commit. A sincronização preserva a entrada e
+as fontes de instruções que já existem, inclusive com `--force`.
+
+O comando padrão do Ruler gera instruções em caminhos configurados em
+`.ruler/ruler.toml`. O Codex lê o `AGENTS.md` versionado na raiz.
+
 ## setup.sh --update
 
 Atualiza projetos existentes com a configuração mais recente do `_base`. Diferente do `sync-context.sh`, este script roda **de dentro do projeto alvo** e auto-detecta a localização do `_base`.

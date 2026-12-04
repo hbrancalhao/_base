@@ -13,7 +13,7 @@
 #
 # Options:
 #   --dry-run       Show what would be done without making changes
-#   --force         Overwrite all files without prompting
+#   --force         Overwrite syncable files without prompting
 #   --no-mcp        Skip .mcp.json (useful if target has custom MCP config)
 #   --no-tasks      Skip .agent/Tasks/ (don't overwrite PRDs)
 #   --minimal       Only sync essential files (commands, hooks, base rules)
@@ -173,9 +173,21 @@ fi
 
 sync_file() {
     local src="$1"
-    local relative_path="${src#$BASE_DIR/}"
+    local relative_path="${2:-${src#$BASE_DIR/}}"
     local dest="$TARGET_DIR/$relative_path"
     local dest_dir="$(dirname "$dest")"
+
+    # Seed the checkout's instruction sources while preserving project-specific rules.
+    case "$relative_path" in
+      AGENTS.md|CLAUDE.md|MODELS.md|DESIGN.md|.ruler/*|.claude/CLAUDE.md|.agent/README.md|.agent/System/model_hierarchy.md|.agent/System/barrel_best_practices.md|\
+      .agent/System/libs_architecture_pattern.md|.agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md|\
+      .agent/System/angular_best_practices.md|.agent/System/project_architecture.md)
+        if [[ -e "$dest" || -L "$dest" ]]; then
+          SKIPPED=$((SKIPPED + 1))
+          return 0
+        fi
+        ;;
+    esac
 
     # Skip based on options
     if [[ "$NO_MCP" == true && "$relative_path" == ".mcp.json" ]]; then
@@ -217,6 +229,10 @@ sync_file() {
             ".claude/settings.json"
             ".claudeignore"
             "CLAUDE.md"
+            "AGENTS.md"
+            "MODELS.md"
+            "DESIGN.md"
+            ".claude/CLAUDE.md"
             ".ruler/*"
             ".agent/README.md"
             ".agent/System/base_rules.md"
@@ -321,6 +337,9 @@ print_section "Syncing root files"
 [[ -f "$BASE_DIR/.mcp.json" ]] && sync_file "$BASE_DIR/.mcp.json"
 [[ -f "$BASE_DIR/CLAUDE.md" ]] && sync_file "$BASE_DIR/CLAUDE.md"
 
+[[ -f "$BASE_DIR/MODELS.md" ]] && sync_file "$BASE_DIR/MODELS.md"
+[[ -f "$BASE_DIR/DESIGN.md" ]] && sync_file "$BASE_DIR/DESIGN.md"
+
 # Sync .ruler
 if [[ -d "$BASE_DIR/.ruler" ]]; then
     sync_directory "$BASE_DIR/.ruler"
@@ -337,6 +356,11 @@ if [[ -d "$BASE_DIR/.agent" ]]; then
 fi
 
 # =============================================================================
+# Seed the root entry after copying its sources.
+entry="$TARGET_DIR/.ruler/00-checkout.md"
+[[ -f "$entry" ]] || entry="$BASE_DIR/.ruler/00-checkout.md"
+[[ -f "$entry" ]] && sync_file "$entry" "AGENTS.md"
+
 # Summary
 # =============================================================================
 
@@ -367,7 +391,7 @@ if [[ "$DRY_RUN" == false && ($CREATED -gt 0 || $UPDATED -gt 0) ]]; then
     echo "   - .agent/System/: Keep only relevant docs for your framework"
     echo ""
     echo "3. Commit the changes:"
-    echo "   git add .agent .claude .ruler .claudeignore .mcp.json CLAUDE.md"
+    echo "   git add AGENTS.md MODELS.md DESIGN.md .agent .claude .ruler"
     echo "   git commit -m 'chore: sync AI context structure from base'"
     echo ""
 fi

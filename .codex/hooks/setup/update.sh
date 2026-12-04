@@ -54,8 +54,11 @@ SYNC_DIRS=(
 )
 
 SYNC_ROOT_FILES=(
-  "AGENTS.md"
   "CLAUDE.md"
+  "MODELS.md"
+  "DESIGN.md"
+  ".agent/README.md"
+  ".claude/CLAUDE.md"
   ".claudeignore"
   ".codex/config.toml"
   ".codex/hooks.json"
@@ -181,6 +184,18 @@ sync_single_file() {
   local dest="$TARGET_DIR/$rel_path"
   local dest_dir
   dest_dir="$(dirname "$dest")"
+
+  # Seed the checkout's instruction sources while preserving project-specific rules.
+  case "$rel_path" in
+    AGENTS.md|CLAUDE.md|MODELS.md|DESIGN.md|.ruler/*|.claude/CLAUDE.md|.agent/README.md|.agent/System/model_hierarchy.md|.agent/System/barrel_best_practices.md|\
+      .agent/System/libs_architecture_pattern.md|.agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md|\
+      .agent/System/angular_best_practices.md|.agent/System/project_architecture.md)
+      if [[ -e "$dest" || -L "$dest" ]]; then
+        SKIPPED=$((SKIPPED + 1))
+        return 0
+      fi
+      ;;
+  esac
 
   # Skip system files
   if [[ "$(basename "$src")" == ".DS_Store" ]]; then
@@ -374,6 +389,13 @@ run_update() {
     sync_directory "$dir"
   done
 
+  # Prefer the target's portable entry when it has one.
+  local entry="$TARGET_DIR/.ruler/00-checkout.md"
+  [[ -f "$entry" ]] || entry="$BASE_DIR/.ruler/00-checkout.md"
+  if [[ -f "$entry" ]]; then
+    sync_single_file "$entry" "AGENTS.md"
+  fi
+
   # Summary
   display_update_summary
 }
@@ -416,9 +438,9 @@ display_update_summary() {
     echo "     git commit -m 'chore: sync AI context from _base'"
     echo ""
     echo "  4. Novo: AI-Guard (performance + segurança + arquitetura)"
-    echo "     $audit-report                   # Projetos afetados"
-    echo "     $audit-report all               # Codebase completo"
-    echo "     $audit-report lib:user          # Escopo específico"
+    echo "     \$audit-report                   # Projetos afetados"
+    echo "     \$audit-report all               # Codebase completo"
+    echo "     \$audit-report lib:user          # Escopo específico"
     echo "     → Relatório em .agent/Tasks/audit-reports/"
     echo ""
   fi
