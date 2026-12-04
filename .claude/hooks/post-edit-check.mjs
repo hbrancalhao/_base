@@ -39,7 +39,7 @@ const barrelImports = (file, source, aliases) => {
 
 const buildMessage = (file, issues, barrels) => {
   const parts = [];
-  if (issues.length) parts.push(`${basename(file)} usa padrões fora do projeto (${issues.join(', ')}). O padrão é standalone, input()/output(), signals e @if/@for — ref: architecture-knowledge/12-FRONTEND-PATTERNS.md.`);
+  if (issues.length) parts.push(`${basename(file)} usa padrões fora do projeto (${issues.join(', ')}). O padrão é standalone, input()/output(), signals e @if/@for — ref: .agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md.`);
   if (barrels.length) parts.push(`${basename(file)} importa via barrel: ${barrels.join(', ')}. O projeto usa import direto (@scope/lib/caminho/arquivo) — ref: .agent/System/barrel_best_practices.md.`);
   return parts.join(' ');
 };

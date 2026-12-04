@@ -65,3 +65,27 @@ chore: update dependencies
 ### ✅ Automatically Validated
 
 All commits are validated using [`commitlint`](https://github.com/conventional-changelog/commitlint). Commits that do not follow the pattern will be rejected.
+
+---
+
+### 🌿 BRANCH NAMING
+
+Toda branch de trabalho usa o mesmo `type` do Conventional Commits, seguido do número da issue (quando houver) e de um slug curto em kebab-case:
+
+```txt
+<type>/<issue>-<slug>
+<type>/<slug>            # sem issue
+```
+
+- `type`: `feat`, `fix`, `chore`, `docs`, `refactor`, `perf`, `test`, `ci`, `security`, `hotfix` (incidente; ver `incident-response.md`) ou `design`.
+- Nunca use prefixo de usuário ou de ferramenta (`hbrancalhao/...`, `claude/...`, `codex/...`). Worktree criada por ferramenta que impõe prefixo deve receber o nome explícito na criação (ex.: `orca worktree create --branch fix/449-price-buttons-staff`).
+- Base: `develop` nos repos com `develop`; senão a branch padrão.
+
+#### ✅ Exemplos
+
+```txt
+fix/449-price-buttons-staff
+feat/prd-062-status-history
+chore/backmerge-master-develop
+docs/sop-migrations-deploy
+```

@@ -191,7 +191,7 @@ AI slop são os hábitos visuais e de texto que modelos reproduzem por padrão: 
 
 **Tells que ela elimina:** gradiente roxo para azul ou rosa, ciano em fundo escuro, texto em gradiente, glow e halo radial, aurora e orbs borrados, neon no dark mode, creme e bege por reflexo, cinza sobre fundo colorido, acento espalhado pela tela inteira.
 
-**Aqui:** classes Tailwind mapeadas ao preset (`bg-surface-0 dark:bg-surface-950`, `text-surface-700 dark:text-surface-200`, `bg-primary`, `text-primary-700`). Mecânica e pares em `dark_mode_reference.md`. Nada de `gray-*`/`slate-*`/`zinc-*` direto, hex ou rgb literal, `bg-[#...]` ou `[style.color]` fora do `theme.ts`.
+**Aqui:** classes Tailwind mapeadas ao preset (`bg-surface-0 dark:bg-surface-950`, `text-surface-700 dark:text-surface-200`, `bg-primary`, `text-primary-700`). Mecânica e pares em `dark_mode_reference.md`. Nada de `gray-*`/`slate-*`/`zinc-*` direto, hex ou rgb literal, `bg-[#1a2b3c]` ou `[style.color]` fora do `theme.ts`.
 
 **Contraste medido dos tokens atuais** (WCAG 2.x):
 
@@ -319,7 +319,7 @@ Checklist do revisor. Cite os IDs em review e em waiver.
 
 ### Piso (P): nunca dispensável
 
-- **P1** Cor, fonte, raio, tamanho de fonte e espaço só por token (classes do preset e da escala Tailwind). Sem hex ou rgb, sem `[style.*]` e sem valor arbitrário (`bg-[#...]`, `p-[13px]`) fora do `theme.ts`.
+- **P1** Cor, fonte, raio, tamanho de fonte e espaço só por token (classes do preset e da escala Tailwind). Sem hex ou rgb, sem `[style.*]` e sem valor arbitrário (`bg-[#1a2b3c]`, `p-[13px]`) fora do `theme.ts`.
 - **P2** Contraste: texto 4.5:1; texto grande, ícone, anel de foco e borda de campo 3:1. Nos dois modos.
 - **P3** Todo elemento interativo tem foco visível por teclado, com 3:1. Nunca `outline-none` sem substituto.
 - **P4** Todo movimento tem alternativa `prefers-reduced-motion`, e o conteúdo aparece sem animação nem JS.
