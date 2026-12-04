@@ -18,7 +18,7 @@ as instruções junto com os arquivos da branch, antes de executar o setup.
 Os links apontam para as regras do Ruler, as convenções do projeto, o índice
 de `.agent` e a política de modelos na mesma revisão.
 
-Ao inicializar um projeto, os scripts usam `.ruler/00-checkout.md` para criar
+Ao inicializar um projeto, os scripts usam `.ruler/checkout.md.template` para criar
 o `AGENTS.md` se ele estiver ausente. Personalize o arquivo da raiz para o
 projeto e inclua-o no primeiro commit. A sincronização preserva a entrada e
 as fontes de instruções que já existem, inclusive com `--force`.

@@ -191,6 +191,7 @@ sync_single_file() {
       .agent/System/libs_architecture_pattern.md|.agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md|\
       .agent/System/angular_best_practices.md|.agent/System/project_architecture.md)
       if [[ -e "$dest" || -L "$dest" ]]; then
+        verbose "Keeping existing checkout instructions: $rel_path"
         SKIPPED=$((SKIPPED + 1))
         return 0
       fi
@@ -390,8 +391,8 @@ run_update() {
   done
 
   # Prefer the target's portable entry when it has one.
-  local entry="$TARGET_DIR/.ruler/00-checkout.md"
-  [[ -f "$entry" ]] || entry="$BASE_DIR/.ruler/00-checkout.md"
+  local entry="$TARGET_DIR/.ruler/checkout.md.template"
+  [[ -f "$entry" ]] || entry="$BASE_DIR/.ruler/checkout.md.template"
   if [[ -f "$entry" ]]; then
     sync_single_file "$entry" "AGENTS.md"
   fi

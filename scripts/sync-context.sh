@@ -183,6 +183,7 @@ sync_file() {
       .agent/System/libs_architecture_pattern.md|.agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md|\
       .agent/System/angular_best_practices.md|.agent/System/project_architecture.md)
         if [[ -e "$dest" || -L "$dest" ]]; then
+          print_verbose "Keeping existing checkout instructions: $relative_path"
           SKIPPED=$((SKIPPED + 1))
           return 0
         fi
@@ -357,8 +358,8 @@ fi
 
 # =============================================================================
 # Seed the root entry after copying its sources.
-entry="$TARGET_DIR/.ruler/00-checkout.md"
-[[ -f "$entry" ]] || entry="$BASE_DIR/.ruler/00-checkout.md"
+entry="$TARGET_DIR/.ruler/checkout.md.template"
+[[ -f "$entry" ]] || entry="$BASE_DIR/.ruler/checkout.md.template"
 [[ -f "$entry" ]] && sync_file "$entry" "AGENTS.md"
 
 # Summary
