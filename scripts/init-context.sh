@@ -117,8 +117,8 @@ else
             print_success "Copied $file"
         fi
     done
-    if [[ -f "$TARGET_DIR/.ruler/00-checkout.md" ]]; then
-        cp -n "$TARGET_DIR/.ruler/00-checkout.md" "$TARGET_DIR/AGENTS.md"
+    if [[ -f "$TARGET_DIR/.ruler/checkout.md.template" ]]; then
+        cp -n "$TARGET_DIR/.ruler/checkout.md.template" "$TARGET_DIR/AGENTS.md"
     fi
 fi
 

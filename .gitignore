@@ -46,10 +46,16 @@ Thumbs.db
 /AGENTS.md.bak
 
 # START Ruler Generated Files
-/.codex/config.toml
-/.codex/config.toml.bak
+/.codex/ruler-instructions.md
+/.codex/ruler-instructions.md.bak
+/.gemini/settings.json
+/.gemini/settings.json.ruler-generated
+/.github/copilot-instructions.md
+/.github/copilot-instructions.md.bak
 /CLAUDE.md
 /CLAUDE.md.bak
+/GEMINI.md
+/GEMINI.md.bak
 # END Ruler Generated Files
 
 # Task Files
