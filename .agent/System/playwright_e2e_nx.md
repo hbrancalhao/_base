@@ -18,7 +18,7 @@ Um repo só tem e2e de verdade quando **todos** os itens abaixo existem:
 - ✅ `baseURL` lido de `process.env['BASE_URL']`, com fallback para o endereço local
 - ✅ Login por seed, fixture ou `storageState`, **sem credencial no código** (credenciais vêm de variável de ambiente)
 
-**❌ Faltou um item?** O repo não tem e2e. Não declare "e2e ok" com base em outra coisa (veja [O que NÃO conta como e2e](#-o-que-não-conta-como-e2e)).
+**❌ Faltou um item?** O repo não tem e2e. Não declare "e2e ok" com base em outra coisa (veja [O que NÃO conta como e2e](#7-o-que-não-conta-como-e2e)).
 
 ---
 
@@ -117,7 +117,7 @@ O plugin adiciona `dependsOn: <app>:serve` ao target quando o `webServer` do con
 - `reuseExistingServer: true`, **e**
 - `command` no formato `nx run <app>:serve` ou `nx serve <app>`, com ou sem prefixo `npx`, `pnpm`, `pnpm exec`, `yarn`, `bun` ou `pnpx`.
 
-Sem `webServer`, o target recebe `parallelism: false`.
+Quando o plugin não detecta uma task Nx de serve (sem `webServer`, ou com `command` fora desses formatos), o target recebe `parallelism: false`.
 
 ---
 
@@ -211,6 +211,8 @@ Alternativa sem Nx:
 cd <projectRoot>
 BASE_URL=https://<ambiente> npx playwright test --project=chromium --grep @smoke
 ```
+
+⚠️ `--exclude-task-dependencies` e `npx playwright test` só removem o `dependsOn: serve` do Nx. O bloco `webServer` do `playwright.config` continua ativo: se a `url` dele não responder, o próprio Playwright sobe o `command` local, mesmo com `BASE_URL` definido. Se não der para evitar o servidor local, o repo **não** está pronto para rodar contra ambiente implantado.
 
 A evidência (relatório HTML e traces) fica no diretório da [seção 3](#onde-ficam-os-relatórios).
 
