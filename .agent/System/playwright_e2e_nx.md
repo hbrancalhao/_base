@@ -16,6 +16,7 @@ Um repo só tem e2e de verdade quando **todos** os itens abaixo existem:
 - ✅ `@playwright/test` em `devDependencies`
 - ✅ Specs (`*.spec.ts`) dentro do `testDir` do config
 - ✅ `baseURL` lido de `process.env['BASE_URL']`, com fallback para o endereço local
+- ✅ `webServer` desligado quando `BASE_URL` está definido (ver [seção 5](#5-rodar-contra-ambiente-implantado))
 - ✅ Login por seed, fixture ou `storageState`, **sem credencial no código** (credenciais vêm de variável de ambiente)
 
 **❌ Faltou um item?** O repo não tem e2e. Não declare "e2e ok" com base em outra coisa (veja [O que NÃO conta como e2e](#7-o-que-não-conta-como-e2e)).
@@ -117,7 +118,7 @@ O plugin adiciona `dependsOn: <app>:serve` ao target quando o `webServer` do con
 - `reuseExistingServer: true`, **e**
 - `command` no formato `nx run <app>:serve` ou `nx serve <app>`, com ou sem prefixo `npx`, `pnpm`, `pnpm exec`, `yarn`, `bun` ou `pnpx`.
 
-Quando o plugin não detecta uma task Nx de serve (sem `webServer`, ou com `command` fora desses formatos), o target recebe `parallelism: false`.
+Quando nenhum `webServer` gera `dependsOn` (sem `webServer`, sem `reuseExistingServer: true` ou com `command` fora desses formatos), `e2e` e `e2e-ci` recebem `parallelism: false`.
 
 ---
 
@@ -136,11 +137,13 @@ Quando o plugin não detecta uma task Nx de serve (sem `webServer`, ou com `comm
 
 ### Onde ficam os relatórios
 
-| Saída                            | Sem TS solution setup                       | Com TS solution setup                       |
-| -------------------------------- | ------------------------------------------- | ------------------------------------------- |
-| Resultados (traces, screenshots) | `dist/.playwright/<proj>/test-output`       | `<proj>/test-output/playwright/output`      |
-| Relatório HTML                   | `dist/.playwright/<proj>/playwright-report` | `<proj>/test-output/playwright/report`      |
-| Blob report                      | `dist/.playwright/<proj>/blob-report`       | `<proj>/test-output/playwright/blob-report` |
+`<projectRoot>` é o caminho do projeto e2e relativo ao workspace (ex.: `apps/web-e2e`), não o nome do projeto Nx.
+
+| Saída                            | Sem TS solution setup                              | Com TS solution setup                              |
+| -------------------------------- | -------------------------------------------------- | -------------------------------------------------- |
+| Resultados (traces, screenshots) | `dist/.playwright/<projectRoot>/test-output`       | `<projectRoot>/test-output/playwright/output`      |
+| Relatório HTML                   | `dist/.playwright/<projectRoot>/playwright-report` | `<projectRoot>/test-output/playwright/report`      |
+| Blob report                      | `dist/.playwright/<projectRoot>/blob-report`       | `<projectRoot>/test-output/playwright/blob-report` |
 
 ---
 
@@ -171,7 +174,7 @@ nx run-many -t e2e -p <proj-a>,<proj-b>
 nx show project <proj> --web=false
 
 # Abrir relatório e trace
-npx playwright show-report dist/.playwright/<proj>/playwright-report
+npx playwright show-report dist/.playwright/<projectRoot>/playwright-report
 npx playwright show-trace <caminho>/trace.zip
 ```
 
@@ -213,6 +216,24 @@ BASE_URL=https://<ambiente> npx playwright test --project=chromium --grep @smoke
 ```
 
 ⚠️ `--exclude-task-dependencies` e `npx playwright test` só removem o `dependsOn: serve` do Nx. O bloco `webServer` do `playwright.config` continua ativo: se a `url` dele não responder, o próprio Playwright sobe o `command` local, mesmo com `BASE_URL` definido. Se não der para evitar o servidor local, o repo **não** está pronto para rodar contra ambiente implantado.
+
+Para desligar o `webServer` quando houver `BASE_URL`:
+
+```typescript
+export default defineConfig({
+  // ...
+  webServer: process.env['BASE_URL']
+    ? undefined
+    : {
+        command: 'npx nx run <app>:serve',
+        url: 'http://localhost:4200',
+        reuseExistingServer: true,
+        cwd: workspaceRoot,
+      },
+});
+```
+
+Com isso, `npx playwright test` no `projectRoot` com `BASE_URL` não sobe servidor local. O `dependsOn: serve` inferido pelo Nx continua existindo, então pelo Nx mantenha `--exclude-task-dependencies`.
 
 A evidência (relatório HTML e traces) fica no diretório da [seção 3](#onde-ficam-os-relatórios).
 
