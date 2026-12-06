@@ -47,6 +47,7 @@ Technical documentation for AI agents and developers.
 |-----|---------|--------------|
 | [angular_unit_testing_guide.md](./angular_unit_testing_guide.md) | Component & service tests | Before testing |
 | [jest_reference.md](./jest_reference.md) | Jest configuration | For test setup |
+| [playwright_e2e_nx.md](./playwright_e2e_nx.md) | Playwright e2e in Nx (`@nx/playwright` targets, cache, BASE_URL) | Before writing or running e2e |
 
 ### Other
 
@@ -63,6 +64,7 @@ Technical documentation for AI agents and developers.
 2. **Second**: `libs_architecture_pattern.md` - Understand project structure
 3. **Third**: `typescript_clean_code.md` - Code style expectations
 4. **Then**: Framework-specific docs based on your task
+5. **Before e2e**: `playwright_e2e_nx.md` - What counts as e2e and how to run it
 
 ---
 
@@ -95,6 +97,7 @@ Technical documentation for AI agents and developers.
 - Mock all dependencies
 - Use `data-testid` for selectors
 - Coverage target: 80%
+- E2E = Playwright via `nx e2e` (see `playwright_e2e_nx.md`)
 
 ---
 
@@ -109,4 +112,4 @@ Technical documentation for AI agents and developers.
 
 ---
 
-**Last Updated**: 2026-01-28
+**Last Updated**: 2026-12-05

@@ -20,7 +20,7 @@
 3. @coder          → Implement feature
 4. @test-writer    → Write unit tests
 5. @qa-runner      → Run lint/test/build
-6. @e2e-tester     → Test in browser (if UI)
+6. @e2e-tester     → Exploratory browser check (if UI); not the e2e suite, see playwright_e2e_nx.md
 7. @git-operator   → Create commit
 ```
 
@@ -43,6 +43,9 @@
 ```
 
 #### E2E Browser Test
+
+> Exploratory check via Chrome DevTools MCP. It does not replace the Playwright e2e suite: see [playwright_e2e_nx.md](./playwright_e2e_nx.md).
+
 ```
 @e2e-tester
   task: Test login flow
