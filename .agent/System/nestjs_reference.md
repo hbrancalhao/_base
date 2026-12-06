@@ -163,6 +163,8 @@ NestJS — A progressive Node.js framework for building efficient and scalable s
 
 #### E2E Tests
 
+> API tests with Jest + supertest are HTTP integration tests; browser e2e follows [playwright_e2e_nx.md](./playwright_e2e_nx.md).
+
 - Test complete user flows
 - Use `supertest` for HTTP assertions
 - Test authentication and authorization
