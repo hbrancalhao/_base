@@ -1,0 +1,52 @@
+name: Pick runner
+
+on:
+  workflow_call:
+    inputs:
+      override:
+        type: string
+        required: false
+    secrets:
+      RUNNER_STATUS_TOKEN:
+        required: false
+    outputs:
+      runner:
+        value: ${{ jobs.pick.outputs.runner }}
+
+permissions: {}
+
+jobs:
+  pick:
+    name: Pick runner
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      runner: ${{ steps.pick.outputs.runner }}
+    steps:
+      - name: Choose runner
+        id: pick
+        shell: bash
+        env:
+          HOSTED_ONLY: ${{ !github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) }}
+          OVERRIDE: ${{ inputs.override }}
+          TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+        run: |
+          github='"ubuntu-latest"'
+          pc='["self-hosted","linux","ci-pc"]'
+          pick() { echo "runner=$1" >> "$GITHUB_OUTPUT"; exit 0; }
+
+          [[ "$HOSTED_ONLY" == true || "$OVERRIDE" == github ]] && pick "$github"
+          [[ "$OVERRIDE" == self-hosted ]] && pick "$pc"
+          [[ -n "$TOKEN" ]] || pick "$github"
+
+          for endpoint in "repos/$GITHUB_REPOSITORY" "orgs/$GITHUB_REPOSITORY_OWNER"; do
+            response=$(curl -fsS --max-time 10 \
+              -H "Authorization: Bearer $TOKEN" \
+              -H 'Accept: application/vnd.github+json' \
+              "$GITHUB_API_URL/$endpoint/actions/runners?per_page=100") || continue
+            if jq -e 'any(.runners[]?; .status == "online" and any(.labels[]?; .name == "ci-pc"))' \
+              >/dev/null <<< "$response"; then
+              pick "$pc"
+            fi
+          done
+          pick "$github"

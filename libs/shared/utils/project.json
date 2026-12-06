@@ -5,6 +5,12 @@
   "projectType": "library",
   "tags": ["type:utils", "scope:shared"],
   "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p libs/shared/utils/tsconfig.lib.json && tsc --noEmit -p libs/shared/utils/tsconfig.spec.json"
+      }
+    },
     "test": {
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],

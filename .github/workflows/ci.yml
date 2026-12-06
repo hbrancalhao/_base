@@ -2,42 +2,269 @@ name: CI
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
 
 permissions:
   actions: read
   contents: read
 
+concurrency:
+  group: pr-quality-gate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NX_DAEMON: 'false'
+  NX_NO_CLOUD: 'true'
+  NX_INTERACTIVE: 'false'
+
 jobs:
-  main:
-    runs-on: ubuntu-latest
+  pick-runner:
+    if: ${{ !(!github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && vars.CI_RUNNER != 'github' && vars.CI_RUNNER != 'self-hosted' }}
+    name: Pick runner
+    uses: ./.github/workflows/pick-runner.yml
+    with:
+      override: ${{ vars.CI_RUNNER }}
+    secrets:
+      RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+
+  select:
+    name: Select quality checks
+    needs: pick-runner
+    if: ${{ !cancelled() }}
+    runs-on: ${{ fromJSON((((!github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) || vars.CI_RUNNER == 'github') && '"ubuntu-latest"') || (vars.CI_RUNNER == 'self-hosted' && '["self-hosted","linux","ci-pc"]') || needs.pick-runner.outputs.runner || '"ubuntu-latest"') }}
+    timeout-minutes: 15
+    outputs:
+      runner: ${{ (((!github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) || vars.CI_RUNNER == 'github') && '"ubuntu-latest"') || (vars.CI_RUNNER == 'self-hosted' && '["self-hosted","linux","ci-pc"]') || needs.pick-runner.outputs.runner || '"ubuntu-latest"' }}
+      mode: ${{ steps.preflight.outputs.mode }}
+      base: ${{ steps.preflight.outputs.base }}
+      head: ${{ steps.preflight.outputs.head }}
+      lint: ${{ steps.plan.outputs.lint == 'true' || steps.plan.outputs['eslint:lint'] == 'true' }}
+      test: ${{ steps.plan.outputs.test }}
+      build: ${{ steps.plan.outputs.build }}
+      typecheck: ${{ steps.plan.outputs.typecheck }}
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+      HEAD_SHA: ${{ github.sha }}
+      CI_TARGETS: lint,eslint:lint,typecheck,test,build
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          filter: tree:0
           fetch-depth: 0
-
-      
-      - uses: oven-sh/setup-bun@v1
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          # Nx 22.3.3 supports Bun lockfile formats through version 1.
-          bun-version: '1.3.6'
-      
-      # This enables task distribution via Nx Cloud
-      # Run this command as early as possible, before dependencies are installed
-      # Learn more at https://nx.dev/ci/reference/nx-cloud-cli#npx-nxcloud-startcirun
-      # Uncomment this line to enable task distribution
-      # - run: bunx nx start-ci-run --distribute-on="3 linux-medium-js" --stop-agents-after="build"
+          node-version: '22'
+      - name: Classify changes
+        id: preflight
+        run: node tools/ci-gates/select.mjs preflight
+      - uses: ./.github/actions/install-dependencies
+        id: dependencies
+        if: steps.preflight.outputs.needs_install == 'true'
+      - name: Select affected targets
+        id: plan
+        if: steps.preflight.outputs.needs_install == 'true'
+        env:
+          CI_NX_COMMAND: ${{ steps.dependencies.outputs.nx-command }}
+        run: node tools/ci-gates/select.mjs plan
 
-      
-      - run: bun install --no-cache
+  lint:
+    name: Lint
+    needs: select
+    if: needs.select.outputs.lint == 'true'
+    runs-on: ${{ fromJSON(needs.select.outputs.runner) }}
+    timeout-minutes: 30
+    env:
+      CI_MODE: ${{ needs.select.outputs.mode }}
+      BASE_SHA: ${{ needs.select.outputs.base }}
+      HEAD_SHA: ${{ needs.select.outputs.head }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - uses: ./.github/actions/install-dependencies
+        id: dependencies
+      - name: Run lint
+        env:
+          NX_COMMAND: ${{ steps.dependencies.outputs.nx-command }}
+        shell: bash
+        run: |
+          read -r -a nx <<< "$NX_COMMAND"
+          if [[ "$CI_MODE" == full ]]; then
+            "${nx[@]}" run-many -t lint eslint:lint --parallel=2
+          else
+            "${nx[@]}" affected -t lint eslint:lint --base="$BASE_SHA" --head="$HEAD_SHA" --parallel=2
+          fi
 
+  typecheck:
+    name: Typecheck
+    needs: select
+    if: needs.select.outputs.typecheck == 'true'
+    runs-on: ${{ fromJSON(needs.select.outputs.runner) }}
+    timeout-minutes: 30
+    env:
+      CI_MODE: ${{ needs.select.outputs.mode }}
+      BASE_SHA: ${{ needs.select.outputs.base }}
+      HEAD_SHA: ${{ needs.select.outputs.head }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - uses: ./.github/actions/install-dependencies
+        id: dependencies
+      - name: Run typecheck
+        env:
+          NX_COMMAND: ${{ steps.dependencies.outputs.nx-command }}
+        shell: bash
+        run: |
+          read -r -a nx <<< "$NX_COMMAND"
+          if [[ "$CI_MODE" == full ]]; then
+            "${nx[@]}" run-many -t typecheck --parallel=2
+          else
+            "${nx[@]}" affected -t typecheck --base="$BASE_SHA" --head="$HEAD_SHA" --parallel=2
+          fi
 
-      # Prepend any command with "nx-cloud record --" to record its logs to Nx Cloud
-      # - run: bun nx-cloud record -- echo Hello World
-      - run: bun nx run-many -t lint test build
-      # Nx Cloud recommends fixes for failures to help you get CI green faster. Learn more: https://nx.dev/ci/features/self-healing-ci
-      - run: bun nx fix-ci
-        if: always()
+  test:
+    name: Test
+    needs: select
+    if: needs.select.outputs.test == 'true'
+    runs-on: ${{ fromJSON(needs.select.outputs.runner) }}
+    timeout-minutes: 30
+    env:
+      CI_MODE: ${{ needs.select.outputs.mode }}
+      BASE_SHA: ${{ needs.select.outputs.base }}
+      HEAD_SHA: ${{ needs.select.outputs.head }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - uses: ./.github/actions/install-dependencies
+        id: dependencies
+      - name: Run test
+        env:
+          NX_COMMAND: ${{ steps.dependencies.outputs.nx-command }}
+        shell: bash
+        run: |
+          read -r -a nx <<< "$NX_COMMAND"
+          if [[ "$CI_MODE" == full ]]; then
+            "${nx[@]}" run-many -t test --parallel=2
+          else
+            "${nx[@]}" affected -t test --base="$BASE_SHA" --head="$HEAD_SHA" --parallel=2
+          fi
+
+  build:
+    name: Build
+    needs: select
+    if: needs.select.outputs.build == 'true'
+    runs-on: ${{ fromJSON(needs.select.outputs.runner) }}
+    timeout-minutes: 30
+    env:
+      CI_MODE: ${{ needs.select.outputs.mode }}
+      BASE_SHA: ${{ needs.select.outputs.base }}
+      HEAD_SHA: ${{ needs.select.outputs.head }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - uses: ./.github/actions/install-dependencies
+        id: dependencies
+      - name: Run build
+        env:
+          NX_COMMAND: ${{ steps.dependencies.outputs.nx-command }}
+        shell: bash
+        run: |
+          read -r -a nx <<< "$NX_COMMAND"
+          if [[ "$CI_MODE" == full ]]; then
+            "${nx[@]}" run-many -t build --parallel=2
+          else
+            "${nx[@]}" affected -t build --base="$BASE_SHA" --head="$HEAD_SHA" --parallel=2
+          fi
+
+  gate:
+    name: gate
+    needs: [pick-runner, select, lint, typecheck, test, build]
+    if: ${{ always() }}
+    runs-on: ${{ fromJSON(needs.select.outputs.runner || ((((!github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) || vars.CI_RUNNER == 'github') && '"ubuntu-latest"') || (vars.CI_RUNNER == 'self-hosted' && '["self-hosted","linux","ci-pc"]') || needs.pick-runner.outputs.runner || '"ubuntu-latest"')) }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      CI_NEEDS: ${{ toJSON(needs) }}
+      CI_ALLOWED_FAILURES: ${{ vars.CI_ALLOWED_FAILURES }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - name: Evaluate required checks
+        run: node tools/ci-gates/summary.mjs gate
+
+  summary:
+    name: Summary
+    needs: [pick-runner, select, lint, typecheck, test, build, gate]
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' && !(github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository))) }}
+    runs-on: ${{ fromJSON(needs.select.outputs.runner || ((((!github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) || vars.CI_RUNNER == 'github') && '"ubuntu-latest"') || (vars.CI_RUNNER == 'self-hosted' && '["self-hosted","linux","ci-pc"]') || needs.pick-runner.outputs.runner || '"ubuntu-latest"')) }}
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    env:
+      CI_NEEDS: ${{ toJSON(needs) }}
+      CI_ALLOWED_FAILURES: ${{ vars.CI_ALLOWED_FAILURES }}
+      CI_JOB_NAMES: '{"pick-runner":"Pick runner","select":"Select quality checks","lint":"Lint","typecheck":"Typecheck","test":"Test","build":"Build"}'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - name: Generate quality summary
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CI_CAN_COMMENT: 'true'
+        run: node tools/ci-gates/summary.mjs summary
+
+  summary-readonly:
+    name: Summary (read-only)
+    needs: [pick-runner, select, lint, typecheck, test, build, gate]
+    if: ${{ !cancelled() && (!(github.event_name == 'pull_request' && !(github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)))) }}
+    runs-on: ${{ fromJSON(needs.select.outputs.runner || ((((!github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) || vars.CI_RUNNER == 'github') && '"ubuntu-latest"') || (vars.CI_RUNNER == 'self-hosted' && '["self-hosted","linux","ci-pc"]') || needs.pick-runner.outputs.runner || '"ubuntu-latest"')) }}
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    env:
+      CI_NEEDS: ${{ toJSON(needs) }}
+      CI_ALLOWED_FAILURES: ${{ vars.CI_ALLOWED_FAILURES }}
+      CI_JOB_NAMES: '{"pick-runner":"Pick runner","select":"Select quality checks","lint":"Lint","typecheck":"Typecheck","test":"Test","build":"Build"}'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - name: Generate quality summary
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/ci-gates/summary.mjs summary
