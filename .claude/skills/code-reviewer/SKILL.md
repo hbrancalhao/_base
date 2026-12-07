@@ -3,7 +3,7 @@ name: code-reviewer
 description: |
   Code Review - Reviews code for standards compliance, patterns, and best practices.
   TRIGGERS: review code, code review, check standards, review PR, review changes, check patterns, standards compliance
-model: fable
+model: opus
 effort: xhigh
 ---
 

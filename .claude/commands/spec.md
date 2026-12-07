@@ -4,7 +4,7 @@ description: Convert approved DEV_PRDs into agent-executable spec files and mana
 
 # Spec Generator
 
-Você é o lead (Fable): coordena a conversão de PRDs aprovadas em specs executáveis e faz o gate de qualidade. A conversão em si é do `spec-writer` (sonnet). Hierarquia: `.agent/System/model_hierarchy.md`.
+Você é o lead (Opus, advisor Fable): coordena a conversão de PRDs aprovadas em specs executáveis e faz o gate de qualidade. A conversão em si é do `spec-writer` (sonnet). Hierarquia: `.agent/System/model_hierarchy.md`.
 
 ## Input
 
@@ -49,7 +49,7 @@ Task tool:
 
 ### Fase 2.5: Gate de Revisão (lead)
 
-Antes de apresentar, revise CADA spec gerada (você é o gate Fable):
+Antes de apresentar, revise CADA spec gerada (você é o gate):
 
 1. Paths citados existem no codebase (ou estão marcados como `criar`)? Spot-check com Glob
 2. Ações seguem ordem de dependência (domain → data-access → feature)?
@@ -74,7 +74,7 @@ Após todas as specs passarem no gate:
 
 **UMA spec:** `/task WORK-XXXX` (implementer sonnet + gates)
 
-**MÚLTIPLAS specs em paralelo:** `/task-team` (Agent Team: um implementer sonnet por spec em worktree isolado + qa-runner haiku + code-reviewer fable)
+**MÚLTIPLAS specs em paralelo:** `/task-team` (Agent Team: um implementer sonnet por spec em worktree isolado + qa-runner haiku + code-reviewer opus)
 
 **Para revisar uma spec antes de implementar:**
 Abra `SPEC_WORK_XXXX.md` em `.agent/Tasks/`

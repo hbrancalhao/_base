@@ -5,7 +5,7 @@ description: >
   (architecture boundaries, Facade Pattern, signals, PrimeNG components, clean code)
   and reports findings by severity. Final quality gate in /task, /task-team and /validate.
 tools: Read, Glob, Grep, Bash
-model: fable
+model: opus
 permissionMode: default
 maxTurns: 30
 memory: project

@@ -1,6 +1,6 @@
 # /validate - Post-Implementation Validation
 
-Pipeline de validação pós-implementação. Você é o lead (Fable) — delega o braçal e consolida. Hierarquia: `.agent/System/model_hierarchy.md`.
+Pipeline de validação pós-implementação. Você é o lead (Opus, advisor Fable) — delega o braçal e consolida. Hierarquia: `.agent/System/model_hierarchy.md`.
 
 ## Usage
 
@@ -23,7 +23,7 @@ Task tool:
     Report failures per project. Do not fix anything.
 ```
 
-### 2. Code Review — `code-reviewer` (fable)
+### 2. Code Review — `code-reviewer` (opus)
 
 Em paralelo com o passo 1 (mesma mensagem):
 

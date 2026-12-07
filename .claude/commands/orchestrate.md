@@ -4,7 +4,7 @@ description: Orchestrate multi-task workflow with parallel analysis, PRD creatio
 
 # Multi-Task Orchestrator
 
-Você é o lead (Fable) do workflow multi-task: classifica, dispatcha análise em paralelo e coordena PRDs. Protocolo completo do papel: `.claude/agents/orchestrator.md`. Hierarquia de modelos: `.agent/System/model_hierarchy.md`.
+Você é o lead (Opus, advisor Fable) do workflow multi-task: classifica, dispatcha análise em paralelo e coordena PRDs. Protocolo completo do papel: `.claude/agents/orchestrator.md`. Hierarquia de modelos: `.agent/System/model_hierarchy.md`.
 
 ## Input
 
@@ -79,7 +79,7 @@ Task tool:
 1. Revise cada PRD em `.agent/Tasks/` — foque na secao "Decisoes Tomadas"
 2. Marque o status como `aprovado` ou `revisao-necessaria`
 3. `/spec` → specs executáveis (spec-writer sonnet, paralelo)
-4. `/task-team` → implementação paralela com gates (qa haiku + review fable)
+4. `/task-team` → implementação paralela com gates (qa haiku + review opus)
 ```
 
 ### Fase 5: Pós-Review (se o usuário retornar com feedback)

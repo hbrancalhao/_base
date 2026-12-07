@@ -40,8 +40,9 @@ All tasks **MUST** be delegated to specialized sub-agents. The primary agent act
 
 | Tier | `model`  | `effort`           | Papel                          | Onde                                                                        |
 | ---- | -------- | ------------------ | ------------------------------ | --------------------------------------------------------------------------- |
-| 1 | `opus` + advisor `fable` | `high` | Decidir | sessão lead, `orchestrator`, `prd-writer` |
-| 1-gate | `fable` | `xhigh` | Aprovar (gate final) | `code-reviewer` |
+| 1 | `opus` + advisor `fable` | `high` | Decidir | sessão lead |
+| 1 | `fable` | `high` | Planejar + sintetizar (único uso de Fable, além do advisor) | `orchestrator`, `prd-writer` |
+| 1-gate | `opus` | `xhigh` | Aprovar (gate final) | `code-reviewer` |
 | 2    | `opus`   | `xhigh`            | Investigar / adversarial       | `bug-investigator`, `enhancement-analyst`, `pentester`, auditores AI-Guard   |
 | 3    | `sonnet` | `high`             | Executar o que já foi decidido | `implementer`, `spec-writer`                                                 |
 | 4    | `haiku`  | — (não declarado)  | Braçal mecânico                | `qa-runner`, skills de toolchain/git/scaffold                                |
