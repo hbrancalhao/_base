@@ -30,8 +30,9 @@ EXECUTA instrução já decidida (spec/padrão)?  → sonnet + high
 
 Na dúvida, o tier mais barato + gate no tier acima.
 
-O Haiku 5.5 aceita os cinco níveis de effort; o padrão do modelo é `medium` (`low` para volume
-simples, `high` para agentes longos e seguimento estrito de instruções).
+O Haiku 5.5 aceita os cinco níveis de effort; o padrão do modelo é `medium`, mas neste repo vale o
+`effortLevel: high` do projeto. Recomendação oficial: `medium` na maior parte, `low` para volume
+simples, `high` para agentes longos e seguimento estrito de instruções.
 
 ## Como aplicar
 

@@ -39,7 +39,7 @@ Subir effort no mesmo tier custa menos que trocar de tier. Escale nessa ordem.
 | 👑 T1-gate | **Aprovar** — gate de qualidade antes do merge | `fable` | `xhigh` | Code review de merge |
 | 🧠 T2 | **Investigar** — root cause, auditoria, análise adversarial | `opus` | `xhigh` | Bug investigation, security/perf/arch audit, pentest |
 | ⚙️ T3 | **Executar** — implementa o que já foi decidido | `sonnet` | `high` | Implementação de spec, testes, migração, docs |
-| 🔧 T4 | **Mecânico** — roda comando, formata, coleta | `haiku` | *(não declarado; padrão do modelo: `medium`)* | Pipeline CI local, git, generators, greps em massa |
+| 🔧 T4 | **Mecânico** — roda comando, formata, coleta | `haiku` | *(não declarado; vale o `high` do projeto)* | Pipeline CI local, git, generators, greps em massa |
 
 **Regra de decisão** — aplique a cada etapa antes de escolher:
 
@@ -150,14 +150,14 @@ Com `context: fork` quem manda em model/tools/permissões é o `agent:`. Sem `ag
 1. `CLAUDE_CODE_EFFORT_LEVEL` (env)
 2. `effort:` no frontmatter da skill/agente ativo
 3. Sessão: `/effort`, `--effort`, `effortLevel` em settings
-4. Default do modelo (`high` na maioria; `medium` no Opus 5.5 e no Haiku 5.5)
+4. Default do modelo (no Claude Code: `medium` em Fable 5.2, Opus 5.5, Sonnet 5.5 e Haiku 5.5)
 
-**Níveis por modelo:** Fable 5.2/5.1/5, Opus 5.5/5, Sonnet 5.5/5, Haiku 5.5, Opus 4.8/4.7 → `low`…`max`. Default: Fable 5.2 e Sonnet 5.5 `high`, Opus 5.5 e Haiku 5.5 `medium` — por isso a sessão fixa `effortLevel: high`.
+**Níveis por modelo:** Fable 5.2/5.1/5, Opus 5.5/5, Sonnet 5.5/5, Haiku 5.5, Opus 4.8/4.7 → `low`…`max`. O default muda conforme o canal: na API, `high` na maioria e `medium` no Opus 5.5 e no Haiku 5.5; no Claude Code, `medium` em Fable 5.2, Opus 5.5, Sonnet 5.5 e Haiku 5.5. Por isso o projeto fixa `effortLevel: high`, que vale como default para todos os modelos.
 Opus 4.6 / Sonnet 4.6 → sem `xhigh`. Nível não suportado cai para o maior nível abaixo dele.
 
 **Haiku 5.5** (recomendação oficial): `medium` na maior parte do trabalho, `low` para volume
 simples, `high` para agentes longos e seguimento estrito de instruções. Agentes/skills T4 aqui
-não declaram `effort`.
+não declaram `effort`, então neste repo vale o `high` do projeto, não o `medium` do modelo.
 
 **`xhigh`** é indicado pela Anthropic para tarefas de agente longas (mais de 30 min).
 
