@@ -7,6 +7,9 @@
 > ([sub-agents](https://code.claude.com/docs/en/sub-agents),
 > [skills](https://code.claude.com/docs/en/skills),
 > [model-config](https://code.claude.com/docs/en/model-config)).
+> Modelos, preços e effort conferidos em 2026-12-07 na doc da API
+> ([effort](https://platform.claude.com/docs/en/build-with-claude/effort),
+> [models overview](https://platform.claude.com/docs/en/models/overview)).
 
 ---
 
@@ -36,7 +39,7 @@ Subir effort no mesmo tier custa menos que trocar de tier. Escale nessa ordem.
 | 👑 T1-gate | **Aprovar** — gate de qualidade antes do merge | `fable` | `xhigh` | Code review de merge |
 | 🧠 T2 | **Investigar** — root cause, auditoria, análise adversarial | `opus` | `xhigh` | Bug investigation, security/perf/arch audit, pentest |
 | ⚙️ T3 | **Executar** — implementa o que já foi decidido | `sonnet` | `high` | Implementação de spec, testes, migração, docs |
-| 🔧 T4 | **Mecânico** — roda comando, formata, coleta | `haiku` | *(não se aplica)* | Pipeline CI local, git, generators, greps em massa |
+| 🔧 T4 | **Mecânico** — roda comando, formata, coleta | `haiku` | *(não declarado; vale o `high` do projeto)* | Pipeline CI local, git, generators, greps em massa |
 
 **Regra de decisão** — aplique a cada etapa antes de escolher:
 
@@ -45,7 +48,7 @@ DECIDE estratégia?                            → T1  opus + high (advisor fabl
 APROVA qualidade no gate final?               → T1-gate  fable + xhigh
 Exige INVESTIGAÇÃO profunda / adversarial?    → T2  opus  + xhigh
 EXECUTA instrução já decidida (spec/padrão)?  → T3  sonnet + high
-É MECÂNICO (rodar, formatar, contar)?         → T4  haiku
+É MECÂNICO (rodar, formatar, contar)?         → T4  haiku (sem effort declarado)
 ```
 
 Na dúvida entre dois tiers: escolha o mais barato e ponha um gate no tier acima
@@ -58,7 +61,7 @@ uma spec que já delimita o escopo.
 
 ### 2.1 Advisor: por que o lead é Opus e não Fable
 
-O Opus 5.5 entrega nível Fable 5.1 na maioria das tarefas a menos da metade do preço por token, e o Fable tem cota semanal própria. O lead é quem mais consome tokens (lê, delega, consolida), então rodá-lo em Fable gasta a cota cara em trabalho de coordenação.
+O Opus 5.5 custa metade do Fable 5.2 por token, é o ponto de partida que a Anthropic recomenda para a maioria das cargas, e o Fable tem cota semanal própria. O lead é quem mais consome tokens (lê, delega, consolida), então rodá-lo em Fable gasta a cota cara em trabalho de coordenação.
 
 Configuração (`.claude/settings.json`): `"model": "opus"`, `"effortLevel": "high"`, `"advisorModel": "fable"`. O advisor recebe a sessão inteira a cada consulta e devolve orientação; o Opus aplica. Consultas:
 
@@ -147,12 +150,27 @@ Com `context: fork` quem manda em model/tools/permissões é o `agent:`. Sem `ag
 1. `CLAUDE_CODE_EFFORT_LEVEL` (env)
 2. `effort:` no frontmatter da skill/agente ativo
 3. Sessão: `/effort`, `--effort`, `effortLevel` em settings
-4. Default do modelo (`high` em todos que suportam effort)
+4. Default do modelo (no Claude Code: `medium` em Fable 5.2, Opus 5.5, Sonnet 5.5 e Haiku 5.5)
 
-**Níveis por modelo:** Fable 5.1/5, Opus 5.5/5, Sonnet 5.5/5, Opus 4.8/4.7 → `low`…`max`. Default: Fable 5.1 `high`, Opus 5.5 `medium` — por isso a sessão fixa `effortLevel: high`.
-Opus 4.6 / Sonnet 4.6 → sem `xhigh`. **Haiku não suporta effort** — o campo é ignorado, por
-isso agentes/skills T4 aqui não declaram `effort`. Nível não suportado cai para o maior
-nível abaixo dele.
+**Níveis por modelo:** Fable 5.2/5.1/5, Opus 5.5/5, Sonnet 5.5/5, Haiku 5.5, Opus 4.8/4.7 → `low`…`max`. O default muda conforme o canal: na API, `high` na maioria e `medium` no Opus 5.5 e no Haiku 5.5; no Claude Code, `medium` em Fable 5.2, Opus 5.5, Sonnet 5.5 e Haiku 5.5. Por isso o projeto fixa `effortLevel: high`, que vale como default para todos os modelos.
+Opus 4.6 / Sonnet 4.6 → sem `xhigh`. Nível não suportado cai para o maior nível abaixo dele.
+
+**Haiku 5.5** (recomendação oficial): `medium` na maior parte do trabalho, `low` para volume
+simples, `high` para agentes longos e seguimento estrito de instruções. Agentes/skills T4 aqui
+não declaram `effort`, então neste repo vale o `high` do projeto, não o `medium` do modelo.
+
+**`xhigh`** é indicado pela Anthropic para tarefas de agente longas (mais de 30 min).
+
+### Modelos atuais
+
+| Modelo | ID | Preço por MTok (entrada/saída) | Thinking |
+|---|---|---|---|
+| Claude Fable 5.2 | `claude-fable-5-2` | $8 / $40 | adaptativo, sempre ativo |
+| Claude Opus 5.5 | `claude-opus-5-5` | $4 / $20 | adaptativo, sempre ativo |
+| Claude Sonnet 5.5 | `claude-sonnet-5-5` | $2 / $10 | adaptativo |
+| Claude Haiku 5.5 | `claude-haiku-5-5` | a partir de $0,10 / $0,50 | adaptativo |
+
+Todos têm 1M de contexto e 128K de saída.
 
 ---
 
@@ -300,4 +318,4 @@ Sem rota fixa (rodam no lead ou delegam conforme o caso): `/pr`, `/update_docs`.
 - [ ] Nova skill → `model:` + `effort:` explícitos e linha na tabela §7.
 - [ ] Novo command → linha na tabela §8 (roteamento) com executores, tiers e gate final.
 - [ ] `grep -rn "subagent_type: general-purpose" .claude/commands/` deve voltar vazio (só é aceitável para skill sem agente próprio, e aí com `model`/`effort` explícitos no spawn).
-- [ ] Agente/skill com `model: haiku` **não** declara `effort`.
+- [ ] Agente/skill com `model: haiku` **não** declara `effort` (convenção do repo, não limitação do modelo).
