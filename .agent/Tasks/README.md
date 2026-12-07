@@ -1173,6 +1173,7 @@ _(No PRDs in development)_
 
 ### 🔜 Planned (Backlog)
 - **PRD-2026-01-001_user_management.md** - User management feature for admin panel
+- **PRD-2026-12-001_pr-quality-gate.md** - PR Quality Gate (select, grupos, gate, resumo, inspeção de artefatos, SAST, benchmarks, evals) para juvis, salvae e Fiscou — arquivado
 
 ---
 
