@@ -66,7 +66,7 @@ Arquitetura de libs documentada com:
 .codex/agents/                → Perfis TOML equivalentes para subagentes Codex
 └── mesmos papéis e context pack de `.claude/agents/`
 
-.agents/skills/               → Skills nativas do Codex
+.agent/skills/                → Skills Codex versionadas, resolvidas por AGENTS.md
 ├── 24 skills especializadas compartilhadas
 └── 21 workflows equivalentes aos commands do Claude, invocados com `$nome`
 
@@ -190,7 +190,7 @@ Atualiza projetos existentes com a configuração mais recente do _base. Roda de
 | `--no-tasks` | Não sincroniza .agent/Tasks/ (exceto templates) |
 | `--verbose` | Mostra progresso detalhado |
 
-**O que sincroniza**: `.claude/agents/`, `.claude/commands/`, `.claude/hooks/`, `.codex/agents/`, `.codex/hooks/`, `.agents/skills/`, `.agent/SOPs/`, `.agent/Tasks/`, `.agent/System/`, `.agent/Agents/`, `.ruler/`, `AGENTS.md`, `CLAUDE.md`, `.claudeignore`, `.mcp.json`
+**O que sincroniza**: `.claude/agents/`, `.claude/commands/`, `.claude/hooks/`, `.codex/agents/`, `.codex/hooks/`, `.agent/skills/`, `.agent/SOPs/`, `.agent/Tasks/`, `.agent/System/`, `.agent/Agents/`, `.ruler/`, `AGENTS.md`, `CLAUDE.md`, `.claudeignore`, `.mcp.json`
 
 **O que preserva**: `settings.local.json` (pessoal), `Tasks/README.md` (projeto-específico)
 
@@ -414,7 +414,7 @@ Crie `.claude/settings.local.json` para configurações pessoais (não commitado
 │   ├── hooks/                 # Hooks nativos e setup compartilhado
 │   ├── config.toml            # Agentes, MCPs e políticas do projeto
 │   └── hooks.json             # Eventos de lifecycle
-├── .agents/skills/            # Skills nativas: especializadas + workflows `$nome`
+├── .agent/skills/             # Skills Codex: especializadas + workflows `$nome`
 ├── .ruler/                    # Regras de injeção
 ├── scripts/                   # Scripts utilitários
 │   ├── sync-context.sh        # Sincroniza contextos
