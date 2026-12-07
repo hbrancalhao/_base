@@ -204,8 +204,8 @@ Todos têm 1M de contexto e 128K de saída.
 | Agente | Tier | `model` | `effort` | Papel | Por quê |
 |---|---|---|---|---|---|
 | `code-reviewer` | 👑 T1-gate | `opus` | `xhigh` | Gate final de qualidade sobre o diff | Último ponto antes do merge; recall importa mais que custo |
-| `orchestrator` | 👑 T1 | `fable` | `high` | Team lead multi-task: classifica, dispatcha, coordena o ciclo | Decide o que cada agente caro vai fazer; erro aqui multiplica downstream |
-| `prd-writer` | 👑 T1 | `fable` | `high` | PRD legível por dev — artefato que o humano aprova | Ambiguidade na PRD vira retrabalho em spec + implementação |
+| `orchestrator` | 👑 T1 | `fable` | `high` | Team lead multi-task: classifica, dispatcha, coordena o ciclo | Planeja o trabalho e sintetiza o retorno dos analistas; erro aqui multiplica downstream |
+| `prd-writer` | 👑 T1 | `fable` | `high` | PRD legível por dev — artefato que o humano aprova | Sintetiza as análises coletadas; ambiguidade na PRD vira retrabalho em spec + implementação |
 | `architecture-reviewer` | 🧠 T2 | `opus` | `xhigh` | Tradeoffs, confiabilidade, contingência (DR) | Julgamento adversarial sobre desenho, não checklist |
 | `bug-investigator` | 🧠 T2 | `opus` | `xhigh` | Causa raiz (GATHER→TRACE), fluxo de dados | Hipótese + refutação; precisa varrer muito arquivo (effort alto) |
 | `enhancement-analyst` | 🧠 T2 | `opus` | `high` | Impacto de melhoria contra a base de regras de negócio | Análise de impacto com contexto de domínio |

@@ -104,7 +104,7 @@ O comando vai:
 
 | Agente | Modelo | Quando Usado | O que Faz |
 |--------|--------|-------------|-----------|
-| `orchestrator` | fable | /orchestrate | Classifica tasks, coordena agents |
+| `orchestrator` | fable | Chamado direto | Classifica tasks, coordena agents |
 | `bug-investigator` | opus | Task tipo bug | Investiga root cause, traca data flow |
 | `enhancement-analyst` | opus | Task tipo enhancement | Consulta business rules, mapeia reuso |
 | `prd-writer` | fable | Apos analise | Cria PRD legivel para dev review |
@@ -112,6 +112,8 @@ O comando vai:
 | `implementer` | sonnet | /task, /task-team | Teammate que implementa 1 spec end-to-end |
 | `qa-runner` | haiku | Gates, /validate | Roda lint/test/build e reporta (nunca corrige) |
 | `code-reviewer` | opus | Gates, /validate | Review de diff com veredicto por severidade |
+
+O `/orchestrate` roda o protocolo do `orchestrator` na própria sessão lead (Opus, advisor Fable); o `model: fable` do agente só vale quando ele é chamado direto.
 
 Spawn SEMPRE pelo `subagent_type` do agente — o modelo vem do frontmatter. Nunca `general-purpose` + "read the agent definition".
 

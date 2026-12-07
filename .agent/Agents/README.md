@@ -158,7 +158,7 @@ Task:
 
 | Agent | Model | Trigger | Purpose |
 |-------|-------|---------|---------|
-| `orchestrator` | fable | `/orchestrate` | Classifies tasks, spawns specialists in parallel |
+| `orchestrator` | fable | Direct spawn (`/orchestrate` runs its protocol in the Opus lead) | Classifies tasks, spawns specialists in parallel |
 | `prd-writer` | fable | After analysis | Creates human-readable DEV_PRDs |
 | `code-reviewer` | opus | `/task`, `/task-team`, `/validate` | Review gate on diffs |
 | `bug-investigator` | opus | Bug tasks | Gathers error context, traces root cause |
