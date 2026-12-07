@@ -84,7 +84,10 @@ Task tool (agent 2):
 
 ### Fase 3: Geração da DEV_PRD
 
-Spawne `prd-writer` (fable) com os resultados:
+Spawne `prd-writer` (Fable, effort high) com os resultados. Se houver confirmação
+de cota semanal do Fable esgotada, repita só essa etapa em Opus com effort high
+conforme o [procedimento do MODELS.md](../../MODELS.md#22-cota-semanal-do-fable-no-planejamento).
+
 ```
 Task tool:
   subagent_type: prd-writer
@@ -121,5 +124,5 @@ Task tool:
 
 - NUNCA implemente código — apenas planeje
 - SEMPRE confirme a classificação da task antes de investigar
-- SEMPRE spawne pelo `subagent_type` correto — o modelo vem do frontmatter do agente
+- SEMPRE spawne pelo `subagent_type` correto e use o frontmatter por padrão
 - Se a descrição for vaga, peça esclarecimento ANTES de dispatchar agents
