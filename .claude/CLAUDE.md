@@ -44,7 +44,7 @@ All tasks **MUST** be delegated to specialized sub-agents. The primary agent act
 | 1-gate | `fable` | `xhigh` | Aprovar (gate final) | `code-reviewer` |
 | 2    | `opus`   | `xhigh`            | Investigar / adversarial       | `bug-investigator`, `enhancement-analyst`, `pentester`, auditores AI-Guard   |
 | 3    | `sonnet` | `high`             | Executar o que já foi decidido | `implementer`, `spec-writer`                                                 |
-| 4    | `haiku`  | — (não suporta)    | Braçal mecânico                | `qa-runner`, skills de toolchain/git/scaffold                                |
+| 4    | `haiku`  | — (não declarado)  | Braçal mecânico                | `qa-runner`, skills de toolchain/git/scaffold                                |
 
 **`model` = capacidade. `effort` = quanto trabalho (arquivos lidos, verificação, terminar a tarefa).**
 Falhou? Pergunte: não sabia (→ sobe model) ou não se esforçou (→ sobe effort)? Sempre tente effort primeiro.
