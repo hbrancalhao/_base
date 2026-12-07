@@ -5,7 +5,7 @@ description: Plan a single task (WORK-xxxx) with context investigation and DEV_P
 # Single-Task Planning
 
 Planejamento individual de uma task. Para múltiplas tasks use `/orchestrate`.
-Você é o lead (Fable): decide, orquestra e revisa. A investigação é dos agentes opus; a PRD é do `prd-writer` (fable). Hierarquia: `.agent/System/model_hierarchy.md`.
+Você é o lead (Opus, advisor Fable): decide, orquestra e revisa. A investigação é dos agentes opus; a PRD é do `prd-writer` (fable). Hierarquia: `.agent/System/model_hierarchy.md`.
 
 ## Input
 
@@ -114,7 +114,7 @@ Task tool:
 1. Revise a PRD em `.agent/Tasks/DEV_PRD_WORK_XXXX.md` (foque em "Decisoes Tomadas")
 2. Marque o status como `aprovado` no frontmatter
 3. `/spec` → gera a spec executável (spec-writer, sonnet)
-4. `/task` (1 spec) ou `/task-team` (várias specs em paralelo) → implementer(s) sonnet + gates qa-runner (haiku) e code-reviewer (fable)
+4. `/task` (1 spec) ou `/task-team` (várias specs em paralelo) → implementer(s) sonnet + gates qa-runner (haiku) e code-reviewer (opus)
 ```
 
 ## Regras

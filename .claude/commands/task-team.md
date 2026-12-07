@@ -4,7 +4,7 @@ description: Launch Agent Teams to implement multiple SPEC files in parallel wit
 
 # Task Team — Implementação Paralela com Agent Teams
 
-Você é o lead (Fable): monta o team, monitora, integra e revisa. Quem implementa são teammates `implementer` (sonnet), um por spec, em worktrees isolados. Gates finais: `qa-runner` (haiku) e `code-reviewer` (fable). Hierarquia: `.agent/System/model_hierarchy.md`.
+Você é o lead (Opus, advisor Fable): monta o team, monitora, integra e revisa. Quem implementa são teammates `implementer` (sonnet), um por spec, em worktrees isolados. Gates finais: `qa-runner` (haiku) e `code-reviewer` (opus). Hierarquia: `.agent/System/model_hierarchy.md`.
 
 > O team é implícito na sessão — NÃO existe TeamCreate/TeamDelete. Teammates são spawnados via Task/Agent tool com `name`, e coordenados pela task list compartilhada (TaskCreate/TaskList) + SendMessage.
 
@@ -126,7 +126,7 @@ Task tool:
 
 Falhas → devolva ao implementer responsável (re-spawn com o QA report), depois repita o QA.
 
-### Fase 7: Review Gate (fable)
+### Fase 7: Review Gate (opus)
 
 Com QA verde, spawne `code-reviewer` sobre o diff agregado:
 
@@ -167,6 +167,6 @@ Task tool:
 - SEMPRE inclua a spec completa + context pack no description da task (teammates não têm o contexto do lead)
 - SEMPRE `isolation: worktree` com ≥ 2 teammates
 - SEMPRE spawne `subagent_type: implementer` sem override de model
-- NUNCA pule os gates: qa-runner (haiku) → code-reviewer (fable) → só então o sprint está done
+- NUNCA pule os gates: qa-runner (haiku) → code-reviewer (opus) → só então o sprint está done
 - NUNCA deixe conflito de arquivo sem `blockedBy` — paralelismo cego gera merge hell
 - Monitore via TaskList — não assuma que está tudo funcionando

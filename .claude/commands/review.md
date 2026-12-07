@@ -18,7 +18,7 @@ Invoke the code reviewer agent on recent changes.
 git diff --name-only HEAD~1
 ```
 
-### 2. Invoke Code Reviewer (fable)
+### 2. Invoke Code Reviewer (opus)
 
 ```
 Task tool:

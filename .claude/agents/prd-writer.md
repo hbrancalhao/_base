@@ -5,7 +5,7 @@ description: >
   optimized for human review with visible decisions and rationale. Uses TEMPLATE_dev_prd.md.
   Triggered by orchestrator after analysis agents complete their work.
 tools: Read, Write, Edit, Glob, Grep
-model: opus
+model: fable
 permissionMode: acceptEdits
 maxTurns: 15
 memory: project
