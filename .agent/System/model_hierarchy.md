@@ -2,6 +2,9 @@
 
 > Resumo operacional. **Fonte da verdade completa: `MODELS.md` na raiz do repo** —
 > precedência, armadilhas, tabela por agente/skill e roteamento por comando.
+>
+> Fontes (2026-12-07): [effort](https://platform.claude.com/docs/en/build-with-claude/effort),
+> [models overview](https://platform.claude.com/docs/en/models/overview).
 
 | Tier | `model` | `effort` | Função | Onde |
 |---|---|---|---|---|
@@ -9,9 +12,9 @@
 | 1-gate | `fable` | `xhigh` | Aprovar (gate final) | `code-reviewer` |
 | 2 | `opus` | `xhigh` | Raciocínio profundo / adversarial | `bug-investigator`, `enhancement-analyst`, `pentester`, auditores AI-Guard |
 | 3 | `sonnet` | `high` | Execução do que já foi decidido | `implementer`, `spec-writer` |
-| 4 | `haiku` | — (não suporta) | Braçal mecânico | `qa-runner`, skills de toolchain/git/scaffold |
+| 4 | `haiku` | — (não declarado) | Braçal mecânico | `qa-runner`, skills de toolchain/git/scaffold |
 
-IDs completos (SDK/CI): `claude-fable-5-1`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`.
+IDs completos (SDK/CI): `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`.
 
 **Advisor:** a sessão lead roda Opus 5.5 com `advisorModel: fable` (`.claude/settings.json`). O Fable não executa — é consultado antes de plano grande, quando um erro se repete e antes de encerrar tarefa longa. Assim a cota Fable vai para decisões, não para tokens de execução.
 
@@ -22,10 +25,13 @@ DECIDE estratégia?                            → opus + high (advisor fable)
 APROVA qualidade no gate final?               → fable + xhigh
 Exige INVESTIGAÇÃO profunda / adversarial?    → opus  + xhigh
 EXECUTA instrução já decidida (spec/padrão)?  → sonnet + high
-É MECÂNICO (rodar, formatar, contar)?         → haiku
+É MECÂNICO (rodar, formatar, contar)?         → haiku (sem effort declarado)
 ```
 
 Na dúvida, o tier mais barato + gate no tier acima.
+
+O Haiku 5.5 aceita os cinco níveis de effort; o padrão do modelo é `medium` (`low` para volume
+simples, `high` para agentes longos e seguimento estrito de instruções).
 
 ## Como aplicar
 
