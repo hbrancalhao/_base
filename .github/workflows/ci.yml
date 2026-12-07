@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: pr-quality-gate-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   NX_DAEMON: 'false'
@@ -58,6 +58,8 @@ jobs:
       - name: Classify changes
         id: preflight
         run: node tools/ci-gates/select.mjs preflight
+      - name: Test gate policy
+        run: node --test tools/ci-gates/summary.spec.mjs
       - uses: ./.github/actions/install-dependencies
         id: dependencies
         if: steps.preflight.outputs.needs_install == 'true'
@@ -71,7 +73,7 @@ jobs:
   lint:
     name: Lint
     needs: select
-    if: needs.select.outputs.lint == 'true'
+    if: ${{ !cancelled() && needs.select.result == 'success' && needs.select.outputs.lint == 'true' }}
     runs-on: ${{ fromJSON(needs.select.outputs.runner) }}
     timeout-minutes: 30
     env:
@@ -103,7 +105,7 @@ jobs:
   typecheck:
     name: Typecheck
     needs: select
-    if: needs.select.outputs.typecheck == 'true'
+    if: ${{ !cancelled() && needs.select.result == 'success' && needs.select.outputs.typecheck == 'true' }}
     runs-on: ${{ fromJSON(needs.select.outputs.runner) }}
     timeout-minutes: 30
     env:
@@ -135,7 +137,7 @@ jobs:
   test:
     name: Test
     needs: select
-    if: needs.select.outputs.test == 'true'
+    if: ${{ !cancelled() && needs.select.result == 'success' && needs.select.outputs.test == 'true' }}
     runs-on: ${{ fromJSON(needs.select.outputs.runner) }}
     timeout-minutes: 30
     env:
@@ -167,7 +169,7 @@ jobs:
   build:
     name: Build
     needs: select
-    if: needs.select.outputs.build == 'true'
+    if: ${{ !cancelled() && needs.select.result == 'success' && needs.select.outputs.build == 'true' }}
     runs-on: ${{ fromJSON(needs.select.outputs.runner) }}
     timeout-minutes: 30
     env:

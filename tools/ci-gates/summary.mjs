@@ -20,10 +20,13 @@ function allowed(job) {
 }
 
 function gate() {
+  const selected = results.select?.outputs ?? {};
   const failures = Object.entries(results)
     .filter(
       ([job, { result }]) =>
-        !allowed(job) && !['success', 'skipped'].includes(result),
+        !allowed(job) &&
+        result !== 'success' &&
+        (result !== 'skipped' || selected[job] === 'true'),
     )
     .map(([job, { result }]) => job + ': ' + result);
 
