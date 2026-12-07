@@ -8,21 +8,23 @@
 
 | Tier | `model` | `effort` | Função | Onde |
 |---|---|---|---|---|
-| 1 | `opus` (+ advisor `fable`) | `high` | Planejar + decidir | sessão lead, `orchestrator`, `prd-writer` |
-| 1-gate | `fable` | `xhigh` | Aprovar (gate final) | `code-reviewer` |
+| 1 | `opus` (+ advisor `fable`) | `high` | Decidir | sessão lead |
+| 1 | `fable` | `high` | Planejar + sintetizar | `orchestrator`, `prd-writer` |
+| 1-gate | `opus` | `xhigh` | Aprovar (gate final) | `code-reviewer` |
 | 2 | `opus` | `xhigh` | Raciocínio profundo / adversarial | `bug-investigator`, `enhancement-analyst`, `pentester`, auditores AI-Guard |
 | 3 | `sonnet` | `high` | Execução do que já foi decidido | `implementer`, `spec-writer` |
 | 4 | `haiku` | — (não declarado) | Braçal mecânico | `qa-runner`, skills de toolchain/git/scaffold |
 
 IDs completos (SDK/CI): `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`.
 
-**Advisor:** a sessão lead roda Opus 5.5 com `advisorModel: fable` (`.claude/settings.json`). O Fable não executa — é consultado antes de plano grande, quando um erro se repete e antes de encerrar tarefa longa. Assim a cota Fable vai para decisões, não para tokens de execução.
+**Advisor:** a sessão lead roda Opus 5.5 com `advisorModel: fable` (`.claude/settings.json`). O advisor não executa — é consultado antes de plano grande, quando um erro se repete e antes de encerrar tarefa longa. Fable é só planejamento e síntese do que outros subagentes coletaram (`orchestrator`, `prd-writer`, advisor); revisão nunca roda em Fable.
 
 ## Regra de decisão
 
 ```
-DECIDE estratégia?                            → opus + high (advisor fable)
-APROVA qualidade no gate final?               → fable + xhigh
+DECIDE na sessão lead?                        → opus + high (advisor fable)
+PLANEJA ou SINTETIZA coleta de subagentes?    → fable + high
+APROVA qualidade no gate final?               → opus + xhigh
 Exige INVESTIGAÇÃO profunda / adversarial?    → opus  + xhigh
 EXECUTA instrução já decidida (spec/padrão)?  → sonnet + high
 É MECÂNICO (rodar, formatar, contar)?         → haiku (sem effort declarado)

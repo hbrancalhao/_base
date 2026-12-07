@@ -55,7 +55,7 @@ Specialized agents for the multi-task orchestration workflow:
 .claude/agents/                  (modelo via frontmatter — ver .agent/System/model_hierarchy.md)
 ├── orchestrator.md      fable  ← Classifies tasks, coordinates agents
 ├── prd-writer.md        fable  ← Creates human-readable DEV_PRDs
-├── code-reviewer.md     fable  ← Review gate (diffs vs standards)
+├── code-reviewer.md     opus   ← Review gate (diffs vs standards)
 ├── bug-investigator.md  opus   ← Investigates bugs (root cause, data flow)
 ├── enhancement-analyst.md opus ← Analyzes enhancements (business rules, reuse)
 ├── pentester.md         opus   ← Offensive security audit
@@ -158,9 +158,9 @@ Task:
 
 | Agent | Model | Trigger | Purpose |
 |-------|-------|---------|---------|
-| `orchestrator` | fable | `/orchestrate` | Classifies tasks, spawns specialists in parallel |
+| `orchestrator` | fable | Direct spawn (`/orchestrate` runs its protocol in the Opus lead) | Classifies tasks, spawns specialists in parallel |
 | `prd-writer` | fable | After analysis | Creates human-readable DEV_PRDs |
-| `code-reviewer` | fable | `/task`, `/task-team`, `/validate` | Review gate on diffs |
+| `code-reviewer` | opus | `/task`, `/task-team`, `/validate` | Review gate on diffs |
 | `bug-investigator` | opus | Bug tasks | Gathers error context, traces root cause |
 | `enhancement-analyst` | opus | Enhancement tasks | Consults business rules, identifies reuse |
 | `pentester` | opus | `/pentest` | Offensive security audit |
@@ -205,13 +205,13 @@ Task:
 ### Phase 2: Implementation (Spec Pipeline — preferred)
 
 ```
-/spec                      spec-writer (sonnet) + gate do lead (fable)
+/spec                      spec-writer (sonnet) + gate do lead (opus)
        ↓
 /task | /task-team         implementer(s) (sonnet) [worktree se ≥ 2]
        ↓
 qa-runner (haiku)          lint, test, build agregado
        ↓
-code-reviewer (fable)      review gate → merge/commit
+code-reviewer (opus)       review gate → merge/commit
 ```
 
 Manual pipeline (ad-hoc, sem spec): `@nx-operator` (haiku) → `@coder` (sonnet) → `@test-writer` (sonnet) → `qa-runner` (haiku) → `@git-operator` (haiku), sempre com review do lead ao final.
@@ -236,7 +236,7 @@ Manual pipeline (ad-hoc, sem spec): `@nx-operator` (haiku) → `@coder` (sonnet)
 | Generate libs | `@nx-operator` | `general-purpose` |
 | **Quality** |||
 | Run validations | `qa-runner` (haiku) | `qa-runner` |
-| Review code | `code-reviewer` (fable) | `code-reviewer` |
+| Review code | `code-reviewer` (opus) | `code-reviewer` |
 | Audit performance (N+1, race, leak) | `performance-auditor` (opus) | `performance-auditor` |
 | Audit security (SAST, secrets, SCA) | `security-auditor` (opus) | `security-auditor` |
 | Review architecture (tradeoffs, DR) | `architecture-reviewer` (opus) | `architecture-reviewer` |
@@ -340,9 +340,9 @@ Task 2 (subagent_type: Plan):
 
 1. **Use Task tool for agents** - Never try to invoke agents directly in conversation
 2. **Spawn by subagent_type** - Project agents by name (model comes from frontmatter); never `general-purpose` + "read the agent definition"
-3. **Follow the model hierarchy** - fable plans/reviews, opus investigates, sonnet executes, haiku does mechanical work (`.agent/System/model_hierarchy.md`)
+3. **Follow the model hierarchy** - fable only plans/synthesizes, opus investigates and reviews, sonnet executes, haiku does mechanical work (`.agent/System/model_hierarchy.md`)
 4. **Parallel when possible** - ≥ 2 independent units → team with one teammate each; dependencies → `blockedBy`
-5. **Always gate** - `qa-runner` (haiku) + `code-reviewer` (fable) before any done/merge
+5. **Always gate** - `qa-runner` (haiku) + `code-reviewer` (opus) before any done/merge
 6. **Context pack in every spawn** - `.agent/Prompts/_context/` (tech_stack + critical_rules + doc_references, 1 batch)
 
 ---

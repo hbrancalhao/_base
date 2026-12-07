@@ -4,7 +4,7 @@ description: Implementar task do .agent/Tasks com contexto completo
 
 # Task — Implementação de UMA Spec
 
-Você é o lead (Fable): seleciona a spec, delega ao `implementer` (sonnet) e revisa o resultado. Para ≥ 2 specs use `/task-team`. Hierarquia: `.agent/System/model_hierarchy.md`.
+Você é o lead (Opus, advisor Fable): seleciona a spec, delega ao `implementer` (sonnet) e revisa o resultado. Para ≥ 2 specs use `/task-team`. Hierarquia: `.agent/System/model_hierarchy.md`.
 
 ## Input
 
@@ -50,7 +50,7 @@ Implementer falhou validação 2× → escale UM tier: re-spawne com `model: opu
 Revise o diff você mesmo (`git diff HEAD~1`) contra `.agent/Prompts/_context/critical_rules.md`:
 
 - Diff ≤ ~300 linhas → revisão inline sua
-- Diff maior → spawne `code-reviewer` (fable) com o range
+- Diff maior → spawne `code-reviewer` (opus) com o range
 
 Findings critical/high → devolva ao implementer (re-spawn com os findings). Verde → prossiga.
 

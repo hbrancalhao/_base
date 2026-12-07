@@ -38,8 +38,9 @@ All tasks **MUST** be delegated to specialized sub-agents. The primary agent act
 
 | Tier | Claude (`model` / `effort`) | Codex (`model` / effort) | Papel | Onde |
 | ---- | ---------------------------- | ------------------------ | ----- | ----- |
-| 1 | `opus` / `high` + advisor `fable` | `gpt-6-sol` / `high` | Decidir | sessão lead, `orchestrator`, `prd-writer` |
-| 1-gate | `fable` / `xhigh` | `gpt-6-sol` / `xhigh` | Aprovar (gate final) | `code-reviewer` |
+| 1 | `opus` / `high` + advisor `fable` | `gpt-6-sol` / `high` | Decidir | sessão lead |
+| 1 | `fable` / `high` | `gpt-6-sol` / `high` | Planejar + sintetizar (único uso de Fable, além do advisor) | `orchestrator`, `prd-writer` |
+| 1-gate | `opus` / `xhigh` | `gpt-6-sol` / `xhigh` | Aprovar (gate final) | `code-reviewer` |
 | 2 | `opus` / `xhigh` | `gpt-6-sol` / `xhigh` | Investigar / adversarial | `bug-investigator`, `enhancement-analyst`, `pentester`, auditores AI-Guard |
 | 3 | `sonnet` / `high` | `gpt-6-sol` / `high` | Executar o que já foi decidido | `implementer`, `spec-writer` |
 | 4 | `haiku` / — | `gpt-6-luna` / `low` | Braçal mecânico | `qa-runner`, skills de toolchain/git/scaffold |

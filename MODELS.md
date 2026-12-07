@@ -35,8 +35,9 @@ Subir effort no mesmo tier custa menos que trocar de tier. Escale nessa ordem.
 
 | Tier | Função | `model` | `effort` padrão | Quando |
 |---|---|---|---|---|
-| 👑 T1 | **Decidir** — estratégia, PRD, orquestração | `opus` + advisor `fable` | `high` | Sessão lead, orquestração, PRD |
-| 👑 T1-gate | **Aprovar** — gate de qualidade antes do merge | `fable` | `xhigh` | Code review de merge |
+| 👑 T1 | **Decidir** — sessão lead | `opus` + advisor `fable` | `high` | Sessão lead |
+| 👑 T1 | **Planejar e sintetizar** — PRD, orquestração | `fable` | `high` | `orchestrator`, `prd-writer` |
+| 👑 T1-gate | **Aprovar** — gate de qualidade antes do merge | `opus` | `xhigh` | Code review de merge |
 | 🧠 T2 | **Investigar** — root cause, auditoria, análise adversarial | `opus` | `xhigh` | Bug investigation, security/perf/arch audit, pentest |
 | ⚙️ T3 | **Executar** — implementa o que já foi decidido | `sonnet` | `high` | Implementação de spec, testes, migração, docs |
 | 🔧 T4 | **Mecânico** — roda comando, formata, coleta | `haiku` | *(não declarado; vale o `high` do projeto)* | Pipeline CI local, git, generators, greps em massa |
@@ -44,8 +45,9 @@ Subir effort no mesmo tier custa menos que trocar de tier. Escale nessa ordem.
 **Regra de decisão** — aplique a cada etapa antes de escolher:
 
 ```
-DECIDE estratégia?                            → T1  opus + high (advisor fable)
-APROVA qualidade no gate final?               → T1-gate  fable + xhigh
+DECIDE na sessão lead?                        → T1  opus + high (advisor fable)
+PLANEJA ou SINTETIZA coleta de subagentes?    → T1  fable + high
+APROVA qualidade no gate final?               → T1-gate  opus + xhigh
 Exige INVESTIGAÇÃO profunda / adversarial?    → T2  opus  + xhigh
 EXECUTA instrução já decidida (spec/padrão)?  → T3  sonnet + high
 É MECÂNICO (rodar, formatar, contar)?         → T4  haiku (sem effort declarado)
@@ -69,7 +71,9 @@ Configuração (`.claude/settings.json`): `"model": "opus"`, `"effortLevel": "hi
 - quando o mesmo erro aparece pela segunda vez;
 - antes de declarar concluída uma tarefa longa.
 
-Custo: cada consulta relê a conversa inteira em tarifa Fable. Em sessão longa, compacte antes de consultar. O Fable só executa diretamente no `code-reviewer` (gate final).
+Custo: cada consulta relê a conversa inteira em tarifa Fable. Em sessão longa, compacte antes de consultar.
+
+**Fable é exclusivo para planejar e sintetizar** o que outros subagentes coletaram: `orchestrator`, `prd-writer` e o advisor da sessão lead. Nada de revisão em Fable: o gate final (`code-reviewer`) roda `opus` + `xhigh`.
 
 **`max` não entra como padrão**: ganho marginal com propensão a overthinking. Use pontual,
 numa chamada específica, quando `xhigh` comprovadamente não fechou a tarefa.
@@ -182,8 +186,8 @@ Todos têm 1M de contexto e 128K de saída.
 2. **`model:` em skill vale o turno inteiro.** Uma skill T4 invocada no meio de um turno
    caro rebaixa o *resto* do turno. Regra prática: **downgrade** (haiku/sonnet) só quando a
    skill É o turno (`/qa-runner` disparado direto); dentro de um fluxo maior, use o
-   **agente** correspondente ou `context: fork`. **Upgrade** (opus/fable) inline é seguro —
-   custa mais, não piora.
+   **agente** correspondente ou `context: fork`. **Upgrade** (opus) inline é seguro —
+   custa mais, não piora. `fable` não vai em skill: é só planejamento e síntese (§2.1).
 3. **`disable-model-invocation: true` bloqueia o preload** da skill via campo `skills:` de
    um agente. Não marque skills que servem de material de referência.
 4. **`ultracode` não é nível de effort** — é setting de sessão (`xhigh` + orquestração de
@@ -199,9 +203,9 @@ Todos têm 1M de contexto e 128K de saída.
 
 | Agente | Tier | `model` | `effort` | Papel | Por quê |
 |---|---|---|---|---|---|
-| `code-reviewer` | 👑 T1-gate | `fable` | `xhigh` | Gate final de qualidade sobre o diff | Último ponto antes do merge; recall importa mais que custo |
-| `orchestrator` | 👑 T1 | `opus` | `high` | Team lead multi-task: classifica, dispatcha, coordena o ciclo | Decide o que cada agente caro vai fazer; erro aqui multiplica downstream |
-| `prd-writer` | 👑 T1 | `opus` | `high` | PRD legível por dev — artefato que o humano aprova | Ambiguidade na PRD vira retrabalho em spec + implementação |
+| `code-reviewer` | 👑 T1-gate | `opus` | `xhigh` | Gate final de qualidade sobre o diff | Último ponto antes do merge; recall importa mais que custo |
+| `orchestrator` | 👑 T1 | `fable` | `high` | Team lead multi-task: classifica, dispatcha, coordena o ciclo | Planeja o trabalho e sintetiza o retorno dos analistas; erro aqui multiplica downstream |
+| `prd-writer` | 👑 T1 | `fable` | `high` | PRD legível por dev — artefato que o humano aprova | Sintetiza as análises coletadas; ambiguidade na PRD vira retrabalho em spec + implementação |
 | `architecture-reviewer` | 🧠 T2 | `opus` | `xhigh` | Tradeoffs, confiabilidade, contingência (DR) | Julgamento adversarial sobre desenho, não checklist |
 | `bug-investigator` | 🧠 T2 | `opus` | `xhigh` | Causa raiz (GATHER→TRACE), fluxo de dados | Hipótese + refutação; precisa varrer muito arquivo (effort alto) |
 | `enhancement-analyst` | 🧠 T2 | `opus` | `high` | Impacto de melhoria contra a base de regras de negócio | Análise de impacto com contexto de domínio |
@@ -220,7 +224,7 @@ O frontmatter é a fonte: spawne pelo `subagent_type` e **não** passe `model` n
 
 | Skill | Tier | `model` | `effort` | O que faz | Por quê |
 |---|---|---|---|---|---|
-| `code-reviewer` | 👑 T1 | `fable` | `xhigh` | Checklist de review de diff | Fonte do checklist do gate final |
+| `code-reviewer` | 👑 T1-gate | `opus` | `xhigh` | Checklist de review de diff | Fonte do checklist do gate final |
 | `arch-doctor` | 🧠 T2 | `opus` | `xhigh` | Auditoria profunda contra a base de arquitetura (19 docs) | Julgamento sobre compliance de camadas — recall-bound |
 | `architecture-reviewer` | 🧠 T2 | `opus` | `xhigh` | Review de decisão arquitetural (tradeoff, DR) | Mesma classe de julgamento do agente homônimo |
 | `debugger` | 🧠 T2 | `opus` | `xhigh` | Investigação exploratória de bug | Root cause = hipótese + refutação |

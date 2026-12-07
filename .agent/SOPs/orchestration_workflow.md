@@ -2,12 +2,12 @@
 
 ## Visão Geral
 
-O sistema de orquestracao permite analisar, planejar e implementar multiplas tasks (WORK-xxxx) em paralelo usando agentes especializados, seguindo a hierarquia de modelos (`.agent/System/model_hierarchy.md`): **fable** planeja/revisa, **opus** investiga, **sonnet** executa, **haiku** faz o bracal.
+O sistema de orquestracao permite analisar, planejar e implementar multiplas tasks (WORK-xxxx) em paralelo usando agentes especializados, seguindo a hierarquia de modelos (`.agent/System/model_hierarchy.md`): **fable** só planeja e sintetiza, **opus** investiga e revisa, **sonnet** executa, **haiku** faz o bracal.
 
 ## Fluxo Completo
 
 ```
-/orchestrate WORK-1234 WORK-1235 WORK-1236      [lead: fable]
+/orchestrate WORK-1234 WORK-1235 WORK-1236      [lead: opus]
         |
         v
   [Classificacao: bug / enhancement / feature]
@@ -28,7 +28,7 @@ O sistema de orquestracao permite analisar, planejar e implementar multiplas tas
   [REVIEW HUMANO — dev le e aprova cada PRD]
         |
         v
-  /spec (spec-writer paralelo + gate do lead)    [sonnet + fable]
+  /spec (spec-writer paralelo + gate do lead)    [sonnet + opus]
         |
         v
   [SPEC_WORK_XXXX.md para cada task]
@@ -37,7 +37,7 @@ O sistema de orquestracao permite analisar, planejar e implementar multiplas tas
   /task (1 spec) ou /task-team (>= 2, worktrees) [implementer sonnet]
         |
         v
-  [Gates: qa-runner (haiku) -> code-reviewer (fable) -> merge]
+  [Gates: qa-runner (haiku) -> code-reviewer (opus) -> merge]
         |
         v
   [Cleanup: PRDs deletadas, specs marcadas done]
@@ -91,7 +91,7 @@ O comando vai:
 4. Spawnar um teammate `implementer` (sonnet) por spec com `isolation: worktree`
 5. Monitorar progresso e repassar mensagens; escalar 1 tier apos 2 falhas
 6. Integrar: merge dos worktrees na base + QA agregado via `qa-runner` (haiku)
-7. Review gate via `code-reviewer` (fable); shutdown + cleanup ao finalizar
+7. Review gate via `code-reviewer` (opus); shutdown + cleanup ao finalizar
 
 **Controles durante execucao:**
 - `Shift+Down`: alternar entre teammates
@@ -104,14 +104,16 @@ O comando vai:
 
 | Agente | Modelo | Quando Usado | O que Faz |
 |--------|--------|-------------|-----------|
-| `orchestrator` | fable | /orchestrate | Classifica tasks, coordena agents |
+| `orchestrator` | fable | Chamado direto | Classifica tasks, coordena agents |
 | `bug-investigator` | opus | Task tipo bug | Investiga root cause, traca data flow |
 | `enhancement-analyst` | opus | Task tipo enhancement | Consulta business rules, mapeia reuso |
 | `prd-writer` | fable | Apos analise | Cria PRD legivel para dev review |
 | `spec-writer` | sonnet | Apos aprovacao | Transforma PRD em spec executavel |
 | `implementer` | sonnet | /task, /task-team | Teammate que implementa 1 spec end-to-end |
 | `qa-runner` | haiku | Gates, /validate | Roda lint/test/build e reporta (nunca corrige) |
-| `code-reviewer` | fable | Gates, /validate | Review de diff com veredicto por severidade |
+| `code-reviewer` | opus | Gates, /validate | Review de diff com veredicto por severidade |
+
+O `/orchestrate` roda o protocolo do `orchestrator` na própria sessão lead (Opus, advisor Fable); o `model: fable` do agente só vale quando ele é chamado direto.
 
 Spawn SEMPRE pelo `subagent_type` do agente — o modelo vem do frontmatter. Nunca `general-purpose` + "read the agent definition".
 
