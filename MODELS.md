@@ -78,6 +78,32 @@ Custo: cada consulta relê a conversa inteira em tarifa Fable. Em sessão longa,
 **`max` não entra como padrão**: ganho marginal com propensão a overthinking. Use pontual,
 numa chamada específica, quando `xhigh` comprovadamente não fechou a tarefa.
 
+### 2.2 Cota semanal do Fable no planejamento
+
+`prd-writer` e `orchestrator` começam em `fable` + `high` pelo frontmatter. O comando
+`/orchestrate` roda na sessão lead (Opus) e delega as PRDs ao `prd-writer`. O agente
+`orchestrator` usa Fable quando chamado diretamente.
+
+Se o runtime ou o painel de uso confirmar que **a cota semanal do Fable se esgotou**,
+o lead registra o motivo e reenvia só a etapa interrompida. Faça uma nova chamada
+da ferramenta `Agent` com o mesmo `subagent_type` (`prd-writer` ou `orchestrator`),
+`model: opus` e `effort: high`. Reenvie o prompt original e acrescente o estado da etapa:
+IDs e descrições das tasks, análises concluídas, feedback e caminhos dos artefatos
+existentes, quando houver. Aproveite o trabalho já concluído e retome a partir dele.
+Se a sessão inteira rodava com `--agent`, encerre-a e retome da mesma worktree com
+`claude --resume <id-da-sessão> --agent <nome> --model opus --effort high`. No próximo
+turno, peça para continuar a etapa pendente. Para trabalho novo, use Fable por padrão
+e aplique a contingência enquanto houver evidência de que a cota segue esgotada.
+
+Um HTTP 429 genérico, indisponibilidade, erro de configuração ou recusa de segurança
+fica no tratamento de erro original. O `fallbackModel` do Claude Code não é acionado
+por rate limits. O override de `effort` por chamada requer Claude Code v2.1.292 ou
+posterior. Confira o modelo e o effort do subagente em `/tasks`.
+[Fallback no Claude Code](https://code.claude.com/docs/en/model-config#fallback-model-chains) ·
+[Modelo por chamada](https://code.claude.com/docs/en/sub-agents#choose-a-model) ·
+[Effort por chamada](https://code.claude.com/docs/en/sub-agents#choose-an-effort-level) ·
+[Retomada da sessão](https://code.claude.com/docs/en/model-config#which-model-a-resumed-session-uses).
+
 ---
 
 ## 3. Onde cada campo existe (e o que ele NÃO faz)
@@ -144,17 +170,19 @@ Com `context: fork` quem manda em model/tools/permissões é o `agent:`. Sem `ag
 
 **Model de subagente** — vence o primeiro que existir:
 
-1. `CLAUDE_CODE_SUBAGENT_MODEL` (env) — sobrepõe até o spawn e o frontmatter
-2. `model` passado no spawn (Agent/Task/Workflow)
-3. `model:` do frontmatter do agente
+1. `model` passado na chamada da ferramenta `Agent`
+2. `model:` do frontmatter do agente
+3. `CLAUDE_CODE_SUBAGENT_MODEL` (env)
 4. Modelo da sessão principal
 
-**Effort** — vence o primeiro que existir:
+`CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` aplica o modelo global antes dessa lista.
+
+**Effort de subagente** — vence o primeiro que existir:
 
 1. `CLAUDE_CODE_EFFORT_LEVEL` (env)
-2. `effort:` no frontmatter da skill/agente ativo
-3. Sessão: `/effort`, `--effort`, `effortLevel` em settings
-4. Default do modelo (no Claude Code: `medium` em Fable 5.2, Opus 5.5, Sonnet 5.5 e Haiku 5.5)
+2. `effort` passado na chamada da ferramenta `Agent`
+3. `effort:` no frontmatter do agente
+4. Effort herdado ou default do modelo, conforme as [regras do Claude Code](https://code.claude.com/docs/en/sub-agents#when-a-subagent-has-no-effort-field-or-parameter)
 
 **Níveis por modelo:** Fable 5.2/5.1/5, Opus 5.5/5, Sonnet 5.5/5, Haiku 5.5, Opus 4.8/4.7 → `low`…`max`. O default muda conforme o canal: na API, `high` na maioria e `medium` no Opus 5.5 e no Haiku 5.5; no Claude Code, `medium` em Fable 5.2, Opus 5.5, Sonnet 5.5 e Haiku 5.5. Por isso o projeto fixa `effortLevel: high`, que vale como default para todos os modelos.
 Opus 4.6 / Sonnet 4.6 → sem `xhigh`. Nível não suportado cai para o maior nível abaixo dele.
@@ -216,7 +244,9 @@ Todos têm 1M de contexto e 128K de saída.
 | `spec-writer` | ⚙️ T3 | `sonnet` | `high` | Converte PRD aprovada em spec executável | Conversão dirigida por PRD aprovada — execução, não decisão |
 | `qa-runner` | 🔧 T4 | `haiku` | — | Roda lint/test/build e reporta — nunca corrige | Roda comando e extrai falha — zero julgamento |
 
-O frontmatter é a fonte: spawne pelo `subagent_type` e **não** passe `model` no spawn (override só para downgrade consciente em sub-tarefa mecânica).
+Spawne pelo `subagent_type` e use o frontmatter por padrão. Passe `model` explicitamente
+para a contingência da [cota semanal do Fable](#22-cota-semanal-do-fable-no-planejamento)
+ou para downgrade consciente em sub-tarefa mecânica.
 
 ---
 
@@ -268,7 +298,7 @@ O conteúdo (checklist, comandos, formato de output) mora na `SKILL.md`; o agent
 | Comando | Executor(es) | Tier | Gate final |
 |---|---|---|---|
 | `/plan` | `bug-investigator` ou `enhancement-analyst` → `prd-writer` | T2 xhigh → T1 high | humano aprova a PRD |
-| `/orchestrate` | `orchestrator` → analistas em paralelo → `prd-writer` | T1 → T2 → T1 | humano aprova as PRDs |
+| `/orchestrate` | lead (Opus) → analistas em paralelo → `prd-writer` | T1 → T2 → T1 | humano aprova as PRDs |
 | `/spec` | `spec-writer` | T3 high | lead revisa cada spec |
 | `/task` | `implementer` → `qa-runner` → `code-reviewer` | T3 → T4 → T1 xhigh | review do diff |
 | `/task-team` | `implementer` × N (worktree) → `qa-runner` → `code-reviewer` | T3 → T4 → T1 | integração do sprint |
