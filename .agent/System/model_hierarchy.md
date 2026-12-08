@@ -19,6 +19,11 @@ IDs completos (SDK/CI): `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-
 
 **Advisor:** a sessão lead roda Opus 5.5 com `advisorModel: fable` (`.claude/settings.json`). O advisor não executa — é consultado antes de plano grande, quando um erro se repete e antes de encerrar tarefa longa. Fable é só planejamento e síntese do que outros subagentes coletaram (`orchestrator`, `prd-writer`, advisor); revisão nunca roda em Fable.
 
+**Cota semanal do Fable:** com esgotamento explícito, repita a etapa de
+`prd-writer` ou `orchestrator` com o mesmo agente, contexto e estado da tarefa,
+usando `model: opus` e `effort: high` na chamada.
+[Procedimento no MODELS.md](../../MODELS.md#22-cota-semanal-do-fable-no-planejamento).
+
 ## Regra de decisão
 
 ```

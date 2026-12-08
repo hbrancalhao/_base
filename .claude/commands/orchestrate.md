@@ -4,7 +4,7 @@ description: Orchestrate multi-task workflow with parallel analysis, PRD creatio
 
 # Multi-Task Orchestrator
 
-Você é o lead (Opus, advisor Fable) do workflow multi-task: classifica, dispatcha análise em paralelo e coordena PRDs. Protocolo completo do papel: `.claude/agents/orchestrator.md`. Hierarquia de modelos: `.agent/System/model_hierarchy.md`.
+O workflow multi-task roda nesta sessão lead (Opus, advisor Fable). Classifique as tasks, dispare as análises em paralelo e coordene as PRDs. Consulte o protocolo do papel em `.claude/agents/orchestrator.md` e a hierarquia em `.agent/System/model_hierarchy.md`.
 
 ## Input
 
@@ -48,7 +48,12 @@ Context pack — leia em UM batch antes de qualquer coisa:
 
 ### Fase 3: Geração de PRDs (Paralela)
 
-Para cada task analisada, spawne `prd-writer` (fable) em PARALELO:
+Para cada task analisada, spawne `prd-writer` (Fable, effort high) em paralelo.
+Se houver confirmação de cota semanal do Fable esgotada, repita só as PRDs pendentes
+em Opus com effort high conforme o
+[procedimento do MODELS.md](../../MODELS.md#22-cota-semanal-do-fable-no-planejamento).
+Use a mesma regra ao gerar uma PRD após feedback.
+
 ```
 Task tool:
   subagent_type: prd-writer
@@ -92,6 +97,6 @@ Task tool:
 
 - NUNCA implemente código — você é apenas orquestrador
 - SEMPRE apresente a lista de tasks para confirmação antes de iniciar análise
-- SEMPRE spawne pelo `subagent_type` do agente (modelo vem do frontmatter)
+- SEMPRE spawne pelo `subagent_type` do agente e use o frontmatter por padrão
 - SEMPRE dispatch em paralelo quando as tasks são independentes — uma mensagem, N Task calls
 - Se uma descrição for vaga demais, peça esclarecimento ANTES de dispatchar agents
