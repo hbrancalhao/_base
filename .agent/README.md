@@ -27,6 +27,7 @@ stack:
 .agent/
 ├── README.md          ← YOU ARE HERE
 ├── Agents/            ← Sub-agentes de desenvolvimento (15+)
+├── skills/            ← Skills Codex versionadas, resolvidas por AGENTS.md
 ├── System/            ← Technical documentation (regras, padrões)
 ├── Tasks/             ← PRDs, DEV_PRDs, Specs & templates
 │   ├── TEMPLATE_dev_prd.md

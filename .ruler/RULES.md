@@ -51,8 +51,8 @@ Falhou? Pergunte: não sabia (→ sobe model) ou não se esforçou (→ sobe eff
 **Regras de spawn:**
 
 - No Claude Code, spawne pelo `subagent_type` correspondente em `.claude/agents/`; no Codex, use o profile homônimo em `.codex/agents/*.toml`. Nunca contorne o profile com um agente genérico lendo a definição.
-- No Claude, skills podem definir `model:` e `effort:`. No Codex, as skills vivem em `.agents/skills/` e o modelo/esforço são definidos pelo profile do subagente ou pela sessão.
-- Os comandos compartilhados são skills Codex em `.agents/skills/`: invoque `$plan`, `$task`, `$validate` e os demais nomes equivalentes. Os slash commands em `.claude/commands/` continuam exclusivos do Claude Code.
+- No Claude, skills podem definir `model:` e `effort:`. No Codex, as skills versionadas vivem em `.agent/skills/` e o modelo/esforço são definidos pelo profile do subagente ou pela sessão.
+- Os comandos compartilhados são skills Codex em `.agent/skills/`. Ao receber `$plan`, `$task`, `$validate` ou outro nome, abra `.agent/skills/<nome>/SKILL.md` conforme `AGENTS.md`. Os slash commands em `.claude/commands/` continuam exclusivos do Claude Code.
 - Todo subagente recebe o context pack em 1 batch: `.agent/Prompts/_context/` (tech_stack + critical_rules + doc_references)
 - ≥ 2 unidades de trabalho independentes → Agent Team em paralelo (`/task-team` no Claude, `$task-team` no Codex); dependências devem executar em sequência; 1 unidade → agente único
 - Toda implementação passa pelos gates: `qa-runner` (T4) → `code-reviewer` (T1-gate `xhigh`)
