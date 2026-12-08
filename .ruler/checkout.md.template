@@ -8,3 +8,7 @@ os procedimentos da área afetada. Para modelos e esforço, siga a
 
 Resolva os caminhos a partir da raiz deste checkout. Quando um exemplo genérico
 divergir de uma regra específica documentada pelo projeto, siga a regra específica.
+
+Ao receber uma skill Codex deste projeto como `$nome`, abra
+`.agent/skills/<nome>/SKILL.md` a partir da raiz do checkout e siga suas
+instruções. Esse é o caminho das skills versionadas neste repositório.

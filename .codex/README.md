@@ -1,15 +1,20 @@
 # Codex project base
 
-This repository uses the Codex-native locations below. `.agent/` remains the shared architecture and workflow source of truth; it is not duplicated or reorganized here.
+This repository keeps its versioned skills alongside the shared architecture and workflow documentation in `.agent/`.
 
 | Capability | Canonical location | Codex use |
 |---|---|---|
 | Project instructions | `AGENTS.md` | Loaded automatically for this repository. |
-| Reusable skills | `.agents/skills/` | Use `$skill-name`; Codex can also select a matching skill automatically. |
-| Former Claude commands | `.agents/skills/{affected,arch-audit,audit-report,commit,debug,e2e,fix-imports,migrate,orchestrate,pentest,plan,pr,review,scaffold,spec,suggest-pattern,task,task-team,type-audit,update-docs,validate}` | Invoke as `$name`; Codex custom prompts are deprecated. |
+| Reusable skills | `.agent/skills/` | For `$skill-name`, read `.agent/skills/<skill-name>/SKILL.md` as directed by `AGENTS.md`. |
+| Former Claude commands | `.agent/skills/{affected,arch-audit,audit-report,commit,debug,e2e,fix-imports,migrate,orchestrate,pentest,plan,pr,review,scaffold,spec,suggest-pattern,task,task-team,type-audit,update-docs,validate}` | Resolve `$name` through `AGENTS.md`. |
 | Specialized subagents | `.codex/agents/*.toml` | Spawn by the profile name, such as `implementer` or `code-reviewer`. |
 | MCP servers | `.codex/config.toml` | Inspect after restart with `/mcp verbose` or `codex mcp list`. |
 | Lifecycle hooks | `.codex/hooks.json` | Review and trust with `/hooks` before relying on them. |
+
+Codex's native project skill discovery scans `.agents/skills/`. This repository
+resolves its versioned skills through `AGENTS.md`. For native skill matching,
+you may link an individual skill directory to `$HOME/.agents/skills/<name>`.
+Check that the destination is free before creating a user-scoped link.
 
 ## Model routing
 
