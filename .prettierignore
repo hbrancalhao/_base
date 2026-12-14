@@ -4,3 +4,7 @@
 /.nx/cache
 /.nx/workspace-data
 .angular
+
+# Cópias geradas dos bots (fonte: ~/.orca/bots); precisam ficar idênticas à origem
+/.agent/System/bots
+/bot-skills
