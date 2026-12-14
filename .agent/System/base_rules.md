@@ -19,6 +19,10 @@ Frontend (qualquer `data-access`, `feature-*`, `ui-*`, `apps/web|mobile`) NUNCA 
 
 `apps/web` usa `provideZonelessChangeDetection()`. Proibido `NgZone`, `zone.js`, `setTimeout` para forçar CD. Tudo via `signal()`, `computed()`, `effect()`, `input()`, `output()`.
 
+### 3. Preserve os hooks do Git
+
+Nenhum bot ou worker pode usar `--no-verify` em qualquer operação Git, inclusive `commit` e `push`. Se um hook falhar ou travar, corrija a causa e repita a operação com o hook ativo. Se não conseguir corrigir, interrompa a operação e reporte o erro exato ou o ponto em que o hook travou. Nunca contorne o hook.
+
 ---
 
 ## Antes de começar qualquer implementação, leia o arquivo abaixo para entender a estrutura atual da documentação do projeto e as diretrizes para assistentes de IA.
