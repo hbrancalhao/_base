@@ -5,7 +5,7 @@ Referência do skill `frontend-angular`.
 **Primeiro passo:** descubra o runner do projeto.
 - `jest.config.ts` + `jest-preset-angular` indica **Jest**.
 - `vite.config.ts` + `@analogjs/vitest-angular` (ou o builder `@angular/build:unit-test`) indica **Vitest**.
-- As libs Angular do gdp-monorepo hoje usam Vitest.
+- Um monorepo pode ter os dois: confira por projeto, não pela raiz.
 
 A API de mock muda (`jest.fn`/`jest.Mocked<T>` ↔ `vi.fn`/`Mocked<T>`); o resto deste guia vale para os dois. Nunca misture os runners num mesmo projeto. `expect(x, 'label')` com segundo argumento é só do Vitest.
 
@@ -65,7 +65,7 @@ beforeEach(async () => {
 - **Preferência:** importe o componente real de UI leve (PrimeNG renderiza bem em jsdom) **ou** stub com o mesmo seletor via `overrideComponent(C, { remove: { imports: [Heavy] }, add: { imports: [HeavyStub] } })`.
 - `set: { imports: [...] }` substitui **todos** os imports do standalone; use `remove`/`add`.
 - `NO_ERRORS_SCHEMA`/`CUSTOM_ELEMENTS_SCHEMA`: **não é padrão.** Escondem typo de seletor, input inexistente e componente faltando no `imports`. Só use com justificativa, em teste de container com muitos filhos pesados.
-  - Isso contradiz a doc de origem ("sempre incluir"); a doc oficial do Angular desaconselha.
+  - Isso contradiz o guia compartilhado `angular_unit_testing_guide.md` ("sempre incluir"); a doc oficial do Angular desaconselha.
 - Providers declarados no próprio componente não são trocados por `configureTestingModule`. Use `overrideComponent(C, { set: { providers: [...] } })` e pegue a instância com `fixture.debugElement.injector.get(X)`.
 - `@defer`: `TestBed.configureTestingModule({ deferBlockBehavior: DeferBlockBehavior.Manual })` → `const [block] = await fixture.getDeferBlocks(); await block.render(DeferBlockState.Complete);`.
 - Rotas: `provideRouter([...])` + `RouterTestingHarness.create()` + `harness.navigateByUrl('/x', Cmp)`. Clique em `routerLink` via `triggerEventHandler('click', { button: 0 })`.
@@ -112,7 +112,7 @@ expect(await result).toEqual(mockUsers);
 ## 7. Async e tempo
 
 - **`fakeAsync`/`tick`/`flush`/`waitForAsync` dependem de `zone.js` e não funcionam no app zoneless nem no Vitest.** A doc oficial não recomenda mais.
-  - O guia de origem do dono ainda manda usar `fakeAsync`: é obsoleto para este stack.
+  - Guias antigos ainda mandam usar `fakeAsync`: só vale em projeto que ainda carrega `zone.js`.
 - Padrões corretos:
   - Promise/Observable síncrono de mock: `await firstValueFrom(obs$)` ou `await fixture.whenStable()`.
   - Timers (debounce, delay): `jest.useFakeTimers()` → ação → `await jest.advanceTimersByTimeAsync(300)` → asserção → `jest.useRealTimers()` no `afterEach`. Vitest: `vi.useFakeTimers()` / `vi.advanceTimersByTimeAsync`.

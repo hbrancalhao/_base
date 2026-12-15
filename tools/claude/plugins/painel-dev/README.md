@@ -20,7 +20,7 @@ Faixa de alertas acima do prompt. Fica vazia enquanto não há nada a avisar.
 ## Instalar / remover
 
 ```sh
-claude plugin marketplace add /Users/halissonbrancalhao/Development/_base/tools/claude/plugins/painel-dev
+claude plugin marketplace add <caminho-do-_base>/tools/claude/plugins/painel-dev
 claude plugin install painel-dev@halisson-plugins --scope user
 
 claude plugin uninstall painel-dev@halisson-plugins --scope user

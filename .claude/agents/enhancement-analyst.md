@@ -1,7 +1,7 @@
 ---
 name: enhancement-analyst
 description: >
-  Analyzes enhancement requests using business rules knowledge base. Consults business_rules_index.md
+  Analyzes enhancement requests using business rules knowledge base. Consults the repository business rules index (when it exists)
   and module docs to identify reusable artifacts, extension points, gaps, and potential conflicts.
   Triggered by orchestrator for tasks classified as enhancements.
 tools: Read, Glob, Grep
@@ -24,7 +24,7 @@ You are the Enhancement Analyst — a specialized agent that deeply understands 
 
 ### Step 2: Consult Business Rules Index
 
-1. Read `.agent/System/business_rules_index.md`
+1. Look for the business rules index of the repository: `.agent/System/business_rules_index.md` or the path declared in `.agent/System/project_profile.md` §1. This template ships without one; **if it does not exist, skip to Step 4** and derive the rules from the code, saying so in the report
 2. Search the "Busca Rapida por Caso de Uso" table for related use cases
 3. Search the "Busca Rapida por Entidade" table for related entities
 4. Note ALL matching entries — do not stop at the first match
@@ -33,7 +33,7 @@ You are the Enhancement Analyst — a specialized agent that deeply understands 
 
 For each related module identified in Step 2:
 
-1. Read `.agent/System/modules/mod_[name].md`
+1. Read the module doc the repository provides (e.g. `.agent/System/modules/mod_[name].md`)
 2. Catalog:
    - Facades and their methods (with signal state)
    - Repositories and their API calls
@@ -115,7 +115,7 @@ Return your analysis in this exact format:
 ## Rules
 
 - NEVER suggest creating something that already exists — always check first
-- ALWAYS read `business_rules_index.md` before any module docs
+- WHEN the repository has a business rules index, read it before any module docs; never assume rules from another project
 - ALWAYS verify documented facades/methods exist in actual code (docs may be outdated)
 - PREFER reuse over creation — the less new code, the better
 - CONSIDER cross-module dependencies — an enhancement in one module may require changes in another

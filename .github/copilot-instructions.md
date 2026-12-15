@@ -6,6 +6,17 @@
 
 ## 🤖 Sub-Agent Execution Protocol
 
+---
+
+## Communication Style
+
+- No filler phrases ("I get it", "Awesome, here's what I'll do", "Great question")
+- Direct, efficient responses — code/config first, explanations when needed
+- Admit uncertainty rather than guess
+- Consider token efficiency in all additions
+
+---
+
 All tasks **MUST** be delegated to specialized sub-agents. The primary agent acts as orchestrator only.
 
 > **Full documentation**: `.agent/Agents/README.md`
@@ -14,12 +25,43 @@ All tasks **MUST** be delegated to specialized sub-agents. The primary agent act
 
 ### Agent Categories
 
-| Category | Agents | Purpose |
-|----------|--------|---------|
-| **Quality** | `@qa-runner`, `@arch-validator`, `@code-reviewer` | Validation & compliance |
-| **Development** | `@coder`, `@test-writer`, `@docs-writer` | Code generation |
-| **Automation** | `@e2e-tester`, `@git-operator`, `@nx-operator` | DevOps & tooling |
-| **Analysis** | `@explorer`, `@debugger` | Research & investigation |
+| Category        | Agents                                                                | Purpose                                                                                                      |
+| --------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Quality**     | `@qa-runner`, `@arch-validator`, `@code-reviewer`                     | Validation & compliance                                                                                      |
+| **AI-Guard**    | `@performance-auditor`, `@security-auditor`, `@architecture-reviewer` | Auditoria de código gerado por IA (N+1, race, leak, SAST, secrets, SCA, tradeoffs, DR) — via `/audit-report` |
+| **Development** | `@coder`, `@test-writer`, `@docs-writer`                              | Code generation                                                                                              |
+| **Automation**  | `@e2e-tester`, `@git-operator`, `@nx-operator`                        | DevOps & tooling                                                                                             |
+| **Analysis**    | `@explorer`, `@debugger`                                              | Research & investigation                                                                                     |
+
+---
+
+### Model Hierarchy + Effort (obrigatório em todo spawn)
+
+> Política completa: `MODELS.md` (raiz do repo) — precedência, armadilhas, tabela por agente/skill e roteamento por comando.
+> Resumo operacional: `.agent/System/model_hierarchy.md`
+
+| Tier | Claude (`model` / `effort`) | Codex (`model` / effort) | Papel | Onde |
+| ---- | ---------------------------- | ------------------------ | ----- | ----- |
+| 1 | `opus` / `high` + advisor `fable` | `gpt-6-sol` / `high` | Decidir | sessão lead |
+| 1 | `fable` / `high` | `gpt-6-sol` / `high` | Planejar + sintetizar (único uso de Fable, além do advisor) | `orchestrator`, `prd-writer` |
+| 1-gate | `opus` / `xhigh` | `gpt-6-sol` / `xhigh` | Aprovar (gate final) | `code-reviewer` |
+| 2 | `opus` / `xhigh` | `gpt-6-sol` / `xhigh` | Investigar / adversarial | `bug-investigator`, `enhancement-analyst`, `pentester`, auditores AI-Guard |
+| 3 | `sonnet` / `high` | `gpt-6-sol` / `high` | Executar o que já foi decidido | `implementer`, `spec-writer` |
+| 4 | `haiku` / — | `gpt-6-luna` / `low` | Braçal mecânico | `qa-runner`, skills de toolchain/git/scaffold |
+
+**`model` = capacidade. `effort` = quanto trabalho (arquivos lidos, verificação, terminar a tarefa).**
+Falhou? Pergunte: não sabia (→ sobe model) ou não se esforçou (→ sobe effort)? Sempre tente effort primeiro.
+
+**Regras de spawn:**
+
+- No Claude Code, spawne pelo `subagent_type` correspondente em `.claude/agents/`; no Codex, use o profile homônimo em `.codex/agents/*.toml`. Nunca contorne o profile com um agente genérico lendo a definição.
+- No Claude, skills podem definir `model:` e `effort:`. No Codex, as skills versionadas vivem em `.agent/skills/` e o modelo/esforço são definidos pelo profile do subagente ou pela sessão.
+- Os comandos compartilhados são skills Codex em `.agent/skills/`. Ao receber `$plan`, `$task`, `$validate` ou outro nome, abra `.agent/skills/<nome>/SKILL.md` conforme `AGENTS.md`. Os slash commands em `.claude/commands/` continuam exclusivos do Claude Code.
+- Todo subagente recebe o context pack em 1 batch: `.agent/Prompts/_context/` (tech_stack + critical_rules + doc_references)
+- ≥ 2 unidades de trabalho independentes → Agent Team em paralelo (`/task-team` no Claude, `$task-team` no Codex); dependências devem executar em sequência; 1 unidade → agente único
+- Toda implementação passa pelos gates: `qa-runner` (T4) → `code-reviewer` (T1-gate `xhigh`)
+
+**Advisor (Claude Code):** consulte o advisor antes de fechar um plano que toca ≥ 3 libs ou muda arquitetura, quando o mesmo erro aparecer pela segunda vez e antes de declarar concluída uma tarefa longa. Fora disso, não consulte — cada chamada relê a sessão inteira.
 
 ---
 
@@ -28,6 +70,7 @@ All tasks **MUST** be delegated to specialized sub-agents. The primary agent act
 The `.agent/` folder contains all critical project documentation organized to provide complete context to developers and AI assistants. This documentation is separate from code but essential for understanding the project.
 
 👉 Read `.agent/README.md` for:
+
 - Complete folder structure
 - When to use Tasks/, System/, SOPs/
 - Documentation workflow
@@ -35,40 +78,45 @@ The `.agent/` folder contains all critical project documentation organized to pr
 - Quick index of all documents
 
 # Core Rules for AI Assistants
+
 ## 🎯 Primary Directive
 
 Architecture (Always Read First)
 
-| Document | Purpose |
-|----------|---------|
-| [TypeScript Clean Code](.agent/System/typescript_clean_code.md) | Naming, functions, comments policy |
-| [Nx Architecture Rules](.agent/System/nx_architecture_rules.md) | Lib dependencies & boundaries |
-| [Libs Architecture](.agent/System/libs_architecture_pattern.md) | Scope/Lib structure |
-| [Interface-DTO Patterns](.agent/System/interface-dto-architecture.md) | DTO conventions |
-| [Barrel Best Practices](.agent/System/barrel_best_practices.md) | Export rules |
+| Document                                                              | Purpose                            |
+| --------------------------------------------------------------------- | ---------------------------------- |
+| [TypeScript Clean Code](.agent/System/typescript_clean_code.md)       | Naming, functions, comments policy |
+| [Nx Architecture Rules](.agent/System/nx_architecture_rules.md)       | Lib dependencies & boundaries      |
+| [Libs Architecture](.agent/System/libs_architecture_pattern.md)       | Scope/Lib structure                |
+| [Interface-DTO Patterns](.agent/System/interface-dto-architecture.md) | DTO conventions                    |
+| [Barrel Best Practices](.agent/System/barrel_best_practices.md)       | Export rules                       |
+| [Design System & Anti-slop](DESIGN.md)                                | Tokens, UI rules, anti-slop        |
 
 ## 🎯 Primary Directive
 
 **READ FIRST**: `.agent/README.md` - This file contains the complete structure and purpose of the `.agent/` folder.
 
 **CODE PATTERN**
+
 - Without explicit instructions, always follow the established code patterns in `.agent/System/` documentation. Without comments, assume the latest documented best practices apply.
 
 **COMMIT PATTERN**
+
 - Follow the commit message conventions in `.agent/SOPs/git_commit_instructions.md`.
 
 ### Import Organization
+
 → See `.agent/System/base_rules.md`
 
 ✅ Group imports by type: Angular, third-party libs, PrimeNG, shared, components  
 ❌ NO random import order, NO mixed dependencies without clear sections
 
 **Pattern**:
+
 ```typescript
 // Angular imports
 import { Component, input, output } from '@angular/core';
 import { signal } from '@angular/core';
-
 
 // PrimeNG imports
 import { ButtonModule } from 'primeng/button';
@@ -79,7 +127,6 @@ import { SharedService } from '@shared/services/shared.service';
 // Component imports
 import { HeaderComponent } from './header.component';
 ```
-
 
 ---
 
@@ -95,48 +142,263 @@ import { HeaderComponent } from './header.component';
 
 ---
 
+# MCP Launchpad (Your gateway to ALL MCPs!)
+
+You have access to the MCP Launchpad (`mcpl`), a unified CLI for discovering and executing tools from multiple MCP servers. The user may configure and change their MCP configuration at any time. So if your task requires a tool or functionality outside of your current capabilities, it's critical that you always check the MCP Launchpad for available tools that may be useful.
+
+## Available MCP Servers
+
+| Server            | Type  | Purpose                                      |
+| ----------------- | ----- | -------------------------------------------- |
+| `primeng`         | stdio | PrimeNG component documentation and examples |
+| `context7`        | http  | Context7 AI-powered documentation            |
+| `gemini-cli`      | stdio | Google Gemini AI integration                 |
+| `linear-server`   | http  | Linear issue tracking integration            |
+| `firecrawl`       | stdio | Web scraping and crawling                    |
+| `chrome-devtools` | stdio | Chrome DevTools debugging                    |
+| `nx-mcp`          | stdio | Nx workspace tools and generators            |
+| `figma`           | http  | Figma design integration                     |
+| `angular-cli`     | stdio | Angular CLI and documentation                |
+
+## Important: Always Discover Before Calling
+
+Tool names vary between MCP servers. **Never guess tool names** - always discover them first.
+
+If you're unsure of the tool name, **always search first**. The `mcpl search` command is the most efficient way to find relevant tools across all MCP servers.
+
+### Recommended Workflow
+
+1. **Search first** to find the right tool (shows required params):
+
+   ```bash
+   mcpl search "component"           # Find PrimeNG/Angular components
+   mcpl search "scrape"              # Find firecrawl scraping tools
+   mcpl search "issue"               # Find Linear issue tools
+   ```
+
+2. **Call with required params**:
+   ```bash
+   mcpl call primeng get_component '{"name": "button"}'
+   mcpl call angular-cli list_projects '{}'
+   mcpl call nx-mcp run_generator '{"generator": "@nx/angular:component"}'
+   ```
+
+### Alternative: List Server Tools
+
+If you know which server to use but not the tool name:
+
+```bash
+mcpl list primeng        # PrimeNG component tools
+mcpl list angular-cli    # Angular CLI tools
+mcpl list nx-mcp         # Nx workspace tools
+mcpl list figma          # Figma design tools
+mcpl list linear-server  # Linear issue tracking
+mcpl list firecrawl      # Web scraping tools
+```
+
+### Get Example Calls
+
+For complex tools, use `inspect --example` to get a ready-to-use example:
+
+```bash
+mcpl inspect angular-cli search_documentation --example
+mcpl inspect figma get_design_context --example
+mcpl inspect nx-mcp affected --example
+```
+
+## Common Use Cases
+
+### Angular Development
+
+```bash
+mcpl call angular-cli search_documentation '{"query": "signals"}'
+mcpl call angular-cli get_best_practices '{"workspacePath": "/path/to/angular.json"}'
+mcpl call angular-cli find_examples '{"query": "reactive forms"}'
+```
+
+### PrimeNG Components
+
+```bash
+mcpl call primeng get_component '{"name": "table"}'
+mcpl call primeng search_components '{"query": "input"}'
+```
+
+### Nx Workspace
+
+```bash
+mcpl call nx-mcp list_projects '{}'
+mcpl call nx-mcp run_generator '{"generator": "@nx/angular:library", "options": {"name": "shared-ui"}}'
+mcpl call nx-mcp affected '{"target": "test"}'
+```
+
+### Figma Integration
+
+```bash
+mcpl call figma get_design_context '{"nodeId": "123:456", "fileKey": "abc123"}'
+mcpl call figma get_screenshot '{"nodeId": "123:456", "fileKey": "abc123"}'
+```
+
+### Linear Issues
+
+```bash
+mcpl call linear-server list_issues '{}'
+mcpl call linear-server create_issue '{"title": "Bug fix", "teamId": "TEAM-1"}'
+```
+
+### Web Scraping (Firecrawl)
+
+```bash
+mcpl call firecrawl scrape '{"url": "https://example.com"}'
+mcpl call firecrawl crawl '{"url": "https://docs.example.com", "maxDepth": 2}'
+```
+
+## Error Recovery
+
+If a tool call fails, mcpl provides helpful suggestions:
+
+- **Tool not found**: Shows similar tool names from that server
+- **Missing parameters**: Shows required params and an example call
+- **Validation errors**: Shows expected parameter types
+
+### Troubleshooting Commands
+
+```bash
+mcpl verify                 # Test all server connections
+mcpl session status         # Check daemon and server connection status
+mcpl session stop           # Restart daemon (stops current, auto-restarts on next call)
+mcpl config                 # Show current configuration
+mcpl call <server> <tool> '{}' --no-daemon  # Bypass daemon for debugging
+```
+
+### Common Issues
+
+- **Server not connecting**: Run `mcpl verify` to test connections
+- **Stale connections**: Run `mcpl session stop` then retry
+- **Timeout errors**: Server may be slow; increase with `MCPL_CONNECTION_TIMEOUT=120`
+- **HTTP servers (context7, linear, figma)**: Check API keys and network connectivity
+
+## Quick Reference
+
+```bash
+# Show help
+mcpl --help
+
+# Find tools
+mcpl search "<query>"                    # Search all tools (returns 5 by default)
+mcpl search "<query>" --limit 10         # Get more results
+mcpl list                                # List all MCP servers
+mcpl list <server>                       # List tools for a server
+
+# Get tool details
+mcpl inspect <server> <tool>             # Full schema
+mcpl inspect <server> <tool> --example   # Schema + example call
+
+# Execute tools
+mcpl call angular-cli list_projects '{}'
+mcpl call primeng get_component '{"name": "dialog"}'
+mcpl call nx-mcp affected '{"target": "build"}'
+mcpl call figma get_screenshot '{"nodeId": "1:2", "fileKey": "xyz"}'
+
+# Verify servers
+mcpl verify                              # Test all servers are working
+```
+
 ## ⚡ Essential Rules
 
+### 🚫 REGRAS CRÍTICAS — Não negociáveis
+
+#### 1. DTOs com decorators são EXCLUSIVAMENTE backend
+
+Frontend (`type:data-access`, `type:feature`, `type:ui`, `type:app` — `apps/web|mobile`) NUNCA importa `*.dto.ts` que contenha decorators de `class-validator`/`class-transformer`. Esses decorators chamam `Reflect.getMetadata` em runtime e quebram o boot do app no browser (Vite/esbuild + reflect-metadata IIFE).
+
+✅ FE consome: `interfaces/*.interface.ts`, `enums/`, `types/`, `schemas/` (Zod)
+❌ FE proibido: `dtos/*.dto.ts`, `dtos/*.decorator.ts`, pacotes `class-validator` e `class-transformer`
+
+**Sincronia BE↔FE:** toda classe DTO/Entity do BE faz `implements IXxx`.
+
+**Enforcement obrigatório** — `eslint.config.mjs` (`@nx/enforce-module-boundaries`):
+
+```js
+{ sourceTag: 'type:data-access', bannedExternalImports: ['class-validator', 'class-transformer'] },
+{ sourceTag: 'type:feature',     bannedExternalImports: ['class-validator', 'class-transformer'] },
+{ sourceTag: 'type:ui',          bannedExternalImports: ['class-validator', 'class-transformer'] },
+{ sourceTag: 'type:app',         bannedExternalImports: ['class-validator', 'class-transformer'] },
+```
+
+→ Detalhes em `.agent/System/interface-dto-architecture.md` e `.agent/System/nx_architecture_rules.md`.
+
+#### 2. Web é signal-first SEM zone.js
+
+`apps/web` usa `provideZonelessChangeDetection()`. Proibido `NgZone`, `zone.js`, `setTimeout` para forçar CD. Tudo via `signal()`, `computed()`, `effect()`, `input()`, `output()`.
+
+---
+
 ### BASE
+
 → See `.agent/System/base_rules.md`
 
+### Agnóstico a projeto
+
+→ Ver `.agent/System/project_profile.template.md`
+
+**Este repositório não descreve nenhum produto.** Regra, agente, bot ou skill daqui descreve habilidade global. O que muda de projeto para projeto (branches, ambientes, migrations, mobile, travas, regras de negócio) fica no `.agent/System/project_profile.md` do repositório atendido.
+
+✅ Exemplos com domínio fictício (`user`, `order`, `payment`), placeholders, condição baseada no perfil  
+❌ NO nome, caminho, branch, issue, ADR, URL ou regra de negócio de outro repositório; NO usar regra de um projeto como padrão em outro; NO tratar campo vazio do perfil como autorização
+
 ### Angular
-→ See `.agent/System/angular_best_practices.md`
+
+→ See `.agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md`
 
 ✅ Standalone components, signals, `input()`/`output()`, `@if`/`@for`  
 ❌ NO NgModules, decorators, `*ngIf`/`*ngFor`, `ngClass`/`ngStyle`
 
 ### Testing
+
 → See `.agent/System/angular_unit_testing_guide.md`
 
 ✅ Mock all, use schemas, `data-testid`, `componentRef.setInput()`  
 ❌ NO `componentInstance` internals, `querySelector()`, manual lifecycle
 
 ### PrimeNG
+
 → See `.agent/System/primeng_best_practices.md`
 
 ✅ Use `p-button`, `p-inputtext`, `p-select`, `p-date-picker`, `#template`  
 ❌ NO directives (`pButton`, `pInputText`, `pDropdown`, `pTemplate`)
 
 ### Dark Mode
+
 → See `.agent/System/dark_mode_reference.md`
 
 ✅ PrimeNG surface colors (`surface-0` to `surface-950`), `dark:` prefix  
 ❌ NO Tailwind colors (`gray-*`), arbitrary colors, inline styles
 
 ### Responsive Design
+
 → See `.agent/System/responsive_design_guide.md`
 
 ✅ Mobile-first, Tailwind breakpoints (`sm:`, `md:`, `lg:`), min 44px touch targets  
 ❌ NO fixed widths without breakpoints, small text on mobile (< 16px)
 
+### Design (anti-slop)
+
+→ See `DESIGN.md` (raiz). Ler antes de qualquer trabalho de UI
+
+**Sem tema pré-definido:** o `theme.ts` é placeholder neutro. Nunca adotar paleta de framework/exemplo nem inventar cor de marca; sem identidade definida, pergunte.
+
+✅ Tokens do preset, 4 estados por região de dados (carregando/vazio/erro/cheio), contraste AA, um botão primário por tela, copy específica  
+❌ NO paleta de framework como identidade, NO gradiente decorativo, card dentro de card, eyebrow/labels em caps espaçadas, métrica ou depoimento inventado, `transition-all`
+
 ### Architecture
-→ See `.agent/System/project_architecture.md`
+
+→ See `.agent/System/libs_architecture_pattern.md`
 
 ✅ Facade Pattern, Repository Pattern, Component Pattern (dumb/presentational)  
 ❌ NO business logic in components, NO direct HTTP in components
 
 ### Git
+
 → See `.agent/SOPs/git_commit_instructions.md`
 
 `feat:` | `fix:` | `docs:` | `refactor:` | `test:` | `chore:`
@@ -227,11 +489,13 @@ import { StoreStatus } from '@store/domain/enums/store-status.enum';
 **ESCOPO** é um **diretório de primeiro nível** dentro de `libs/` que agrupa bibliotecas relacionadas por contexto, funcionalidade ou domínio de negócio.
 
 ```
+
 libs/
-├── admin/        ← ESCOPO (agrupa libs do painel admin)
-├── auth/         ← ESCOPO (agrupa libs de autenticação)
-├── public/       ← ESCOPO (agrupa libs de páginas públicas)
-└── shared/       ← ESCOPO (agrupa libs compartilhadas)
+├── admin/ ← ESCOPO (agrupa libs do painel admin)
+├── auth/ ← ESCOPO (agrupa libs de autenticação)
+├── public/ ← ESCOPO (agrupa libs de páginas públicas)
+└── shared/ ← ESCOPO (agrupa libs compartilhadas)
+
 ```
 
 **Características do ESCOPO:**
@@ -247,21 +511,23 @@ libs/
 **LIB** é uma **biblioteca Nx real** que contém código executável, tem sua própria configuração e pode ser importada por outras libs ou apps.
 
 ```
+
 libs/admin/
-├── data-access/      ← LIB (biblioteca real)
-│   ├── project.json  ← Configuração Nx
-│   ├── src/
-│   │   ├── index.ts  ← Public API
-│   │   └── lib/      ← Código fonte
-│   └── tsconfig.json
-├── data-source/    ← LIB (biblioteca real)
-│   ├── project.json
-│   ├── src/
-│   │   ├── index.ts
-│   │   └── lib/
-│   └── tsconfig.json
-├── feature-dashboard/  ← LIB
-└── feature-users/      ← LIB
+├── data-access/ ← LIB (biblioteca real)
+│ ├── project.json ← Configuração Nx
+│ ├── src/
+│ │ ├── index.ts ← Public API
+│ │ └── lib/ ← Código fonte
+│ └── tsconfig.json
+├── data-source/ ← LIB (biblioteca real)
+│ ├── project.json
+│ ├── src/
+│ │ ├── index.ts
+│ │ └── lib/
+│ └── tsconfig.json
+├── feature-dashboard/ ← LIB
+└── feature-users/ ← LIB
+
 ```
 
 
@@ -275,20 +541,22 @@ Agrupam libs relacionadas a uma área específica da aplicação frontend.
 |--------|-----------|-----------------|
 | `admin/` | Painel administrativo | `feature-dashboard`, `feature-users`, `data-access` |
 | `public/` | Páginas públicas | `feature-home`, `feature-about`, `data-access` |
-| `client/` | Área do cliente | `feature-proposals`, `data-access`, `domain` |
-| `simulator/` | Fluxo do simulador | `feature-step-*`, `data-access` |
+| `client/` | Área do cliente | `feature-orders`, `data-access`, `domain` |
+| `onboarding/` | Fluxo em etapas | `feature-step-*`, `data-access` |
 
 **Estrutura padrão:**
 ```
+
 libs/[escopo-aplicacao]/
-├── data-access/         # Facades e serviços
-├── data-source/         # Fontes de dados backend / DTOs com class-validator - sempre implementando as interfaces do domain
-├── domain/              # DTOs, Interfaces, Enums
-├── ui-components/      # Componentes UI (opcional)
-├── utils/               # Utilitários (opcional)
-├── feature-shell/       # Shell de rotas (opcional)
-├── feature-[name]/      # Features/páginas
-└── ...                  # Outras libs de features ou outros.
+├── data-access/ # Facades e serviços
+├── data-source/ # Fontes de dados backend / DTOs com class-validator - sempre implementando as interfaces do domain
+├── domain/ # DTOs, Interfaces, Enums
+├── ui-components/ # Componentes UI (opcional)
+├── utils/ # Utilitários (opcional)
+├── feature-shell/ # Shell de rotas (opcional)
+├── feature-[name]/ # Features/páginas
+└── ... # Outras libs de features ou outros.
+
 ```
 
 
@@ -313,12 +581,14 @@ libs/[escopo-aplicacao]/
 **Propósito:** Orquestração de rotas e configuração da aplicação.
 
 ```
+
 libs/web/shell/
 ├── src/lib/
-│   ├── public-shell.component.ts    # Shell rotas públicas
-│   ├── auth-shell.component.ts      # Shell rotas autenticadas
-│   └── routes.ts                    # Configuração de rotas
+│ ├── public-shell.component.ts # Shell rotas públicas
+│ ├── auth-shell.component.ts # Shell rotas autenticadas
+│ └── routes.ts # Configuração de rotas
 └── src/index.ts
+
 ```
 
 **Regras:**
@@ -335,17 +605,19 @@ libs/web/shell/
 **Propósito:** State management, facades, repositories (Frontend).
 
 ```
+
 libs/user/data-access/
 ├── src/lib/
-│   ├── facades/
-│   │   └── user.facade.ts           # State management com signals
-│   ├── repositories/
-│   │   └── user.repository.ts       # Abstração HTTP
-│   ├── services/
-│   │   └── user-validation.service.ts
-│   └── guards/
-│       └── user-auth.guard.ts
+│ ├── facades/
+│ │ └── user.facade.ts # State management com signals
+│ ├── repositories/
+│ │ └── user.repository.ts # Abstração HTTP
+│ ├── services/
+│ │ └── user-validation.service.ts
+│ └── guards/
+│ └── user-auth.guard.ts
 └── src/index.ts
+
 ```
 
 **Regras:**
@@ -364,16 +636,18 @@ libs/user/data-access/
 **Propósito:** Backend services, controllers, entities (NestJS).
 
 ```
+
 libs/user/data-source/
 ├── src/lib/
-│   ├── controllers/
-│   │   └── user.controller.ts       # REST endpoints
-│   ├── services/
-│   │   └── user.service.ts          # Business logic
-│   ├── entities/
-│   │   └── user.entity.ts           # TypeORM entity
-│   └── user.module.ts               # NestJS module
+│ ├── controllers/
+│ │ └── user.controller.ts # REST endpoints
+│ ├── services/
+│ │ └── user.service.ts # Business logic
+│ ├── entities/
+│ │ └── user.entity.ts # TypeORM entity
+│ └── user.module.ts # NestJS module
 └── src/index.ts
+
 ```
 
 **Regras:**
@@ -390,17 +664,19 @@ libs/user/data-source/
 **Propósito:** Modelos, DTOs, interfaces, enums compartilhados.
 
 ```
+
 libs/user/domain/
 ├── src/lib/
-│   ├── dtos/
-│   │   ├── user.dto.ts
-│   │   ├── create-user.dto.ts
-│   │   └── update-user.dto.ts
-│   ├── interfaces/
-│   │   └── user.interface.ts
-│   └── enums/
-│       └── user-status.enum.ts
+│ ├── dtos/
+│ │ ├── user.dto.ts
+│ │ ├── create-user.dto.ts
+│ │ └── update-user.dto.ts
+│ ├── interfaces/
+│ │ └── user.interface.ts
+│ └── enums/
+│ └── user-status.enum.ts
 └── src/index.ts
+
 ```
 
 **Regras:**
@@ -417,17 +693,19 @@ libs/user/domain/
 **Propósito:** Funções puras, helpers, constantes.
 
 ```
+
 libs/shared/utils/
 ├── src/lib/
-│   ├── formatters/
-│   │   ├── currency.util.ts
-│   │   └── date.util.ts
-│   ├── validators/
-│   │   └── cpf.validator.ts
-│   └── constants/
-│       └── regex.constants.ts
+│ ├── formatters/
+│ │ ├── currency.util.ts
+│ │ └── date.util.ts
+│ ├── validators/
+│ │ └── cpf.validator.ts
+│ └── constants/
+│ └── regex.constants.ts
 └── src/index.ts
-```
+
+````
 
 **Regras:**
 - ✅ PODE: ter funções puras
@@ -479,7 +757,7 @@ libs/shared/utils/
     "@project/web/shell": ["libs/web/shell/src/index.ts"]
   }
 }
-```
+````
 
 ---
 
@@ -559,6 +837,7 @@ All component logic and state management **MUST** be handled through the **Facad
 ### Facade Responsibilities
 
 Facades are responsible for:
+
 - ✅ Managing component state (using signals or state management)
 - ✅ Handling business logic
 - ✅ Orchestrating API calls via data-access services
@@ -568,6 +847,7 @@ Facades are responsible for:
 ### Component Responsibilities
 
 Components **must**:
+
 - ✅ Be presentational only (dumb/stateless)
 - ✅ Subscribe to facade observables/signals
 - ✅ Emit user actions back to the facade
@@ -579,6 +859,7 @@ Components **must**:
 ## ✅ Best Practices Checklist
 
 ### When Creating New Feature
+
 - [ ] Create facade in data-access library
 - [ ] Facade handles all business logic
 - [ ] Component only renders and emits events
@@ -587,12 +868,14 @@ Components **must**:
 - [ ] Facade tests mock data-access
 
 ### When Creating New Library
+
 - [ ] Tag library with correct type (`type:feature`, `type:ui`, etc.)
 - [ ] Verify dependencies follow rules
 - [ ] Run `nx lint` to check for violations
 - [ ] Document library purpose in README
 
 ### Code Review Checklist
+
 - [ ] No business logic in components
 - [ ] Components use facade pattern
 - [ ] Dependency graph follows rules
@@ -634,11 +917,7 @@ const count = 0; // initialize count to zero
  * @param periods - Number of compounding periods
  * @returns Final amount after interest
  */
-function calculateCompoundInterest(
-  principal: number,
-  rate: number,
-  periods: number
-): number {
+function calculateCompoundInterest(principal: number, rate: number, periods: number): number {
   return principal * Math.pow(1 + rate, periods);
 }
 ```

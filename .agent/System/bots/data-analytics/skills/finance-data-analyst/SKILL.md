@@ -13,7 +13,7 @@ Ponto de entrada para qualquer pergunta com dinheiro no meio. Lê-se junto com `
 - Planejamento: orçamento, forecast, cenários, sensibilidade.
 - Saúde financeira: liquidez, endividamento, capital de giro, geração de caixa.
 - SaaS/assinatura: ARR, retenção de receita, eficiência de crescimento.
-- Crédito/empréstimo/consignado: performance de carteira, inadimplência, provisão.
+- Crédito e empréstimo: performance de carteira, inadimplência, provisão.
 - Fechamento e controles: conciliação, roll-forward, provisões (accruals), flux.
 - Valuation e retorno: DCF, múltiplos, TIR/MOIC.
 

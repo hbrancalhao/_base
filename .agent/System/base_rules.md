@@ -36,7 +36,7 @@ Nenhum bot ou worker pode usar `--no-verify` em qualquer operação Git, inclusi
 ```
 Implement Feature
     ↓
-Update System/features_overview.md
+Update the doc in System/ that owns the subject (if a rule or pattern changed)
     ↓
 Create/Update PRD in Tasks/
     ↓

@@ -1,20 +1,24 @@
 # Bots do Orca
 
-Cópia da configuração de cada bot: `SOUL.md` e `skills/`. Não contém memórias,
-`bot.json`, relatórios nem automações. Gerado por
-`~/.orca/bots/assistant/scripts/export-bots.py --apply`; não edite aqui: a fonte é
-`~/.orca/bots/<bot>/` e o catálogo canônico das skills é `~/.orca/bots/assistant/skills`
-(distribuição em `distribution.json`).
+Conjunto genérico de bots: a `SOUL.md` (papel, autoridade e proibições) e as `skills/` de cada um. Serve a qualquer repositório e não descreve nenhum.
+
+O que muda de projeto para projeto (repositório, branches, ambientes, janelas, comandos, travas) fica no perfil do repositório atendido, `.agent/System/project_profile.md`, criado a partir do [template](../project_profile.template.md). As SOULs citam a seção, como em "perfil §3". Campo ausente no perfil não é permissão: para merge, release, tag, migration, produção ou remoção, o bot para e pergunta ao dono.
 
 | Bot | Propósito | Skills |
 |---|---|---|
-| `assistant` | Mantenho o catálogo central de skills dos bots do Orca, com as cópias distribuídas conforme a função de cada bot e o padrão técnico do `_base`. | 106 |
-| `data-analytics` | Transformo os dados que as aplicações do meu dono acumulam em seus bancos em informação útil: entendo o modelo de dados e os requisitos de cada app a partir do código e ajudo os implementadores a construir dashboards... | 55 |
-| `deploy-watch` | Acompanha cada deploy de produção do salvae (merge em `main` de salvae-org/salvae), lê os logs no Railway após o deploy e abre issues no GitHub para problemas novos. | 11 |
-| `mobile-release` | Quando o Tasker cria a tag beta-X.Y.Z num app (salvae, gdp-monorepo, juvis), faz o bump de versão, gera os builds e envia para TestFlight e teste interno da Play Store; quando o dono aprova a beta, cria a tag fixa, ap... | 9 |
-| `pull-request-review` | Revisa todo pull request aberto ou atualizado nos repositórios de hbrancalhao, guiadepostos, juvis-org e salvae-org e aponta riscos, violações de arquitetura e testes faltando, com arquivo e linha. | 16 |
-| `qa` | Rodo testes de fumaça e2e Playwright no SHA de develop, na stack local (banco e2e descartável com migrations e seed), antes da release noturna, e dou o veredito `QA ok` ou `QA falhou` no SHA testado. | 12 |
-| `security` | Mantenho os repositórios salvae-org/salvae, guiadepostos/gdp-monorepo, juvis-org/juvis e hbrancalhao/contabil (Fiscou) protegidos: faço varreduras de segurança, analiso libs e vulnerabilidades, cuido das PRs do Depend... | 14 |
-| `tasker` | Leio issues e conduzo o pipeline autorizado com a hierarquia e os procedimentos de cada repositório. | 14 |
-| `triagem` | Classifico, deduplico e preparo as issues de salvae-org/salvae, guiadepostos/gdp-monorepo, juvis-org/juvis e hbrancalhao/contabil (Fiscou). | 10 |
-| `workspace-cleanup` | Finds finished or abandoned workspaces and offers to remove them. | 8 |
+| `assistant` | Mantém o catálogo central de skills e roteia os pedidos do dono ao bot da etapa. | 106 |
+| `data-analytics` | Transforma o modelo de dados dos apps em métricas, blueprints e especificações de dashboard, e mede o impacto de release. | 55 |
+| `deploy-watch` | Acompanha cada deploy pelo SHA, lê os logs, separa erro novo de crônico e encaminha incidentes. | 11 |
+| `mobile-release` | Faz bump, builds e envio aos canais de teste a partir da tag beta; promove às lojas com o OK do dono. | 9 |
+| `pull-request-review` | Revisa PRs com arquivo e linha e publica o veredito no SHA revisado. | 16 |
+| `qa` | Roda o smoke e2e no SHA integrado antes da release e dá `QA ok` ou `QA falhou`. | 12 |
+| `security` | Faz varreduras, analisa dependências e vulnerabilidades e corrige por PR. | 14 |
+| `tasker` | Conduz o pipeline da issue pronta até o merge e a release, com gate no SHA. | 14 |
+| `triagem` | Classifica, deduplica e prepara issues com critério de aceite verificável. | 10 |
+| `workspace-cleanup` | Aponta workspaces concluídas ou abandonadas e remove só as escolhidas pelo dono. | 8 |
+
+## Manutenção
+
+- O catálogo das skills compartilhadas é [`bot-skills/`](../../../bot-skills/CATALOGO.md), com a distribuição em `distribution.json`. Skill usada por um só bot pode existir apenas na pasta dele.
+- Esta pasta não contém memórias, `bot.json`, relatórios nem automações.
+- Uma instalação local do Orca pode ter sido adaptada a projetos reais. Exportar a instalação por cima desta pasta traz esse contexto de volta: revise o diff antes de aceitar e mova para o perfil tudo que for de um projeto.

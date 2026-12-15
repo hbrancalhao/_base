@@ -77,15 +77,15 @@ Toda branch de trabalho usa o mesmo `type` do Conventional Commits, seguido do n
 <type>/<slug>            # sem issue
 ```
 
-- `type`: `feat`, `fix`, `chore`, `docs`, `refactor`, `perf`, `test`, `ci`, `security`, `hotfix` (incidente; ver `incident-response.md`) ou `design`.
-- Nunca use prefixo de usuário ou de ferramenta (`hbrancalhao/...`, `claude/...`, `codex/...`). Worktree criada por ferramenta que impõe prefixo deve receber o nome explícito na criação (ex.: `orca worktree create --branch fix/449-price-buttons-staff`).
-- Base: `develop` nos repos com `develop`; senão a branch padrão.
+- `type`: `feat`, `fix`, `chore`, `docs`, `refactor`, `perf`, `test`, `ci`, `security`, `hotfix` (incidente) ou `design`.
+- Nunca use prefixo de usuário ou de ferramenta (`<usuario>/...`, `claude/...`, `codex/...`). Worktree criada por ferramenta que impõe prefixo deve receber o nome explícito na criação (ex.: `orca worktree create --branch fix/449-disabled-submit-button`).
+- Base: a declarada no perfil do projeto (`.agent/System/project_profile.md`, §3); sem perfil, a branch padrão do repositório.
 
 #### ✅ Exemplos
 
 ```txt
-fix/449-price-buttons-staff
-feat/prd-062-status-history
-chore/backmerge-master-develop
+fix/449-disabled-submit-button
+feat/512-status-history
+chore/update-lint-rules
 docs/sop-migrations-deploy
 ```

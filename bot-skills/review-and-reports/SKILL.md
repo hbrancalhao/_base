@@ -28,7 +28,7 @@ Checklist (reporte só o que falha ou merece atenção):
 - **Comportamento:** default novo, branch removido, erro diferente, ordenação, contrato de API/wire format.
 - **Bordas:** vazio, nulo, segunda chamada, retry, timeout, concorrência, entrada grande.
 - **Risco:** migrations, deletes, permissões/guards, código de startup, estado compartilhado, segredos, `console.log` em prod, validação no boundary do backend.
-- **Padrões do dono:** ≤ 5 instruções/método, ≤ 3 parâmetros; standalone, signals, `input()/output()`, `@if/@for`, `inject()`; PrimeNG componente + `#template`; surface tokens; facade; boundaries Nx; `index.ts` só público; `class-validator` só no backend.
+- **Padrões do projeto** (o padrão compartilhado abaixo, salvo regra local): ≤ 5 instruções/método, ≤ 3 parâmetros; standalone, signals, `input()/output()`, `@if/@for`, `inject()`; PrimeNG componente + `#template`; surface tokens; facade; boundaries Nx; `index.ts` só público; `class-validator` só no backend.
 - **Testes:** cada branch novo ou bug corrigido tem um teste que falharia sem a mudança; mocks completos; `data-testid`; cobertura ≥ 80% no diff.
 - **Sobras:** código comentado, TODO escondendo lacuna, logging de debug.
 
@@ -80,7 +80,7 @@ Síntese: score honesto por eixo (Arquitetura, Qualidade, Performance, Geral X/1
 ```
 
 ## 6. Comparativo (research)
-Entrada: pergunta de decisão, opções, critérios priorizados, por que importa no nosso stack.
+Entrada: pergunta de decisão, opções, critérios priorizados, por que importa no stack do projeto.
 Saída: matriz (✅/⚠️/❌ + nota) → 3–5 prós/contras por opção → tradeoffs cruzados ("A ganha em X, perde em Y") → **uma** recomendação ligada aos critérios + quando NÃO usar → POC mínima e riscos a validar.
 Use docs oficiais com URL e data; valide pelo menos 1 critério crítico antes de recomendar.
 

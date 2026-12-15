@@ -40,7 +40,7 @@ Atualiza projetos existentes com a configuração mais recente do `_base`. Difer
 .claude/hooks/setup.sh --update
 
 # Especifica o _base manualmente
-.claude/hooks/setup.sh --update --base ~/Development/_base
+.claude/hooks/setup.sh --update --base <caminho-do-_base>
 
 # Atualiza de dentro do _base, apontando para outro projeto
 .claude/hooks/setup.sh --update --target ~/projects/meu-projeto

@@ -67,15 +67,16 @@ Before working on brand tasks, read:
 **Result:**
 ```scss
 // Brand Primary Palette
-$brand-primary: #6366f1;
-$brand-secondary: #8b5cf6;
-$brand-accent: #06b6d4;
+// Values come from the product identity. If it is not defined, ask; never pick one.
+$brand-primary: <product-primary>;
+$brand-secondary: <product-secondary>;
+$brand-accent: <product-accent>;
 
 // Semantic Colors (using PrimeNG conventions)
-$success: #10b981;
-$warning: #f59e0b;
-$error: #ef4444;
-$info: #3b82f6;
+$success: <product-success>;
+$warning: <product-warning>;
+$error: <product-error>;
+$info: <product-info>;
 
 // Surface Scale (PrimeNG compatible)
 // Use surface-0 to surface-950 from PrimeNG theme
@@ -83,7 +84,7 @@ $info: #3b82f6;
 // Dark mode: inverted automatically
 
 // Typography Scale
-$font-family-brand: 'Inter', system-ui, sans-serif;
+$font-family-brand: <product-font>, system-ui, sans-serif;
 $font-size-base: 1rem;      // 16px
 $font-size-sm: 0.875rem;    // 14px
 $font-size-lg: 1.125rem;    // 18px

@@ -143,7 +143,7 @@ The PRD generation follows the template defined in:
 - `.agent/Tasks/README.md` - Full PRD template (legacy)
 - `.agent/Tasks/TEMPLATE_dev_prd.md` - Developer PRD template (orchestration pipeline)
 - `.agent/Tasks/TEMPLATE_spec.md` - Executable spec template
-- `.agent/SOPs/templates_de_prompt.md` - Prompt templates reference
+- `.agent/Prompts/README.md` - Prompt library
 
 Generated PRDs are ready for:
 - AI agent implementation (structured YAML context)

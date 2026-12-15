@@ -53,6 +53,7 @@ stack:
 
 | Document | Purpose |
 |----------|---------|
+| [Project Profile](./System/project_profile.template.md) | Template for everything that varies per project (branches, environments, migrations, mobile, locks). Each repository fills its own `project_profile.md` |
 | [Model Hierarchy](./System/model_hierarchy.md) | Model-per-role policy for agents/teams (fable/opus/sonnet/haiku) |
 | [TypeScript Clean Code](./System/typescript_clean_code.md) | Naming, functions, comments policy |
 | [Nx Architecture Rules](./System/nx_architecture_rules.md) | Lib dependencies & boundaries |

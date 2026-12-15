@@ -228,6 +228,8 @@ sync_file() {
             ".claude/skills/*"
             ".claude/agents/*"
             ".claude/settings.json"
+            ".codex/*"
+            ".agent/skills/*"
             ".claudeignore"
             "CLAUDE.md"
             "AGENTS.md"
@@ -237,6 +239,7 @@ sync_file() {
             ".ruler/*"
             ".agent/README.md"
             ".agent/System/base_rules.md"
+            ".agent/System/project_profile.template.md"
             ".agent/System/README.md"
             ".agent/System/architecture-knowledge/*"
             ".agent/Agents/README.md"
@@ -351,6 +354,11 @@ if [[ -d "$BASE_DIR/.claude" ]]; then
     sync_directory "$BASE_DIR/.claude"
 fi
 
+# Sync .codex
+if [[ -d "$BASE_DIR/.codex" ]]; then
+    sync_directory "$BASE_DIR/.codex"
+fi
+
 # Sync .agent
 if [[ -d "$BASE_DIR/.agent" ]]; then
     sync_directory "$BASE_DIR/.agent"
@@ -388,11 +396,12 @@ if [[ "$DRY_RUN" == false && ($CREATED -gt 0 || $UPDATED -gt 0) ]]; then
     echo ""
     echo "2. Update project-specific settings:"
     echo "   - .mcp.json: Add/remove MCPs for your stack"
+    echo "   - .agent/System/project_profile.md: Copy from project_profile.template.md and fill it in"
     echo "   - .agent/README.md: Update project name and stack"
     echo "   - .agent/System/: Keep only relevant docs for your framework"
     echo ""
     echo "3. Commit the changes:"
-    echo "   git add AGENTS.md MODELS.md DESIGN.md .agent .claude .ruler"
+    echo "   git add AGENTS.md MODELS.md DESIGN.md .agent .claude .codex .ruler"
     echo "   git commit -m 'chore: sync AI context structure from base'"
     echo ""
 fi

@@ -32,10 +32,10 @@ jobs:
     name: Select quality checks
     needs: pick-runner
     if: ${{ !cancelled() }}
-    runs-on: ${{ fromJSON((((!github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) || vars.CI_RUNNER == 'github') && '"ubuntu-latest"') || (vars.CI_RUNNER == 'self-hosted' && '["self-hosted","linux","ci-pc"]') || needs.pick-runner.outputs.runner || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON((((!github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) || vars.CI_RUNNER == 'github') && '"ubuntu-latest"') || (vars.CI_RUNNER == 'self-hosted' && '["self-hosted","linux","ci"]') || needs.pick-runner.outputs.runner || '"ubuntu-latest"') }}
     timeout-minutes: 15
     outputs:
-      runner: ${{ (((!github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) || vars.CI_RUNNER == 'github') && '"ubuntu-latest"') || (vars.CI_RUNNER == 'self-hosted' && '["self-hosted","linux","ci-pc"]') || needs.pick-runner.outputs.runner || '"ubuntu-latest"' }}
+      runner: ${{ (((!github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) || vars.CI_RUNNER == 'github') && '"ubuntu-latest"') || (vars.CI_RUNNER == 'self-hosted' && '["self-hosted","linux","ci"]') || needs.pick-runner.outputs.runner || '"ubuntu-latest"' }}
       mode: ${{ steps.preflight.outputs.mode }}
       base: ${{ steps.preflight.outputs.base }}
       head: ${{ steps.preflight.outputs.head }}
@@ -202,7 +202,7 @@ jobs:
     name: gate
     needs: [pick-runner, select, lint, typecheck, test, build]
     if: ${{ always() }}
-    runs-on: ${{ fromJSON(needs.select.outputs.runner || ((((!github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) || vars.CI_RUNNER == 'github') && '"ubuntu-latest"') || (vars.CI_RUNNER == 'self-hosted' && '["self-hosted","linux","ci-pc"]') || needs.pick-runner.outputs.runner || '"ubuntu-latest"')) }}
+    runs-on: ${{ fromJSON(needs.select.outputs.runner || ((((!github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) || vars.CI_RUNNER == 'github') && '"ubuntu-latest"') || (vars.CI_RUNNER == 'self-hosted' && '["self-hosted","linux","ci"]') || needs.pick-runner.outputs.runner || '"ubuntu-latest"')) }}
     timeout-minutes: 5
     permissions:
       contents: read
@@ -223,7 +223,7 @@ jobs:
     name: Summary
     needs: [pick-runner, select, lint, typecheck, test, build, gate]
     if: ${{ !cancelled() && (github.event_name == 'pull_request' && !(github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository))) }}
-    runs-on: ${{ fromJSON(needs.select.outputs.runner || ((((!github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) || vars.CI_RUNNER == 'github') && '"ubuntu-latest"') || (vars.CI_RUNNER == 'self-hosted' && '["self-hosted","linux","ci-pc"]') || needs.pick-runner.outputs.runner || '"ubuntu-latest"')) }}
+    runs-on: ${{ fromJSON(needs.select.outputs.runner || ((((!github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) || vars.CI_RUNNER == 'github') && '"ubuntu-latest"') || (vars.CI_RUNNER == 'self-hosted' && '["self-hosted","linux","ci"]') || needs.pick-runner.outputs.runner || '"ubuntu-latest"')) }}
     timeout-minutes: 5
     permissions:
       actions: read
@@ -250,7 +250,7 @@ jobs:
     name: Summary (read-only)
     needs: [pick-runner, select, lint, typecheck, test, build, gate]
     if: ${{ !cancelled() && (!(github.event_name == 'pull_request' && !(github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)))) }}
-    runs-on: ${{ fromJSON(needs.select.outputs.runner || ((((!github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) || vars.CI_RUNNER == 'github') && '"ubuntu-latest"') || (vars.CI_RUNNER == 'self-hosted' && '["self-hosted","linux","ci-pc"]') || needs.pick-runner.outputs.runner || '"ubuntu-latest"')) }}
+    runs-on: ${{ fromJSON(needs.select.outputs.runner || ((((!github.event.repository.private || github.actor == 'dependabot[bot]' || github.triggering_actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]' || startsWith(github.head_ref, 'dependabot/') || startsWith(github.ref_name, 'dependabot/') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) || vars.CI_RUNNER == 'github') && '"ubuntu-latest"') || (vars.CI_RUNNER == 'self-hosted' && '["self-hosted","linux","ci"]') || needs.pick-runner.outputs.runner || '"ubuntu-latest"')) }}
     timeout-minutes: 5
     permissions:
       actions: read

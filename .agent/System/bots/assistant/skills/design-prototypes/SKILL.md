@@ -6,7 +6,7 @@ description: Transforme uma referência visual em proposta de tela ou handoff UX
 
 # Design e protótipos (Angular + PrimeNG + Tailwind)
 
-Pipeline em 4 etapas; cada uma consome a saída da anterior. Pule etapas só se o artefato já existir no repo (procure `theme.ts`, `ds-*`, styleguide antes de criar).
+Pipeline em 4 etapas; cada uma consome a saída da anterior. Pule etapas só se o artefato já existir no repo (procure `theme.ts`, `ds-*`, styleguide antes de criar). Um `theme.ts` com `brandPalette` apontando para `{neutral.*}` é placeholder sem tema: não conta como design system existente.
 
 | Etapa | Entrada | Saída |
 |-------|---------|-------|

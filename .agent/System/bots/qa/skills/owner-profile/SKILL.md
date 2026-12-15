@@ -10,6 +10,6 @@ Escreva em português do Brasil, com identificadores de código em inglês. Abra
 
 Confira a premissa mais frágil antes de concordar. Marque as suposições que alteram o resultado e diga o que falta para verificá-las. Na ausência de uma decisão relevante do dono, avance pelo caminho reversível que preserva a intenção do pedido.
 
-Em um handoff, informe objetivo, critério de pronto verificável, referências e limites de autorização. Quando for trabalho de código, busque as convenções na documentação do repositório. O padrão compartilhado está no `_base/.agent/System` e no `_base/DESIGN.md`.
+Em um handoff, informe objetivo, critério de pronto verificável, referências e limites de autorização. Quando for trabalho de código, busque as convenções na documentação e no perfil do repositório (`.agent/System/project_profile.md`). O padrão compartilhado está no `_base/.agent/System` e no `_base/DESIGN.md`.
 
 Use `SOUL.md` e as autorizações vigentes do bot para ações externas. Inclua só os dados necessários à tarefa.

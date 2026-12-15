@@ -185,7 +185,7 @@ Templates usam EJS syntax com variaveis do schema:
 ```typescript
 // __scope__/domain/src/client/use-cases/create-__fileName__.ts.template
 
-import { UseCase } from '@devmx/shared-api-interfaces';
+import { UseCase } from '@project/shared-api-interfaces';
 import { <%= className %>Service } from '../services';
 import { Editable<%= className %> } from '../../lib/dtos';
 
@@ -205,7 +205,7 @@ export class Create<%= className %>UseCase
 ```typescript
 // career/domain/src/client/use-cases/create-job-opening.ts
 
-import { UseCase } from '@devmx/shared-api-interfaces';
+import { UseCase } from '@project/shared-api-interfaces';
 import { JobOpeningService } from '../services';
 import { EditableJobOpening } from '../../lib/dtos';
 
@@ -267,20 +267,20 @@ function buildBarrelPaths(scope: string, fileName: string) {
 
 ```bash
 # Gerar nova entidade
-nx generate @devmx/dx-dev:entity blog-post
+nx generate @project/dx-dev:entity blog-post
 
 # Gerar use cases para um scope existente
-nx generate @devmx/dx-dev:use-cases blog-post --scope=blog
+nx generate @project/dx-dev:use-cases blog-post --scope=blog
 
 # Dry run (preview sem gerar)
-nx generate @devmx/dx-dev:entity blog-post --dry-run
+nx generate @project/dx-dev:entity blog-post --dry-run
 ```
 
 ---
 
 ## 9. O que um Generator Cria
 
-Para `nx generate @devmx/dx-dev:entity blog-post`:
+Para `nx generate @project/dx-dev:entity blog-post`:
 
 ```
 packages/blog-post/

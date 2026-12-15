@@ -12,7 +12,7 @@ Revisa decisões arquiteturais introduzidas por código gerado por IA. Cobre os 
 ## Required Reading
 
 Antes de revisar, consulte:
-- `.agent/System/project_architecture.md`
+- `.agent/System/libs_architecture_pattern.md`
 - `.agent/System/nx_architecture_rules.md`
 - `.agent/System/libs_architecture_pattern.md`
 - `.agent/System/architecture-knowledge/01-CLEAN-ARCHITECTURE.md`
@@ -122,7 +122,7 @@ it('deve fallback quando a API retorna 500', async () => {
 - [ ] Feature flags para desligar funcionalidades que dependem de serviço quebrado
 - [ ] `@UseFilters(AllExceptionsFilter)` no backend para não vazar stack trace
 - [ ] Backup strategy: RTO e RPO definidos em `.agent/System/`
-- [ ] Runbook de incidente existe: `.agent/SOPs/incident-response.md`
+- [ ] Runbook de incidente existe: SOP de incidente do projeto (perfil do projeto, §9)
 
 ### Exemplo de Circuit Breaker
 

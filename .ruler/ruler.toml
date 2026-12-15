@@ -1,4 +1,4 @@
-# [ PARA RODAR ]: bunx @intellectronica/ruler apply
+# [ PARA RODAR ]: pnpm dlx @intellectronica/ruler apply
 
 # Ruler Configuration File
 # See https://ai.intellectronica.net/ruler for documentation.

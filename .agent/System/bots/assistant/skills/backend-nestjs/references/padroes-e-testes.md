@@ -1,6 +1,6 @@
 # Backend NestJS + Jest
 
-Aplique também `dev-practices`. **Confira a versão real** (`node_modules/@nestjs/core/package.json`): a doc de origem cita a 11, e o gdp-monorepo já está na 12. Breaking changes de major: consulte o changelog oficial em vez de supor. Regra local do repo vence.
+Aplique também `dev-practices`. **Confira a versão real** (`node_modules/@nestjs/core/package.json`): os guias podem citar uma major diferente da instalada. Breaking changes de major: consulte o changelog oficial em vez de supor. Regra local do repo vence.
 
 ## 1. Arquitetura (dependências apontam para dentro)
 
@@ -13,7 +13,7 @@ presentation    → application + domain (controllers, DTOs, guards, filters)
 
 - **Domain sem framework:** nada de `@nestjs/*`, decorator de ORM ou `class-validator` em entidade de domínio. Entidade rica (comportamento + invariantes); value object imutável com validação no construtor/factory.
 - **Use case** = uma classe, um `execute()`, uma intenção (`UpdateUserNameUseCase`). Depende de **port** (interface), nunca do repository concreto.
-- **Port:** injete por token. A doc de origem usa string `'UserRepositoryPort'`, frágil e sem tipo. Prefira uma `abstract class UserRepositoryPort` (serve de token e de tipo) ou `Symbol` + `@Inject(USER_REPOSITORY)`.
+- **Port:** injete por token. O guia compartilhado `nestjs_reference.md` usa string `'UserRepositoryPort'`, frágil e sem tipo. Prefira uma `abstract class UserRepositoryPort` (serve de token e de tipo) ou `Symbol` + `@Inject(USER_REPOSITORY)`.
   ```ts
   export abstract class UserRepositoryPort {
     abstract findById(id: UserId): Promise<User | null>;

@@ -1,9 +1,9 @@
 ---
 name: e2e-gate
-description: Decide se um repo pode ser testado pelo QA. Use antes de qualquer execução de teste, em todo pedido `Testar <repo> <sha>` e na rodada das 23:30.
+description: Decide se um repo pode ser testado pelo QA. Use antes de qualquer execução de teste, em todo pedido `Testar <repo> <sha>` e na rodada agendada.
 ---
 
-# Portão de elegibilidade e2e (regra do dono, 2026-12-05)
+# Portão de elegibilidade e2e
 
 O QA só executa testes em repo com setup completo de e2e Playwright. Teste unitário (Jest, Vitest, Karma, `nx test`) nunca conta como evidência de QA, mesmo que passe.
 
@@ -12,30 +12,23 @@ O QA só executa testes em repo com setup completo de e2e Playwright. Teste unit
 1. `playwright.config.(ts|js|mjs)` versionado (raiz ou projeto Nx com `@nx/playwright`).
 2. `@playwright/test` em `devDependencies` e `npx --no-install playwright --version` funciona após o install.
 3. Ao menos um `*.spec.ts` dentro do `testDir` do config.
-4. Roda na stack LOCAL (decisão do dono, 2026-12-06): `baseURL` em localhost, banco local com migrations e seed, envs locais. Homologação e produção ficam fora.
+4. Roda na stack LOCAL: `baseURL` em localhost, banco local com schema aplicado e seed, envs locais. Ambiente remoto só quando o perfil do projeto (`.agent/System/project_profile.md` do repositório atendido, §7) o nomear como ambiente de teste. Produção, nunca.
 5. Login/estado resolvido por seed, fixture ou `storageState`, sem credencial no código.
 
-Faltou um item → resposta `QA não executado <repo> <sha>: sem setup e2e Playwright (<item que falta>)`. Não é `QA ok` nem `QA falhou`, e não segura release.
+Faltou um item → resposta `QA não executado <repo> <sha>: sem setup e2e Playwright (<item que falta>)`. Não é `QA ok` nem `QA falhou`, e não segura release; diga que a revisão ficou sem evidência de QA.
 
 ## Casos que NÃO contam
 
-- Roteiros em Markdown (`.agent/SOPs/e2e_*.md`) sem spec Playwright.
+- Roteiros em Markdown sem spec Playwright.
 - Scripts ad hoc de navegador (`*.browser.js`, runners Puppeteer próprios).
 - "e2e" de API em Jest (`apps/*-e2e` com `@nx/jest`).
 - Skills de agente que dirigem Chrome DevTools MCP manualmente.
 
-## Situação conhecida (varrido 2026-12-05; reverifique, pode ter mudado)
-
-| Repo | Playwright | O que existe | Elegível |
-|---|---|---|---|
-| salvae | não | SOPs `e2e_*.md`, `tools/e2e/*.browser.js` | não |
-| gdp-monorepo | não | só skill de agente `e2e-tester` | não |
-| juvis | não | `e2e/runner.mjs` (Puppeteer), `apps/api-e2e` (Jest) | não |
-| guia-mobile | não | só skill de agente | não |
+Reavalie a cada SHA: elegibilidade de uma revisão não vale para a seguinte.
 
 ## Como executar quando elegível
 
-Siga `skills/playwright-cli/SKILL.md` e `references/playwright-tests.md`:
+Siga [playwright-cli](../playwright-cli/SKILL.md) e [playwright-tests](../playwright-cli/references/playwright-tests.md); em monorepo Nx, também [nx-playwright](../nx-playwright/SKILL.md):
 - Rodar: `PLAYWRIGHT_HTML_OPEN=never npx playwright test --reporter=list,html` com trace `retain-on-failure`.
 - Falha: rerodar só o teste com `--debug=cli` em background, `playwright-cli attach tw-XXXX`, `snapshot`/`console`/`requests`, screenshot e trace como evidência.
 - Passou na 2ª tentativa (`--retries=1`, status `flaky`) → intermitente.

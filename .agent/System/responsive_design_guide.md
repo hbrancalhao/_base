@@ -990,7 +990,7 @@ export class AdaptiveComponent {
 
 - **[dark_mode_reference.md](./dark_mode_reference.md)**: Dark mode with surface colors
 - **[primeng_best_practices.md](./primeng_best_practices.md)**: PrimeNG components
-- **[angular_best_practices.md](./angular_best_practices.md)**: Angular standards
+- **[12-FRONTEND-PATTERNS.md](./architecture-knowledge/12-FRONTEND-PATTERNS.md)**: Angular standards
 
 ---
 

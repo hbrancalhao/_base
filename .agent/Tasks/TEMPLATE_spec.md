@@ -6,7 +6,7 @@ status: pending | in_progress | done | blocked
 created: YYYY-MM-DD
 source_prd: DEV_PRD_WORK_XXXX.md
 branch: feature/WORK-XXXX-nome
-base: develop | release/** | master
+base: <branch base conforme o perfil do projeto, §3>
 ---
 
 # SPEC: WORK-XXXX [Titulo]

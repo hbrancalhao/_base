@@ -15,7 +15,7 @@ Migrates code from legacy Angular/TypeScript patterns to modern equivalents defi
 - `.agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md`
 - `.agent/System/architecture-knowledge/08-REACTIVE-PROGRAMMING.md`
 - `.agent/System/architecture-knowledge/07-STATE-MANAGEMENT.md`
-- `.agent/System/angular_best_practices.md`
+- `.agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md`
 - `.agent/System/primeng_best_practices.md`
 
 ## Invocation Pattern

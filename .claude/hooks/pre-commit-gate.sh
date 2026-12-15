@@ -23,10 +23,13 @@ if [[ -n "$STAGED_TS" ]]; then
   fi
 fi
 
+NX_SCOPE=(run-many)
+git rev-parse --verify HEAD~1 >/dev/null 2>&1 && NX_SCOPE=(affected --base=HEAD~1)
+
 run_targets() {
   for target in "$@"; do
-    if ! npx nx affected -t "$target" --base=HEAD~1 >/dev/null 2>&1; then
-      echo "Commit bloqueado: 'nx affected -t $target' falhou. Rode 'npx nx affected -t $target --base=HEAD~1' para ver o erro." >&2
+    if ! npx nx "${NX_SCOPE[@]}" -t "$target" >/dev/null 2>&1; then
+      echo "Commit bloqueado: 'nx $target' falhou. Rode 'npx nx ${NX_SCOPE[*]} -t $target' para ver o erro." >&2
       exit 2
     fi
   done

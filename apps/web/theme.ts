@@ -1,68 +1,67 @@
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 
-// Define custom color palette
-const primary = {
-  50: '#f0f9ff',
-  100: '#e0f2fe',
-  200: '#bae6fd',
-  300: '#7dd3fc',
-  400: '#38bdf8',
-  500: '#0ea5e9',
-  600: '#0284c7',
-  700: '#0369a1',
-  800: '#075985',
-  900: '#0c4a6e',
+/**
+ * Este template NÃO tem tema de marca. `primary` e `surface` apontam para a
+ * mesma escala acromática (`neutral`) de propósito: nenhuma cor aqui é
+ * identidade de produto. Ao derivar um projeto, troque `brandPalette` pela
+ * cor-âncora do produto (misturada em OKLCH) e atualize o front matter do
+ * DESIGN.md no mesmo commit. Publicar com este placeholder viola R8.
+ */
+const brandPalette = {
+  50: '{neutral.50}',
+  100: '{neutral.100}',
+  200: '{neutral.200}',
+  300: '{neutral.300}',
+  400: '{neutral.400}',
+  500: '{neutral.500}',
+  600: '{neutral.600}',
+  700: '{neutral.700}',
+  800: '{neutral.800}',
+  900: '{neutral.900}',
+  950: '{neutral.950}',
 };
 
-// Define custom Aura preset with color schemes
+const neutralSurface = {
+  0: '#ffffff',
+  ...brandPalette,
+};
+
 const ThemePreset = definePreset(Aura, {
   semantic: {
-    primary,
+    primary: brandPalette,
     focusRing: {
       width: '2px',
     },
     colorScheme: {
       light: {
+        surface: neutralSurface,
         primary: {
-          color: primary[700],
+          color: '{primary.900}',
           contrastColor: '#ffffff',
-          hoverColor: primary[800],
-          activeColor: primary[900],
+          hoverColor: '{primary.800}',
+          activeColor: '{primary.700}',
         },
         highlight: {
-          background: primary[50],
-          focusBackground: primary[100],
-          color: primary[700],
-          focusColor: primary[800],
+          background: '{primary.100}',
+          focusBackground: '{primary.200}',
+          color: '{primary.900}',
+          focusColor: '{primary.950}',
         },
       },
       dark: {
+        surface: neutralSurface,
         primary: {
-          color: primary[200],
-          contrastColor: primary[900],
-          hoverColor: primary[100],
-          activeColor: primary[50],
+          color: '{primary.100}',
+          contrastColor: '{primary.950}',
+          hoverColor: '{primary.200}',
+          activeColor: '{primary.300}',
         },
         highlight: {
-          background: 'rgba(14, 165, 233, 0.16)',
-          focusBackground: 'rgba(14, 165, 233, 0.24)',
-          color: 'rgba(186, 230, 253, 0.87)',
-          focusColor: 'rgba(186, 230, 253, 0.87)',
-        },
-        surface: {
-          0: '#ffffff',
-          50: '#fafafa',
-          100: '#f4f4f5',
-          200: '#e4e4e7',
-          300: '#d4d4d8',
-          400: '#a1a1aa',
-          500: '#71717a',
-          600: '#52525b',
-          700: '#3f3f46',
-          800: '#27272a',
-          900: '#18181b',
-          950: '#09090b',
+          background: 'color-mix(in srgb, {primary.400}, transparent 84%)',
+          focusBackground: 'color-mix(in srgb, {primary.400}, transparent 76%)',
+          color: 'rgba(255,255,255,.87)',
+          focusColor: 'rgba(255,255,255,.87)',
         },
       },
     },

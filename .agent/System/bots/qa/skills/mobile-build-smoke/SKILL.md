@@ -1,11 +1,13 @@
 ---
 name: mobile-build-smoke
-description: Smoke de build mobile na tag beta (salvae, gdp, juvis) - instala o build do Mobile release no emulador Android e no simulador iOS, verifica que abre sem crash e dá o veredito antes do envio ao TestFlight e ao teste interno. Use quando o Mobile release mandar "Smoke build <repo> <tag>".
+description: Smoke de build mobile na tag beta - instala o build do Mobile release no emulador Android e no simulador iOS, verifica que abre sem crash e dá o veredito antes do envio ao TestFlight e ao teste interno. Use quando o Mobile release mandar "Smoke build <repo> <tag>".
 ---
 
-# Smoke de build mobile (decidido pelo dono em 2026-12-06)
+# Smoke de build mobile
 
-Este é um portão separado do e2e. O veredito é `QA build ok <repo> <tag>` ou `QA build falhou <repo> <tag>`, nunca `QA ok`. A usabilidade interna fica para quando houver ferramenta de teste.
+Este é um portão separado do e2e. O veredito é `QA build ok <repo> <tag>` ou `QA build falhou <repo> <tag>`, nunca `QA ok`. Usabilidade interna do app fica fora deste smoke.
+
+Identificadores, formato de tag, comandos de build e canais vêm do perfil do projeto (`.agent/System/project_profile.md` do repositório atendido, §6). Projeto sem app mobile (`não se aplica`): este smoke não existe. Se o identificador do handoff divergir do perfil, pare e pergunte ao Mobile release.
 
 ## Contrato
 
@@ -16,21 +18,21 @@ Este é um portão separado do e2e. O veredito é `QA build ok <repo> <tag>` ou 
   - log e tempo de cada etapa do build;
   - tamanho do artefato.
 - **Saída:** handoff de volta ao Mobile release.
-  - Com `QA build falhou`, ele **não envia** ao TestFlight nem ao teste interno (decisão do dono).
+  - Com `QA build falhou`, ele **não envia** ao TestFlight nem ao teste interno.
   - Também grava a etapa no registro (`stage-registry`) com a chave `<projeto>@<tag>`.
 - **Limite a citar no relatório:** o `.app` de simulador não é o `.ipa` da loja. No iOS, o teste cobre o código e a configuração Release, não o binário enviado.
 
 ## Pré-checagens
 
-- Pelo menos 20 GB livres: `df -h /`. Se não houver, a resposta é `QA build não executado: disco`.
-- Uma plataforma por vez: primeiro Android, encerra, depois iOS. A máquina tem 16 GB de RAM.
-- SDK fora do PATH: `SDK=~/Library/Android/sdk`, `ADB=$SDK/platform-tools/adb`, `EMU=$SDK/emulator/emulator`.
-- Os AVDs são do dono (`dev_api35`, `gdp_push_api35`). Use sempre `-no-snapshot-save` e desinstale o app no fim.
+- Espaço livre (`df -h /`) e limites de máquina conforme o perfil §2; sem o campo, confira se cabem os artefatos e a imagem do emulador e declare a suposição. Se não couber, a resposta é `QA build não executado: disco`.
+- Uma plataforma por vez: primeiro Android, encerra, depois iOS. Emulador e simulador juntos disputam memória e falseiam o resultado.
+- SDK fora do PATH: `SDK=${ANDROID_HOME:-$HOME/Library/Android/sdk}`, `ADB=$SDK/platform-tools/adb`, `EMU=$SDK/emulator/emulator`.
+- Os AVDs são do dono: use o que o perfil §6 indicar ou, sem o campo, o que o handoff ou o dono indicar (`$EMU -list-avds` lista os disponíveis). Use sempre `-no-snapshot-save` e desinstale o app no fim.
 
 ## Android
 
 ```bash
-$EMU -avd dev_api35 -no-snapshot-save -no-audio -no-boot-anim &
+$EMU -avd <avd> -no-snapshot-save -no-audio -no-boot-anim &
 $ADB wait-for-device; until [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done
 # .aab: bundletool build-apks --mode=universal --bundle=app.aab --output=app.apks (assina com a debug keystore; não use a keystore de release)
 $ADB install -r app.apk
@@ -83,9 +85,7 @@ xcrun simctl uninstall $UDID $BID; xcrun simctl shutdown $UDID
 - Enviar para a loja, o TestFlight ou o teste interno.
 - Deixar emulador ou simulador ligado, ou o app instalado, depois do smoke.
 
-## Por app (combinado com o Mobile release em 2026-12-06)
+## Artefatos que faltam
 
-- gdp: APK universal via assembleRelease (ex.: releases/GuiadePostos-<versão>-<build>.apk), package com.guiadepostos.app; .app de simulador por xcodebuild Release -sdk iphonesimulator, bundle br.com.guiadepostos. Ainda não testado no simulador: se um pod não compilar, o handoff vem só com Android e o iOS sai como "não coberto".
-- juvis: os dois artefatos são viáveis; a beta está pausada até o app ser cadastrado nas lojas.
-- salvae: o caminho será confirmado na primeira beta; o motivo de algum artefato faltar vem no handoff.
-- O APK de smoke é do mesmo commit e tem a mesma assinatura de upload do .aab enviado à Play.
+- Plataforma sem artefato no handoff sai como "não coberto", com o motivo informado pelo Mobile release. Não vira ok nem falha.
+- O APK de smoke precisa ser do mesmo commit e ter a mesma assinatura de upload do `.aab` enviado à loja. Divergiu ou não deu para comprovar: registre no relatório como limite da evidência.

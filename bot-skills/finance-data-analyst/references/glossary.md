@@ -154,7 +154,6 @@ Formato: **termo PT** (EN) — definição operacional. Fórmulas em `formulas.m
 - **Score de crédito**, **Gini / KS / AUC** — capacidade de separação do modelo; **PSI** — estabilidade da população.
 - **Swap set** — quem o novo modelo aprova/recusa em relação ao antigo.
 - **Taxa de aprovação** (Approval rate) · **Ticket médio** · **Prazo médio** · **Taxa média (% a.m.)** · **CET** (Custo efetivo total).
-- **Consignado** — crédito com desconto em folha/benefício (INSS, servidor público, privado); risco ligado a margem consignável, óbito, portabilidade e averbação.
 - **Portabilidade** · **Refinanciamento** · **Spread bancário** · **Custo de funding**.
 - **Concentração** — exposição a poucos tomadores/setores (HHI).
 - **Basileia, RWA, capital regulatório** — requisitos para instituições financeiras.

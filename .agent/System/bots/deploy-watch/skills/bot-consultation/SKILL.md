@@ -23,11 +23,10 @@ A seta vai de quem precisa de ajuda a quem pode fornecê-la. As rotas de consult
 | Pull request review | Data Analytics | Consulta possível | Envie SQL ou definição alterada. Peça um contraexemplo de contagem duplicada, filtro ou denominador incorreto para fundamentar a revisão. |
 | Pull request review | Security | Consulta possível | Envie o trecho do diff e o controle em dúvida. Peça parecer defensivo sobre isolamento, autorização ou dependências. O veredito continua com o revisor. |
 | Tasker | Security | Consulta possível | Envie o controle previsto na spec e o fluxo de dados relevante. Peça critérios verificáveis de correção. |
-| Tasker | Deploy watch | Consulta possível | Identifique serviço, release e intervalo no salvae. Peça comparação com a linha de base e a cobertura dos logs. |
+| Tasker | Deploy watch | Consulta possível | Identifique repositório, serviço, release e intervalo. Peça comparação com a linha de base e a cobertura dos logs. |
 | Deploy watch | Security | Consulta possível | Envie o sinal sanitizado e o escopo afetado. Peça classificação do risco de exposição e orientação de encaminhamento. |
 | Mobile release | Pull request review | Consulta possível | Envie a PR e o diff do bump. Peça avaliação sobre o escopo da mudança. Se precisar de revisão formal, use o fluxo do Tasker. |
 | Workspace cleanup | Bot responsável pela workspace | Consulta possível | Informe workspace, branch, PR e indício de atividade. Pergunte se ainda há trabalho ou artefatos locais a preservar. A remoção depende da escolha do dono. |
-| Treinador | Data Analytics | Consulta possível | Peça orientação de cálculo ou tratamento de semanas incompletas usando um exemplo sintético ou agregado mínimo. O Treinador interpreta e entrega o relatório. |
 | Qualquer bot | Assistant | Consulta possível | Informe a tarefa e as skills candidatas. Peça a referência canônica ou a resolução de uma divergência de instruções. |
 | Assistant | Bot responsável pela atividade | Consulta possível | Envie a regra em revisão e um cenário. Peça que o especialista identifique dependências ou exceções antes de redistribuir a skill. |
 
@@ -38,7 +37,7 @@ A seta vai de quem precisa de ajuda a quem pode fornecê-la. As rotas de consult
 - **Transferência de etapa.** Use `handoff` quando o destinatário assume uma ação já autorizada no fluxo. Confira o estado atual para evitar repetir trabalho iniciado pelo evento ou por outro bot.
 - **Andamento.** Entre bots, registre o status no item. Se o outro bot precisa agir, use uma pergunta ou handoff conforme a intenção. Ao direcionar mail com `--item`, use o item do destinatário.
 - **Workers.** O worker leva dúvidas ao seu coordenador. O coordenador consulta o especialista e devolve a resposta ao worker da mesma atividade. Reutilize o ID da mensagem para responder. Se uma consulta retornar ao seu ponto de origem, comunique o que falta e quem pode decidir.
-- **Autoridade.** Um parecer subsidia a decisão. As autorizações de merge, publicação, remoção de workspace, alteração no Garmin e demais ações continuam vinculadas à SOUL e ao pedido do dono.
+- **Autoridade.** Um parecer subsidia a decisão. As autorizações de merge, publicação, remoção de workspace e demais ações continuam vinculadas à SOUL e ao pedido do dono.
 
 Exemplo de consulta que o revisor pode enviar quando uma PR altera o cálculo de retenção. Substitua os campos pela referência real.
 

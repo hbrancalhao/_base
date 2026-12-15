@@ -6,7 +6,7 @@ description: Compare logs e métricas do Railway entre deployments e janelas exp
 
 # Logs e métricas do Railway
 
-Confirme projeto, ambiente, serviço e IDs de deploy no contexto autorizado. Para o Salvae, use o contexto vinculado ao projeto salvAE em produção, indicado por [deploy-monitoring](../deploy-monitoring/SKILL.md). A sintaxe abaixo foi conferida com Railway 5.77.1.
+Confirme projeto, ambiente, serviço e IDs de deploy no contexto autorizado. O projeto e os serviços vêm do perfil do projeto (`.agent/System/project_profile.md` do repositório atendido, §4); o modo de execução, de [deploy-monitoring](../deploy-monitoring/SKILL.md). A sintaxe abaixo foi conferida com Railway 5.77.1.
 
 ## Logs: armadilhas já pagas
 
@@ -25,16 +25,16 @@ Antes de comparar, verifique a cobertura das duas janelas pelos IDs de deploy, h
 - NOVO: ausente na linha de base com cobertura confirmada. Antes de abrir uma issue autorizada, confira duplicatas.
 - PIOROU: taxa por hora bem maior que a da linha de base (normalize pela duração das janelas).
 - CRÔNICO: mesma classe, taxa parecida → só uma linha no relatório, sem issue.
-- Não é problema: 503 intencional de "consistência eventual" do Mercado Pago (combinado no prompt de deploy; não está nas SOPs). Alertas PIX saem todos com severity ERROR: classifique pelo `type`/`mode` (skill `salvae-prod-runbooks`).
+- Não é problema: ruído conhecido e registrado no perfil §4 (por exemplo, 5xx intencional para o provedor reenviar um webhook). Sem registro, trate como erro. Alerta estruturado pode sair sempre como `ERROR`: classifique pelo tipo, não pelo nível (skill [production-runbooks](../production-runbooks/SKILL.md)).
 
 ## Métricas (além dos logs)
 
 Logs não mostram vazamento de memória, CPU presa nem aumento de 5xx sem stack. Depois do deploy, para cada serviço afetado:
 
 ```
-railway metrics -s <s> -e production --since <ISO do deploy>          # depois
-railway metrics -s <s> -e production --since <ISO deploy-24h> --until <ISO deploy>   # antes
-railway metrics --all -e production --since 2h                         # visão geral
+railway metrics -s <s> -e <ambiente> --since <ISO do deploy>          # depois
+railway metrics -s <s> -e <ambiente> --since <ISO deploy-24h> --until <ISO deploy>   # antes
+railway metrics --all -e <ambiente> --since 2h                         # visão geral
 ```
 
 - `--http` dá total e % de 2xx/4xx/5xx; `--memory --raw` dá a série para ver crescimento contínuo.

@@ -17,13 +17,13 @@ O cliente final desta skill é o **implementador**: a entrega tem de ser constru
 
 ### 1. Inventário do modelo de dados (sem banco)
 - Quando o helper do Data Analytics estiver disponível, rode `bin/typeorm_catalog.py` com o Python do bot e saída no scratchpad. Confira a contagem por busca de entidades. Em outro runtime, derive o inventário dos data sources, schema e migrations. O parser só auxilia.
-- Leia `AGENTS.md`, `.agent/System`, ADRs e specs da revisão. Use `DESIGN.md` e os critérios de UI locais para uma especificação de painel. Registre os limites de domínio: no GDP parte da lógica está na API .NET externa, enquanto Fiscou e Marcenaria têm ADRs próprios para tenancy e dados.
+- Leia `AGENTS.md`, `.agent/System`, ADRs e specs da revisão. Use `DESIGN.md` e os critérios de UI locais para uma especificação de painel. Registre os limites de domínio: lógica que mora em serviço externo ao monorepo e ADRs próprios de tenancy e dados (perfil do projeto, `.agent/System/project_profile.md`, §8 e §9).
 - Leia migrations SQL, enums de status e os services que mudam status (é lá que mora a regra de negócio real: quem muda o quê, quando).
 - Identifique o banco de cada entidade (data-source), multi-tenant (coluna de escopo), soft delete, timezone das colunas de data, dinheiro (decimal x centavos inteiros).
 
 ### 2. Mapa do domínio
 - Entidades centrais, ciclo de vida de cada uma (máquina de estados com transições e quem as dispara).
-- **Fatos** (eventos datados: pedido, pagamento, check-in, login, resgate) x **dimensões** (usuário, igreja, loja, plano, categoria).
+- **Fatos** (eventos datados: pedido, pagamento, login, cancelamento) x **dimensões** (usuário, tenant, plano, categoria).
 - Grão de cada fato (uma linha = o quê).
 
 ### 3. Perguntas que os dados respondem (e as que não respondem)
@@ -38,7 +38,7 @@ Para cada métrica, a ficha da `metric-design` §4 (fórmula, grão, população
 - Não agregar pesado no OLTP em toda requisição: view materializada ou tabela de resumo com refresh agendado (cron/BullMQ), ou réplica de leitura. Diga o volume esperado e a frequência de refresh.
 - Índices necessários para os filtros (período + tenant primeiro).
 - Escopo de tenant e permissão aplicados no backend, nunca no front.
-- Timezone explícito (`America/Sao_Paulo`) no corte de dia/mês.
+- Timezone de negócio do projeto explícito no corte de dia/mês. Se ele não estiver documentado, pergunte; não assuma o do servidor.
 - Dinheiro sempre em centavos inteiros ou decimal no contrato; formatação só no front.
 
 ### 6. Especificação de dashboard (entregável ao implementador)

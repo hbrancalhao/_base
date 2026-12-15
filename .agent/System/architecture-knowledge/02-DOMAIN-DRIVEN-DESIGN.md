@@ -163,7 +163,7 @@ interface Event extends Entity {
 
 ## Ubiquitous Language (Linguagem Ubiqua)
 
-Todos os termos usados no codigo devem refletir os termos do negocio:
+Todos os termos usados no codigo devem refletir os termos do negocio. Exemplo com um dominio ficticio:
 
 | Termo do Dominio | Significado | Onde aparece |
 |-----------------|-------------|-------------|
