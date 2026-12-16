@@ -3,6 +3,8 @@
     "primeng": {
       "command": "npx",
       "args": [
+        "--prefix",
+        "~/.npm",
         "-y",
         "@primeng/mcp"
       ]
@@ -22,6 +24,8 @@
       "type": "stdio",
       "command": "npx",
       "args": [
+        "--prefix",
+        "~/.npm",
         "-y",
         "firecrawl-mcp"
       ],
@@ -33,6 +37,8 @@
       "type": "stdio",
       "command": "npx",
       "args": [
+        "--prefix",
+        "~/.npm",
         "-y",
         "chrome-devtools-mcp@latest"
       ],
@@ -42,6 +48,8 @@
       "type": "stdio",
       "command": "npx",
       "args": [
+        "--prefix",
+        "~/.npm",
         "-y",
         "@angular/cli",
         "mcp"
