@@ -21,4 +21,5 @@ O que muda de projeto para projeto (repositório, branches, ambientes, janelas, 
 
 - O catálogo das skills compartilhadas é [`bot-skills/`](../../../bot-skills/CATALOGO.md), com a distribuição em `distribution.json`. Skill usada por um só bot pode existir apenas na pasta dele.
 - Esta pasta não contém memórias, `bot.json`, relatórios nem automações.
-- Uma instalação local do Orca pode ter sido adaptada a projetos reais. Exportar a instalação por cima desta pasta traz esse contexto de volta: revise o diff antes de aceitar e mova para o perfil tudo que for de um projeto.
+- **Sentido único: do `_base` para os bots instalados.** Não exporte uma instalação local por cima desta pasta nem de `bot-skills/`: ela pode ter sido adaptada a projetos reais. Melhoria genérica descoberta num bot volta por PR, sem contexto de projeto.
+- Ao atualizar um bot já instalado, preserve o que ele aprendeu: regra de projeto vai para o `project_profile.md` do repositório e o restante para a memória do bot. Só depois substitua SOUL e skills.

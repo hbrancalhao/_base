@@ -4,7 +4,7 @@ O catálogo reúne 106 skills. Cada bot recebe as que atendem à sua SOUL e aos 
 
 **Skill descreve habilidade; perfil descreve projeto.** Repositório, branches, ambientes, janelas, comandos e travas ficam no perfil do repositório atendido, `.agent/System/project_profile.md`, criado a partir do template `_base/.agent/System/project_profile.template.md`. Campo ausente não é permissão para merge, release, tag, migration, produção ou remoção. Para levantar o contexto de um repositório, use [este roteiro](dev-workflow/references/contexto-do-projeto.md).
 
-O conteúdo de `Assistant/skills` é espelhado em `_base/bot-skills`. O padrão técnico permanece em `_base/.agent/System` e `_base/DESIGN.md`. A pasta do catálogo fica na raiz do repositório, fora dos diretórios que os scripts de contexto distribuem aos aplicativos.
+A origem deste catálogo é `_base/bot-skills`. As mudanças vão do `_base` para os bots instalados, nunca o contrário: o que um bot aprende num projeto fica no perfil do projeto ou na memória do bot, e só melhoria genérica volta ao `_base`, por PR. O padrão técnico permanece em `_base/.agent/System` e `_base/DESIGN.md`. A pasta do catálogo fica na raiz do repositório, fora dos diretórios que os scripts de contexto distribuem aos aplicativos.
 
 ## Inventário por bot
 
@@ -111,6 +111,6 @@ Os pacotes de dados mantêm as licenças da fonte e os recursos associados. Os m
 - Apache 2.0 da Anthropic, `knowledge-work-plugins/data` em `93a4bd1` e `financial-services` em `18162e3`. [Dados](LICENSE-anthropic-knowledge-work-data) · [Finanças](LICENSE-anthropic-financial-services)
 - Diretrizes de autoria, referências sob demanda e cenários representativos. [Skill Creator da Anthropic em b9e19e6](https://github.com/anthropics/skills/blob/b9e19e6f44773509fbdd7001d77ff41a49a486c1/skills/skill-creator/SKILL.md) · [Agent Skills](https://agentskills.io/specification)
 
-A matriz `distribution.json` define a distribuição (`bots`), o inventário de origem (`original`) e os arquivos compartilhados. O sincronizador do Assistant mostra a diferença por padrão e aplica com `--apply`. Use `--check` para validar a igualdade do espelho e das cópias distribuídas.
+A matriz `distribution.json` define a distribuição (`bots`), o inventário de origem (`original`) e os arquivos compartilhados. Ao mudar uma skill, atualize na mesma mudança as cópias dos bots que a recebem, em `.agent/System/bots/<bot>/skills`, e confira a igualdade com `diff -r`.
 
 Antes de aceitar uma skill nova ou alterada, confira que ela serve a qualquer repositório. Nome de projeto, branch, horário, URL, id de issue ou comando fixo vai para o perfil.

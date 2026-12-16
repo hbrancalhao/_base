@@ -30,7 +30,7 @@ Responda antes de despachar:
 | Testar a base integrada ou a pré-produção num SHA | QA | question `Testar <repo> <sha>` | `qa-smoke` |
 | Merge, release, tag beta, estado de uma PR | Tasker | question ou handoff | `release-gate`, `auto-pipeline` |
 | Review de uma PR específica | Pull request review | handoff `Revisar de novo <repo>#<n>` | `risk-gate-review` |
-| Skills, SOUL, distribuição, lições | Assistant | — | catálogo e `sync-skills` |
+| Skills, SOUL, distribuição, lições | Assistant | — | `CATALOGO.md` e `distribution.json` |
 | Pergunta, lookup, opinião | Assistant | — | responda direto |
 
 Pedido do dono para abrir issue ou corrigir vale como o OK do dono que a Triagem exige. Escreva isso no corpo.
