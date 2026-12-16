@@ -1,5 +1,9 @@
 # TypeScript Clean Code Standards
 
+> **Aplica-se a:** TypeScript 5.9 e 6.0 (o `package.json` do projeto decide). As regras de estilo valem nas duas; só a seção 5.1 muda por versão.
+> **Conferido em:** 2026-12-16, contra o anúncio oficial do TypeScript 6.0.
+> **Fontes:** [Announcing TypeScript 6.0](https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/) · [TSConfig reference](https://www.typescriptlang.org/tsconfig/)
+
 ## Purpose
 
 This document defines mandatory clean code standards for TypeScript development. Code must be self-documenting through naming, structure, and types—not through excessive comments.
@@ -308,6 +312,11 @@ Do NOT use JSDoc for:
   }
 }
 ```
+
+`noImplicitAny` e `strictNullChecks` já vêm de `strict`; as linhas ficam por clareza. Por versão:
+
+- **TypeScript 5.9:** `strict` é `false` por padrão; declare `"strict": true`.
+- **TypeScript 6.0:** `strict` passa a ser `true` por padrão, e `types` passa a ser `[]` (antes incluía tudo de `node_modules/@types`). Declare `"strict": true` mesmo assim e liste os tipos globais usados, por exemplo `"types": ["node", "jest"]`, senão `describe`, `it` e `process` deixam de existir.
 
 ### 5.2 Avoid `any`
 

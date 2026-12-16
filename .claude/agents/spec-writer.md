@@ -53,6 +53,9 @@ Convert each PRD section into spec instructions:
 | Artefatos Existentes        | Pre-condicoes                       |
 | Gaps Identificados          | Arquivos a Criar                    |
 | Estrategia de Implementacao | Acoes Sequenciais (with exact code) |
+| Contexto (motivo)           | Objetivo (add the reason)           |
+| Fora de Escopo              | Escopo                              |
+| Criterios de Aceite         | Criterios de Aceite                 |
 | Riscos                      | (omitted — already handled)         |
 
 ### Step 5: Write Precise Actions

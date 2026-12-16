@@ -1,5 +1,9 @@
 # Form Architecture (Arquitetura de Formularios)
 
+> **Aplica-se a:** Angular 21 e 22. Este documento descreve Typed Reactive Forms, a abordagem para a v21 e para formulário existente na v22. Formulário novo na v22: veja a seção "Signal Forms (v22)".
+> **Conferido em:** 2026-12-16.
+> **Fontes:** [Reactive Forms](https://angular.dev/guide/forms/reactive-forms) · [Typed Forms](https://angular.dev/guide/forms/typed-forms) · [Signal Forms](https://angular.dev/guide/forms/signals/overview) · [angular_best_practices.md](../angular_best_practices.md)
+
 ## Conceito
 
 A arquitetura de formularios usa **Typed Reactive Forms** com classes customizadas que estendem `FormGroup<TypedForm<T>>`. Cada formulario e uma classe com logica de validacao, metodos de conveniencia e composicao hierarquica.
@@ -395,3 +399,11 @@ export class CreateAlbumSheet extends SheetComponent<EditableAlbum> {
 6. **Auto-save com debounce** para UX fluida
 7. **ControlContainer** para heranca pai-filho sem prop drilling
 8. **Opcoes no form class** (nao no template) para reutilizacao
+
+---
+
+## Signal Forms (v22)
+
+Na v22 os Signal Forms (`@angular/forms/signals`) são estáveis e preferidos em formulário novo; na v21 são experimentais (`@experimental 21.0.0` nos tipos), então a v21 segue com Reactive Forms. Formulário existente não precisa migrar. Sem Signal Forms, prefira Reactive Forms a Template-driven.
+
+Campos de texto do PrimeNG são diretivas sobre o elemento nativo (`<input pInputText>`, `<textarea pTextarea>`); veja [primeng_best_practices.md](../primeng_best_practices.md).

@@ -14,7 +14,7 @@ Review code for standards compliance, patterns, and best practices.
 ## Required Reading
 
 - `.agent/System/typescript_clean_code.md`
-- `.agent/System/angular_full.md`
+- `.agent/System/angular_best_practices.md`
 - `.agent/System/primeng_best_practices.md`
 - `.agent/System/libs_architecture_pattern.md`
 - `.agent/System/architecture-knowledge/09-TYPE-SAFETY-PATTERNS.md` (type safety audit)

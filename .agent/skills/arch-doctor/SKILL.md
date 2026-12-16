@@ -172,12 +172,12 @@ grep -rn "constructor(" libs/ --include="*.component.ts" | grep -v "super\|priva
 
 # Check: Facade pattern (no business logic in components)
 # Check: PrimeNG components not directives
-grep -rn "pButton\|pInputText\|pDropdown\|pCalendar" libs/ --include="*.html"
+grep -rn "pButton\|pDropdown\|pCalendar" libs/ --include="*.html"   # pInputText and pTextarea are the correct text-input API
 ```
 
 **Violations:**
 - Non-standalone component = CRITICAL
-- Missing OnPush = HIGH
+- Missing OnPush = HIGH (Angular 21 only; OnPush is the default in Angular 22)
 - Legacy *ngIf/*ngFor = HIGH
 - @Input/@Output decorators = MEDIUM
 - Constructor injection = MEDIUM
@@ -234,7 +234,7 @@ grep -rn "jwt.*secret\|JWT_SECRET" libs/ --include="*.ts" | grep -v ".env\|proce
 
 ```bash
 # Run Nx lint for boundary enforcement
-npx nx affected:lint --base=main 2>&1 | grep "boundary"
+pnpm nx affected -t lint --base=main 2>&1 | grep "boundary"
 
 # Check tags on all project.json
 find libs/ -name "project.json" -exec grep -L '"tags"' {} \;

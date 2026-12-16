@@ -87,8 +87,7 @@ Task tool:
 
 3. **Validate fix**:
    ```bash
-   pnpm nx affected:test --base=HEAD~1
-   pnpm nx affected:lint --base=HEAD~1
+   pnpm nx affected -t test lint --base=HEAD~1
    ```
 
 ### Phase 5: Document

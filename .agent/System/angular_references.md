@@ -1,12 +1,15 @@
-# Angular
+# Angular: referências
 
-Angular — Deliver web apps with confidence 🚀
+> **Aplica-se a:** Angular 21 e 22.
+> **Conferido em:** 2026-12-16 (todos os links respondem 200).
+> **Fontes:** [angular.dev](https://angular.dev/overview) · [best-practices.md](https://angular.dev/assets/context/best-practices.md). Regras resumidas do repositório: [angular_best_practices.md](./angular_best_practices.md).
+
 
 ## Table of Contents
 
 - [What is Angular](https://angular.dev/overview)
 - [Installation guide](https://angular.dev/installation)
-- [Style Guide](https://next.angular.dev/style-guide)
+- [Style Guide](https://angular.dev/style-guide)
 
 ## Components
 
@@ -72,6 +75,7 @@ Angular — Deliver web apps with confidence 🚀
 - [Template driven forms](https://angular.dev/guide/forms/template-driven-forms)
 - [Validate forms input](https://angular.dev/guide/forms/form-validation)
 - [Building dynamic forms](https://angular.dev/guide/forms/dynamic-forms)
+- [Signal Forms](https://angular.dev/guide/forms/signals/overview) (estável na v22; experimental na v21)
 
 ## Routing
 - [Routing overview](https://angular.dev/guide/routing)
@@ -112,7 +116,7 @@ Angular — Deliver web apps with confidence 🚀
 ## Animations
 - [Animations your content](https://angular.dev/guide/animations/css)
 - [Route transition animation](https://angular.dev/guide/routing/route-transition-animations)
-- [Migrating to native CSS animations](https://next.angular.dev/guide/animations/migration)
+- [Migrating to native CSS animations](https://angular.dev/guide/animations/migration)
 
 ## APIs
 - [API reference](https://angular.dev/api)

@@ -113,7 +113,7 @@ pnpm exec nx run-many -t lint --fix
 
 ```bash
 # .husky/pre-commit
-npx nx affected -t lint test --parallel=10
+pnpm nx affected -t lint test --parallel=10
 ```
 
 Antes de cada commit, lint e test rodam nos pacotes afetados.

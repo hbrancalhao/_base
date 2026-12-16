@@ -38,7 +38,7 @@ Task tool:
     [conteudo completo do SPEC_WORK_XXXX.md — ou da task legada]
 
     ## Finalizacao
-    1. npx nx affected:lint/test/build --base=HEAD~1 — tudo verde
+    1. npx nx affected -t lint test build --base=<base do frontmatter da spec> — tudo verde
     2. Commit convencional: feat|fix(scope): WORK-XXXX descricao
     3. Reporte: arquivos criados/modificados, resultado da validacao, hash do commit
 ```

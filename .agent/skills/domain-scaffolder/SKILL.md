@@ -105,13 +105,14 @@ ls libs/[entity]/ 2>/dev/null && echo "Scope already exists!"
 ### 2. Generate Domain Library
 
 ```bash
-nx g @nx/js:library \
+pnpm nx g @nx/js:library \
   --directory=libs/[entity]/domain \
   --bundler=none \
   --linter=eslint \
-  --name=domain \
+  --name=[entity]-domain \
   --unitTestRunner=jest \
   --minimal=true \
+  --importPath=@project/[entity]/domain \
   --tags="type:domain,scope:[entity]"
 ```
 
@@ -161,13 +162,14 @@ export enum [Entity]Status {
 ### 3. Generate Data-Access Library
 
 ```bash
-nx g @nx/js:library \
+pnpm nx g @nx/js:library \
   --directory=libs/[entity]/data-access \
   --bundler=none \
   --linter=eslint \
-  --name=data-access \
+  --name=[entity]-data-access \
   --unitTestRunner=jest \
   --minimal=true \
+  --importPath=@project/[entity]/data-access \
   --tags="type:data-access,scope:[entity]"
 ```
 
@@ -245,29 +247,31 @@ export class [Entity]Repository {
 ### 4. Generate Data-Source Library (Backend)
 
 ```bash
-nx g @nx/js:library \
+pnpm nx g @nx/js:library \
   --directory=libs/[entity]/data-source \
   --bundler=none \
   --linter=eslint \
-  --name=data-source \
+  --name=[entity]-data-source \
   --unitTestRunner=jest \
   --minimal=true \
+  --importPath=@project/[entity]/data-source \
   --tags="type:data-source,scope:[entity]"
 ```
 
 ### 5. Generate Feature Library (if requested)
 
 ```bash
-nx g @nx/angular:library feature-[name] \
-  --directory=libs/[entity] \
-  --standalone \
-  --tags="type:feature,scope:[entity]" \
-  --style=scss
+pnpm nx g @nx/angular:library \
+  --directory=libs/[entity]/feature-[name] \
+  --name=[entity]-feature-[name] \
+  --unitTestRunner=jest \
+  --importPath=@project/[entity]/feature-[name] \
+  --tags="type:feature,scope:[entity]"
 ```
 
 ### 6. Update tsconfig.base.json
 
-Add path aliases:
+`--importPath` already creates the barrel alias; add the wildcard aliases used for direct imports (the generated entries are shown too):
 ```json
 {
   "@project/[entity]/domain": ["libs/[entity]/domain/src/index.ts"],
@@ -287,10 +291,10 @@ Each lib's `src/index.ts` must export public API only.
 ### 8. Validation
 
 ```bash
-nx lint [entity]-domain
-nx lint [entity]-data-access
-nx lint [entity]-data-source
-nx graph --focus=[entity]-domain
+pnpm nx lint [entity]-domain
+pnpm nx lint [entity]-data-access
+pnpm nx lint [entity]-data-source
+pnpm nx graph --focus=[entity]-domain --print | jq -c '.graph.dependencies | map_values(map(.target))'
 ```
 
 ## Output

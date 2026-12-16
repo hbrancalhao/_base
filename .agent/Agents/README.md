@@ -353,7 +353,7 @@ The project uses minimal hooks:
 
 | Hook | Trigger | Action |
 |------|---------|--------|
-| Pre-commit | `git commit` | Run `nx affected:lint/test/build` |
+| Pre-commit | `git commit` | Run `pnpm nx affected -t lint test build` |
 
 All other orchestration is done through the Task tool and sub-agents.
 

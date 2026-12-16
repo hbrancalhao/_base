@@ -23,7 +23,7 @@ Technical documentation for AI agents and developers.
 
 | Doc | Purpose | When to Read |
 |-----|---------|--------------|
-| [angular_full.md](./angular_full.md) | Angular 21+ complete guide | Before any Angular work |
+| [angular_best_practices.md](./angular_best_practices.md) | Angular 21 and 22 rules by version | Before any Angular work |
 | [angular_references.md](./angular_references.md) | Quick Angular reference | During development |
 | [angular_unit_testing_guide.md](./angular_unit_testing_guide.md) | Jest + Angular testing | Before writing tests |
 
@@ -31,7 +31,7 @@ Technical documentation for AI agents and developers.
 
 | Doc | Purpose | When to Read |
 |-----|---------|--------------|
-| [primeng_best_practices.md](./primeng_best_practices.md) | PrimeNG 21+ patterns | Before UI work |
+| [primeng_best_practices.md](./primeng_best_practices.md) | PrimeNG 21 and 22 patterns, selectors checked against the types | Before UI work |
 | [dark_mode_reference.md](./dark_mode_reference.md) | Theme system (surface colors) | For styling |
 | [responsive_design_guide.md](./responsive_design_guide.md) | Mobile-first, breakpoints | For layouts |
 | [DESIGN.md](../../DESIGN.md) | Tokens, Piso/Reflexo, anti-slop workflow | Before any UI work |
@@ -40,7 +40,7 @@ Technical documentation for AI agents and developers.
 
 | Doc | Purpose | When to Read |
 |-----|---------|--------------|
-| [nestjs_reference.md](./nestjs_reference.md) | NestJS 11+ patterns | Before backend work |
+| [nestjs_reference.md](./nestjs_reference.md) | NestJS 11 and 12 patterns | Before backend work |
 
 ### Testing
 
@@ -85,7 +85,7 @@ Technical documentation for AI agents and developers.
 - `inject()` for DI
 
 ### PrimeNG
-- Use components: `p-button`, `p-select`, `p-inputtext`
+- Use components: `p-button`, `p-select`, `p-date-picker`; text inputs use the `pInputText` and `pTextarea` directives (there is no `p-inputtext` element)
 - Use `#templateName` for templates
 - Avoid directives: `pButton`, `pDropdown`, `pTemplate`
 
@@ -106,7 +106,6 @@ Technical documentation for AI agents and developers.
 
 | File | Size | Notes |
 |------|------|-------|
-| angular_full.md | ~16K lines | Comprehensive - read sections as needed |
 | angular_unit_testing_guide.md | ~1.7K lines | Complete testing guide |
 | libs_architecture_pattern.md | ~20KB | Core architecture |
 | responsive_design_guide.md | ~23KB | Detailed breakpoint guide |

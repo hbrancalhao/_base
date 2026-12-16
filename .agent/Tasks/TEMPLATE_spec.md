@@ -9,56 +9,77 @@ branch: feature/WORK-XXXX-nome
 base: <branch base conforme o perfil do projeto, §3>
 ---
 
-# SPEC: WORK-XXXX [Titulo]
+# SPEC: WORK-XXXX [Título]
 
 ## Objetivo
 
-[1-2 frases do que precisa ser feito. Sem contexto de negocio - apenas a acao tecnica.]
+[1-2 frases do que precisa ser feito.]
+
+**Motivo:** [por que a mudança existe, em 1-2 frases. Quem implementa generaliza a partir do motivo nos casos que a spec não cobre.]
+**Resultado esperado:** [o que passa a ser observável quando a spec estiver pronta.]
+
+## Escopo
+
+- **Dentro:** as ações de "Acoes Sequenciais" e os testes de "Testes Obrigatorios".
+- **Fora de escopo:** [lista explícita de arquivos, refatorações, documentação e testes que esta spec não cobre]. Não acrescente arquivos, testes nem documentação além do listado.
+
+## Quando seguir e quando parar
+
+Siga as ações em ordem até o fim, sem pedir confirmação a cada passo. Pare e relate apenas se:
+
+- [um arquivo ou assinatura citada na spec não existe]
+- [a ação exige alterar algo fora do escopo]
+- [o teste ou comando de aceite falha por causa que a spec não explica]
+- [a ação é destrutiva ou irreversível]
+
+Terminou e conferiu os critérios de aceite: pare e relate. Não faça trabalho extra.
 
 ## Pre-condicoes
 
 - Branch: `feature/WORK-XXXX-nome` (a partir da base definida no frontmatter)
-- Libs existentes que serao usadas:
+- Libs existentes que serão usadas:
   - `libs/scope/data-access` — facade, repository
-  - `libs/scope/domain` — DTOs, interfaces
+  - `libs/scope/domain` — interfaces, enums
+- Referências verificadas: todo caminho e toda assinatura citados abaixo vêm de arquivo aberto, com `caminho:linha` quando houver trecho de referência.
 
 ## Acoes Sequenciais
 
-### 1. [Acao - ex: Criar DTO no domain]
+### 1. [Ação - ex: Criar interface no domain]
 
-**Arquivo**: `libs/scope/domain/src/lib/dtos/nome.dto.ts`
+**Arquivo**: `libs/scope/domain/src/lib/interfaces/nome.interface.ts`
 **Operacao**: criar
 **Conteudo esperado**:
 ```typescript
 // Exemplo de assinatura/estrutura esperada
-export interface NomeDto {
+export interface INome {
   id: string;
   campo: tipo;
 }
 ```
+O `*.dto.ts` com decorators de `class-validator` pertence ao backend (`data-source`); o frontend consome só interfaces (regra 1 de `base_rules.md`).
 
-### 2. [Acao - ex: Estender facade no data-access]
+### 2. [Ação - ex: Estender facade no data-access]
 
 **Arquivo**: `libs/scope/data-access/src/lib/facades/nome.facade.ts`
 **Operacao**: modificar
-**Mudanca**: Adicionar metodo `novoMetodo()` que [descricao precisa]
-**Referencia**: Seguir padrao do metodo `metodoExistente()` no mesmo arquivo
+**Mudanca**: Adicionar método `novoMetodo()` que [descrição precisa]
+**Referencia**: Seguir o padrão do método `metodoExistente()` no mesmo arquivo (`caminho:linha`)
 
-### 3. [Acao - ex: Criar componente na feature]
+### 3. [Ação - ex: Criar componente na feature]
 
 **Arquivo**: `libs/scope/feature-nome/src/lib/components/nome/nome.component.ts`
 **Operacao**: criar
-**Padrao**: Standalone component com signals, inject facade, @if/@for
-**Template**: PrimeNG components (p-table, p-button, etc)
+**Padrao**: Componente standalone (padrão do Angular; sem `standalone: true`) com signals, `inject()` da facade, `@if`/`@for`
+**Template**: PrimeNG (`p-table`, `p-button`; campos de texto com `<input pInputText>`)
 **data-testid**: `nome-component`, `nome-table`, `nome-button-action`
 
-### 4. [Acao - ex: Registrar rota]
+### 4. [Ação - ex: Registrar rota]
 
 **Arquivo**: `libs/scope/feature-nome/src/lib/nome.routes.ts`
 **Operacao**: criar
 **Padrao**: Lazy-loaded route
 
-### 5. [Acao - ex: Atualizar barrel export]
+### 5. [Ação - ex: Atualizar barrel export]
 
 **Arquivo**: `libs/scope/feature-nome/src/index.ts`
 **Operacao**: modificar
@@ -70,7 +91,7 @@ export interface NomeDto {
 
 | # | Path | Tipo | Padrao a Seguir |
 |---|------|------|-----------------|
-| 1 | `libs/scope/domain/src/lib/dtos/nome.dto.ts` | DTO | Interface pura, sem Angular |
+| 1 | `libs/scope/domain/src/lib/interfaces/nome.interface.ts` | Interface | Interface pura, sem Angular |
 | 2 | `libs/scope/feature-nome/src/lib/components/nome.component.ts` | Component | Standalone + signals + PrimeNG |
 | 3 | `libs/scope/feature-nome/src/lib/nome.routes.ts` | Routes | Lazy-loaded |
 
@@ -78,35 +99,43 @@ export interface NomeDto {
 
 | # | Path | Mudanca | Secao/Linha |
 |---|------|---------|-------------|
-| 1 | `libs/scope/data-access/src/lib/facades/nome.facade.ts` | Adicionar metodo X | Apos metodo Y |
+| 1 | `libs/scope/data-access/src/lib/facades/nome.facade.ts` | Adicionar método X | Após o método Y |
 | 2 | `libs/scope/feature-nome/src/index.ts` | Exportar rota | exports |
 
 ## Testes Obrigatorios
 
 | # | Arquivo de Teste | O que Testar |
 |---|------------------|--------------|
-| 1 | `nome.facade.spec.ts` | metodo novo: happy path + erro |
-| 2 | `nome.component.spec.ts` | render estados: loading, empty, data, error |
+| 1 | `nome.facade.spec.ts` | método novo: caminho feliz + erro |
+| 2 | `nome.component.spec.ts` | renderização dos estados: loading, empty, data, error |
+
+## Criterios de Aceite
+
+Cada critério é um comando com resultado esperado. No relato final, cite a saída de cada comando (resumo e a linha que prova o resultado), não apenas "passou".
+
+| # | Comando | Resultado esperado |
+|---|---------|--------------------|
+| 1 | `pnpm nx test <projeto>` | todos os testes passam, incluindo os N novos |
+| 2 | `pnpm nx lint <projeto>` | sem erros |
+| 3 | `pnpm nx build <projeto>` | build concluído |
 
 ## Validacao
 
 ```bash
-npx nx affected:lint --base=HEAD~1
-npx nx affected:test --base=HEAD~1
-npx nx affected:build --base=HEAD~1
+pnpm nx affected -t lint test build --base=<base do frontmatter>
 ```
 
 ## Definition of Done
 
 - [ ] Todos os arquivos criados/modificados conforme listado
-- [ ] Testes unitarios escritos e passando (>80% coverage)
-- [ ] `nx affected:lint` passando
-- [ ] `nx affected:test` passando
-- [ ] `nx affected:build` passando
-- [ ] Commit seguindo convencao: `feat(scope): WORK-XXXX descricao`
+- [ ] Testes unitários escritos e passando (>80% de cobertura)
+- [ ] `pnpm nx affected -t lint` passando
+- [ ] `pnpm nx affected -t test` passando
+- [ ] `pnpm nx affected -t build` passando
+- [ ] Commit seguindo a convenção: `feat(scope): WORK-XXXX descrição`
 - [ ] Nenhum `throw new Error('TODO')` no codigo
 
 ---
 
-**Ao concluir**: Atualize o campo `status` no frontmatter para `done`.
-**Se bloqueado**: Atualize para `blocked` e adicione uma secao `## Bloqueio` com a descricao.
+**Ao concluir**: atualize o campo `status` no frontmatter para `done`.
+**Se bloqueado**: atualize para `blocked` e adicione uma seção `## Bloqueio` com a descrição.

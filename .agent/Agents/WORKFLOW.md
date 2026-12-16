@@ -96,7 +96,7 @@
 | Component | Type | PrimeNG | States |
 |-----------|------|---------|--------|
 | [Name]Card | Dumb | p-card | default, loading, error |
-| [Name]Form | Smart | p-inputtext, p-button | default, submitting, error |
+| [Name]Form | Smart | pInputText, p-button | default, submitting, error |
 | [Name]List | Dumb | p-table | default, empty, loading |
 
 ### Layout Specifications

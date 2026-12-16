@@ -42,8 +42,7 @@ export class MyModule {}
 ```typescript
 // MODERN
 @Component({
-  standalone: true,
-  imports: [CommonModule, ...requiredModules],
+  imports: [...requiredImports], // only the directives and pipes the template uses; no CommonModule
   // ... rest of component
 })
 export class MyComponent {}
@@ -52,7 +51,7 @@ export class MyComponent {}
 **Steps:**
 1. Find all `@NgModule` declarations
 2. Identify components declared in each module
-3. Add `standalone: true` to each component
+3. Move each declared component out of the module without adding `standalone: true` (standalone is the default since Angular 19)
 4. Move module imports to component imports
 5. Remove the module file
 6. Update all references (routes, other imports)
@@ -172,7 +171,6 @@ private readonly config = inject(TOKEN);
 ```html
 <!-- LEGACY -->
 <button pButton label="Save"></button>
-<input pInputText />
 <p-dropdown [options]="opts"></p-dropdown>
 <p-calendar [(ngModel)]="date"></p-calendar>
 <ng-template pTemplate="body">...</ng-template>
@@ -182,7 +180,6 @@ private readonly config = inject(TOKEN);
 ```html
 <!-- MODERN -->
 <p-button label="Save"></p-button>
-<p-inputtext />
 <p-select [options]="opts"></p-select>
 <p-date-picker [(ngModel)]="date"></p-date-picker>
 <ng-template #body>...</ng-template>
@@ -190,10 +187,11 @@ private readonly config = inject(TOKEN);
 
 **Steps:**
 1. Find PrimeNG directive usage in templates
-2. Convert to component equivalents
+2. Convert to component equivalents. Leave `<input pInputText>` and `<textarea pTextarea>` as they are: text inputs are directives and the elements `p-inputtext`, `p-inputtextarea` and `p-textarea` do not exist
 3. Update imports (ButtonModule stays, but usage changes)
-4. Handle pTemplate to #template conversion
-5. Verify PrimeNG version compatibility
+4. Handle pTemplate to #template conversion (pTemplate is removed in PrimeNG 22)
+5. Replace `styleClass` with `class` on host-based components (removed in PrimeNG 22)
+6. Verify PrimeNG version compatibility in `.agent/System/primeng_best_practices.md`
 
 ### 7. `barrel-to-direct` - Barrel Imports to Direct
 
@@ -253,7 +251,7 @@ import { CreateUserDto } from '@project/user/domain/dtos/create-user.dto';
 | path/file.ts | *ngIf="x" | @if (x) |
 
 ### Verification
-- [ ] `nx affected:lint` passes
-- [ ] `nx affected:test` passes
-- [ ] `nx affected:build` passes
+- [ ] `pnpm nx affected -t lint` passes
+- [ ] `pnpm nx affected -t test` passes
+- [ ] `pnpm nx affected -t build` passes
 ```

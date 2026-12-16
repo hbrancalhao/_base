@@ -38,28 +38,30 @@ For Nx documentation, use the `context7` MCP server.
 
 ### Feature Library
 ```bash
-nx g @nx/angular:library \
+pnpm nx g @nx/angular:library \
   --directory=libs/[scope]/feature-[name] \
   --name=[scope]-feature-[name] \
+  --importPath=@project/[scope]/feature-[name] \
   --unitTestRunner=jest \
-  --tags="type:feature,scope:[scope]" \
-  --style=scss
+  --tags="type:feature,scope:[scope]"
 ```
 
 ### Data-Access Library
 ```bash
-nx g @nx/angular:library \
+pnpm nx g @nx/angular:library \
   --directory=libs/[scope]/data-access \
   --name=[scope]-data-access \
+  --importPath=@project/[scope]/data-access \
   --unitTestRunner=jest \
   --tags="type:data-access,scope:[scope]"
 ```
 
 ### Domain Library
 ```bash
-nx g @nx/js:library \
+pnpm nx g @nx/js:library \
   --directory=libs/[scope]/domain \
   --name=[scope]-domain \
+  --importPath=@project/[scope]/domain \
   --bundler=none \
   --minimal \
   --tags="type:domain,scope:[scope]"
@@ -67,29 +69,31 @@ nx g @nx/js:library \
 
 ### UI Library
 ```bash
-nx g @nx/angular:library \
+pnpm nx g @nx/angular:library \
   --directory=libs/shared/ui-[name] \
   --name=shared-ui-[name] \
+  --importPath=@project/shared/ui-[name] \
   --unitTestRunner=jest \
   --tags="type:ui,scope:shared"
 ```
 
 ### Component
 ```bash
-nx g @nx/angular:component libs/[scope]/[lib]/src/lib/[name]/[name]
+pnpm nx g @nx/angular:component libs/[scope]/[lib]/src/lib/[name]/[name] \
+  --type=component
 ```
 
 ## Workspace Analysis
 
 ```bash
 # Dependencies of every project
-nx graph --print | jq -c '.graph.dependencies | map_values(map(.target))'
+pnpm nx graph --print | jq -c '.graph.dependencies | map_values(map(.target))'
 
 # Focus on specific project
-nx graph --focus=[project] --print | jq -c '.graph.dependencies | map_values(map(.target))'
+pnpm nx graph --focus=[project] --print | jq -c '.graph.dependencies | map_values(map(.target))'
 
-nx show projects --affected --base=main     # Affected only
-nx show projects                            # List projects
+pnpm nx show projects --affected --base=main     # Affected only
+pnpm nx show projects                            # List projects
 ```
 
 Keep the `jq` filter: in a large repository the raw JSON is too long and gets cut. If the package manager prints a header before the JSON, use its silent mode (for example, `pnpm -s nx`). If `jq` reports a parse error, run the command without the filter to read the Nx message.
