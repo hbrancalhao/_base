@@ -107,7 +107,39 @@ export function mergeFile(ours, base, theirs) {
   return { content: result.stdout, conflicts: result.status };
 }
 
-export function findReferrers(repo, ref, fileName, excludedPaths) {
+/** Blobs que o caminho teve no histórico de `ref`, do mais novo ao mais antigo. */
+export function readPathHistory(repo, ref, path, limit = 300) {
+  const args = ['log', `-n${limit}`, '--format=', '--raw', '--no-abbrev'];
+  const output = gitText(repo, [...args, '--no-renames', ref, '--', path]);
+  return output
+    .split('\n')
+    .filter((line) => line.startsWith(':'))
+    .map((line) => line.split(/\s+/)[3])
+    .filter((blob) => /^[0-9a-f]{40,64}$/.test(blob) && !/^0+$/.test(blob));
+}
+
+export function listAllPaths(repo, ref) {
+  const output = gitText(repo, [
+    'ls-tree',
+    '-r',
+    '-z',
+    '--name-only',
+    '--full-tree',
+    ref,
+  ]);
+  return new Set(output.split('\0').filter(Boolean));
+}
+
+export function isAncestor(repo, ancestor, descendant) {
+  return gitSucceeds(repo, [
+    'merge-base',
+    '--is-ancestor',
+    ancestor,
+    descendant,
+  ]);
+}
+
+export function grepFileNames(repo, ref, text) {
   const result = run(repo, [
     'grep',
     '-l',
@@ -115,7 +147,7 @@ export function findReferrers(repo, ref, fileName, excludedPaths) {
     '-I',
     '-F',
     '-e',
-    fileName,
+    text,
     ref,
     '--',
   ]);
@@ -125,7 +157,11 @@ export function findReferrers(repo, ref, fileName, excludedPaths) {
     .toString('utf8')
     .split('\0')
     .filter(Boolean)
-    .map((line) => (line.startsWith(prefix) ? line.slice(prefix.length) : line))
-    .filter((path) => !excludedPaths.has(path))
-    .sort();
+    .map((line) =>
+      line.startsWith(prefix) ? line.slice(prefix.length) : line,
+    );
+}
+
+export function readFileAt(repo, ref, path) {
+  return git(repo, ['show', `${ref}:${path}`]);
 }

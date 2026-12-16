@@ -1,16 +1,25 @@
 import {
+  chmodSync,
+  existsSync,
   lstatSync,
   mkdirSync,
   readdirSync,
   realpathSync,
   rmSync,
   rmdirSync,
+  readFileSync,
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { ACTION } from './classificacao.mjs';
-import { git, gitSucceeds, gitText } from './git.mjs';
-import { assertWritable } from './protecao.mjs';
+import { gitSucceeds, gitText } from './git.mjs';
+import { assertWritable, isProtected } from './protecao.mjs';
+import {
+  REGISTRY_PATH,
+  readRegistryFile,
+  registryChanged,
+  serializeRegistry,
+} from './registro.mjs';
 
 export class ApplyRefusedError extends Error {}
 
@@ -79,9 +88,9 @@ export function assertApplicable(project, worktree) {
   assertWorktreeRoot(worktree);
   const branch = currentBranch(worktree);
   if (!branch) throw new ApplyRefusedError('Destino sem branch (HEAD solto).');
-  if (branch === project.branchBase) {
+  if (project.branchesProtegidas.includes(branch)) {
     throw new ApplyRefusedError(
-      `Destino está na branch base "${project.branchBase}".`,
+      `Destino está na branch protegida "${branch}" (protegidas: ${project.branchesProtegidas.join(', ')}).`,
     );
   }
   if (
@@ -97,11 +106,12 @@ export function assertApplicable(project, worktree) {
   }
 }
 
-function write(worktree, path, content) {
+function write(worktree, path, content, mode) {
   assertWritable(path);
   const file = join(worktree, path);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, content);
+  if (mode === '100755') chmodSync(file, 0o755);
 }
 
 function removeEmptyParents(worktree, path) {
@@ -145,22 +155,60 @@ function assertSafeTarget(root, item) {
   }
 }
 
-/** Executa o plano na worktree. Não faz commit, push nem PR. */
-export function applyPlan(worktree, items) {
+function writeRegistry(worktree, registry) {
+  if (!registryChanged(registry.antes, registry.depois)) return [];
+  const file = join(worktree, REGISTRY_PATH);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, serializeRegistry(registry.depois));
+  return [{ caminho: REGISTRY_PATH, acao: 'registrar' }];
+}
+
+/** Executa o plano na worktree e grava o registro. Não faz commit, push nem PR. */
+export function applyPlan(worktree, items, registry) {
   const acting = items.filter(
     (item) => WRITING_ACTIONS.has(item.acao) || item.acao === ACTION.REMOVE,
   );
   acting.forEach((item) => assertSafeTarget(resolve(worktree), item));
   for (const item of acting) {
     if (item.acao === ACTION.REMOVE) remove(worktree, item.caminho);
-    else write(worktree, item.caminho, item.content);
+    else write(worktree, item.caminho, item.content, item.mode);
   }
-  return acting.map((item) => ({ caminho: item.caminho, acao: item.acao }));
+  const applied = acting.map((item) => ({
+    caminho: item.caminho,
+    acao: item.acao,
+  }));
+  return registry
+    ? [...applied, ...writeRegistry(worktree, registry)]
+    : applied;
 }
 
-export function listChangedFiles(worktree) {
-  return git(worktree, ['status', '--porcelain', '--untracked-files=all'])
-    .toString('utf8')
-    .split('\n')
-    .filter(Boolean);
+const CONFLICT_START = /^<{7}(?: |$)/m;
+const CONFLICT_END = /^>{7}(?: |$)/m;
+
+function assertRegistrable(worktree, path, base) {
+  if (!base.headTree.has(path) || !base.isInScope(path)) {
+    throw new ApplyRefusedError(`${path} não é um documento do _base.`);
+  }
+  if (isProtected(path)) throw new ApplyRefusedError(`${path} é protegido.`);
+  const file = join(worktree, path);
+  if (!existsSync(file))
+    throw new ApplyRefusedError(`${path} não existe no destino.`);
+  const text = readFileSync(file, 'utf8');
+  if (CONFLICT_START.test(text) && CONFLICT_END.test(text)) {
+    throw new ApplyRefusedError(`${path} ainda tem marcador de conflito.`);
+  }
+}
+
+/** Grava no registro a versão atual do `_base` para documentos cujo conflito foi resolvido à mão. */
+export function registerDocuments(worktree, paths, base) {
+  const normalized = paths.map((path) =>
+    path.split('\\').join('/').replace(/^\.\//, ''),
+  );
+  normalized.forEach((path) => assertRegistrable(worktree, path, base));
+  const before = readRegistryFile(join(worktree, REGISTRY_PATH));
+  const after = new Map(before);
+  for (const path of normalized) {
+    after.set(path, { blob: base.headTree.get(path).blob, commit: base.sha });
+  }
+  return writeRegistry(worktree, { antes: before, depois: after });
 }

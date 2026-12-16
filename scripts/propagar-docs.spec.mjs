@@ -12,7 +12,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { after, before, describe, test } from 'node:test';
+import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 Object.assign(process.env, {
@@ -32,8 +32,13 @@ const { ProtectedPathError, isProtected } = await import(
   './propagar-docs/protecao.mjs'
 );
 const { indexHistory } = await import('./propagar-docs/historico.mjs');
+const { ConfigError, loadConfig, missingConfigMessage } = await import(
+  './propagar-docs/config.mjs'
+);
+const { lockFrontmatter } = await import('./propagar-docs/frontmatter.mjs');
 
 const A = '.agent/System/';
+const REGISTRY = '.agent/propagacao.json';
 const PAGES = Array.from(
   { length: 20 },
   (_, i) => `linha ${i + 1} do documento`,
@@ -45,8 +50,15 @@ const TABLE =
 const TABLE_FORMATTED =
   '# Guia\n\n\n| chave  | valor |\n| ------ | ----- |\n| a      | 1     |\n\n\nTexto   do guia.  \n';
 const BINARY_V1 = doc().replace('linha 1 ', 'linha\0 1 ');
-const TABLE_V2 = `${TABLE}\nParágrafo novo.\n`;
-const TABLE_V2_FORMATTED = `${TABLE_FORMATTED}\n\nParágrafo   novo.\n`;
+const agent = (fields, body = 'corpo') =>
+  `---\n${Object.entries(fields)
+    .map(([key, value]) => `${key}: ${value}`)
+    .join('\n')}\n---\n${body}\n`;
+
+const roots = [];
+after(() => {
+  for (const dir of roots) rmSync(dir, { recursive: true, force: true });
+});
 
 function sh(cwd, ...args) {
   return execFileSync('git', args, {
@@ -76,138 +88,67 @@ function initRepo(dir) {
   return dir;
 }
 
-function buildBase(root) {
+function publish(base) {
+  sh(base, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+}
+
+/** Cria um _base (commits em sequência, publicados em origin/main), um projeto e uma worktree dele. */
+function world({ versions, project, projectCommits, config = {}, projeto }) {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'propagar-docs-')));
+  roots.push(root);
   const base = initRepo(join(root, 'base'));
-  commit(
-    base,
-    {
-      [`${A}igual.md`]: doc(),
-      [`${A}antigo.md`]: doc({ 5: 'versão um' }),
-      [`${A}formatado.md`]: TABLE,
-      [`${A}formatado-atual.md`]: TABLE_V2,
-      [`${A}modificado.md`]: doc(),
-      [`${A}conflito.md`]: doc(),
-      [`${A}origem.md`]: doc({ 1: 'texto do _base' }),
-      [`${A}ausente.md`]: doc(),
-      [`${A}extra.md`]: doc(),
-      [`${A}angular_guia.md`]: doc(),
-      [`${A}deriva.md`]: doc(),
-      [`${A}tres.md`]: doc(),
-      [`${A}binario.md`]: BINARY_V1,
-      [`${A}apagado-antigo.md`]: doc({ 2: 'conteúdo antigo' }),
-      [`${A}apagado-modificado.md`]: doc({ 2: 'conteúdo antigo' }),
-      [`${A}apagado-formatado.md`]: TABLE,
-      '.agent/Plans/README.md': 'plano v1\n',
-      '.agent/Tasks/README.md': 'tarefas v1\n',
-      '.agent/Tasks/TEMPLATE_spec.md': 'modelo v1\n',
-      '.agent/System/bots/bot.md': 'bot v1\n',
-    },
-    'v1',
-  );
-  commit(base, { [`${A}tres.md`]: doc({ 2: 'b2' }) }, 'v1b');
-  commit(
-    base,
-    {
-      [`${A}antigo.md`]: doc({ 5: 'versão dois' }),
-      [`${A}formatado.md`]: TABLE_V2,
-      [`${A}modificado.md`]: doc({ 2: 'linha 2 nova no _base' }),
-      [`${A}conflito.md`]: doc({ 3: 'linha 3 do _base' }),
-      [`${A}deriva.md`]: doc({ 2: 'a2', 3: 'a3', 10: 'a10' }),
-      [`${A}tres.md`]: doc({ 2: 'c2' }),
-      [`${A}binario.md`]: BINARY_V1.replace('linha 3 ', 'linha 3 novo '),
-      [`${A}apagado-antigo.md`]: null,
-      [`${A}apagado-modificado.md`]: null,
-      [`${A}apagado-formatado.md`]: null,
-      '.agent/Plans/README.md': 'plano v2\n',
-      '.agent/Tasks/README.md': 'tarefas v2\n',
-      '.agent/Tasks/TEMPLATE_spec.md': 'modelo v2\n',
-      '.agent/System/bots/bot.md': 'bot v2\n',
-    },
-    'v2',
-  );
-  return base;
+  versions.forEach((files, i) => commit(base, files, `v${i + 1}`));
+  publish(base);
+  const repo = initRepo(join(root, 'projeto'));
+  for (const files of projectCommits ?? [project]) commit(repo, files, 'p');
+  const worktree = join(root, 'worktree');
+  sh(repo, 'worktree', 'add', '-q', '-b', 'propagar', worktree);
+  const configFile = join(root, 'config.json');
+  const w = { root, base, repo, worktree, configFile, config, projeto };
+  writeConfig(w);
+  return w;
 }
 
-function buildProject(root) {
-  const project = initRepo(join(root, 'projeto'));
-  commit(
-    project,
-    {
-      [`${A}igual.md`]: doc(),
-      [`${A}antigo.md`]: doc({ 5: 'versão um' }),
-      [`${A}formatado.md`]: TABLE_FORMATTED,
-      [`${A}formatado-atual.md`]: TABLE_V2_FORMATTED,
-      [`${A}modificado.md`]: doc({ 18: 'linha 18 do projeto' }),
-      [`${A}conflito.md`]: doc({ 3: 'linha 3 do projeto' }),
-      [`${A}origem.md`]: Array.from(
-        { length: 20 },
-        (_, i) => `outro assunto ${i}`,
-      ).join('\n'),
-      [`${A}angular_guia.md`]: doc({ 1: 'cópia fora do grupo' }),
-      [`${A}deriva.md`]: doc({ 2: 'a2', 3: 'a3', 18: 'p18' }),
-      [`${A}tres.md`]: doc({ 2: 'b2', 18: 'p18' }),
-      [`${A}binario.md`]: BINARY_V1.replace('linha 4 ', 'linha 4 do projeto '),
-      [`${A}apagado-antigo.md`]: doc({ 2: 'conteúdo antigo' }),
-      [`${A}apagado-modificado.md`]: doc({ 2: 'conteúdo do projeto' }),
-      [`${A}apagado-formatado.md`]: TABLE_FORMATTED,
-      '.gitignore': '.agent/System/extra.md\n',
-      [`${A}so-do-projeto.md`]: 'só aqui\n',
-      [`${A}project_profile.md`]: 'perfil\n',
-      '.agent/Plans/README.md': 'plano v1\n',
-      '.agent/Tasks/README.md': 'tarefas do projeto\n',
-      '.agent/Tasks/TEMPLATE_spec.md': 'modelo v1\n',
-      'docs/leia.md': `veja ${A}apagado-antigo.md e ${A}apagado-modificado.md\n`,
-    },
-    'projeto',
-  );
-  return project;
-}
-
-function writeConfig(root, project, overrides = {}) {
-  const file = join(root, 'config.json');
+function writeConfig(w, overrides = {}) {
   writeFileSync(
-    file,
+    w.configFile,
     JSON.stringify({
-      raizes: ['.agent'],
-      escopo: ['.agent/**'],
+      raizes: ['.agent', '.claude/agents'],
+      escopo: ['.agent/**', '.claude/agents/**'],
       foraDoEscopo: ['.agent/System/bots/**'],
       grupos: {
-        tudo: ['.agent/**'],
+        tudo: ['.agent/**', '.claude/agents/**'],
         angular: ['.agent/System/angular_*.md'],
         extra: ['.agent/System/extra.md'],
+        substitutos: ['.agent/System/novo.md'],
       },
+      substituicoes: {
+        '.agent/System/velho.md': ['.agent/System/novo.md'],
+      },
+      ...w.config,
       projetos: [
         {
           nome: 'loja',
-          caminho: project,
+          caminho: w.repo,
           refRemota: 'main',
-          branchBase: 'main',
+          branchesProtegidas: ['main', 'develop'],
           excluir: ['angular'],
+          ...w.projeto,
           ...overrides,
         },
       ],
     }),
   );
-  return file;
 }
 
-function run(root, args) {
+function run(w, args) {
   const out = [];
   const err = [];
   const io = {
     stdout: { write: (s) => out.push(s) },
     stderr: { write: (s) => err.push(s) },
   };
-  const code = main(
-    [
-      '--base',
-      join(root, 'base'),
-      '--config',
-      join(root, 'config.json'),
-      ...args,
-    ],
-    io,
-  );
+  const code = main(['--base', w.base, '--config', w.configFile, ...args], io);
   return { code, stdout: out.join(''), stderr: err.join('') };
 }
 
@@ -216,119 +157,108 @@ const byPath = (project) =>
   Object.fromEntries(
     project.arquivos.map((file) => [file.caminho.replace('.agent/', ''), file]),
   );
+const apply = (w, extra = []) =>
+  run(w, [
+    '--aplicar',
+    '--projeto',
+    'loja',
+    '--destino',
+    w.worktree,
+    '--json',
+    ...extra,
+  ]);
+const read = (w, path) => readFileSync(join(w.worktree, path), 'utf8');
+const registry = (w) => JSON.parse(read(w, REGISTRY)).documentos;
+const blobOf = (repo, ref, path) =>
+  sh(repo, 'rev-parse', `${ref}:${path}`).trim();
 
-describe('propagar-docs', () => {
-  let root;
-  let project;
-  let worktree;
+function saveInProject(w, files, message = 'projeto') {
+  commit(w.worktree, files, message);
+}
 
-  before(() => {
-    root = realpathSync(mkdtempSync(join(tmpdir(), 'propagar-docs-spec-')));
-    buildBase(root);
-    project = buildProject(root);
-    writeConfig(root, project);
-    worktree = join(root, 'worktree');
-    sh(project, 'worktree', 'add', '-q', '-b', 'propagar', worktree);
-  });
+function advanceBase(w, files) {
+  commit(w.base, files, 'v+');
+  publish(w.base);
+}
 
-  after(() => rmSync(root, { recursive: true, force: true }));
+describe('classificação', () => {
+  const fixture = () =>
+    world({
+      versions: [
+        {
+          [`${A}igual.md`]: doc(),
+          [`${A}antigo.md`]: doc({ 5: 'versão um' }),
+          [`${A}formatado.md`]: TABLE,
+          [`${A}modificado.md`]: doc(),
+          [`${A}ausente.md`]: doc(),
+          [`${A}angular_guia.md`]: doc(),
+          [`${A}binario.md`]: BINARY_V1,
+          [`${A}apagado-antigo.md`]: doc({ 2: 'conteúdo antigo' }),
+          [`${A}apagado-modificado.md`]: doc({ 2: 'conteúdo antigo' }),
+          [`${A}apagado-formatado.md`]: TABLE,
+          '.agent/Plans/README.md': 'plano v1\n',
+          '.agent/Tasks/README.md': 'tarefas v1\n',
+          '.agent/Tasks/TEMPLATE_spec.md': 'modelo v1\n',
+          '.agent/System/bots/bot.md': 'bot v1\n',
+        },
+        {
+          [`${A}antigo.md`]: doc({ 5: 'versão dois' }),
+          [`${A}formatado.md`]: `${TABLE}\nParágrafo novo.\n`,
+          [`${A}modificado.md`]: doc({ 2: 'linha 2 nova no _base' }),
+          [`${A}binario.md`]: BINARY_V1.replace('linha 3 ', 'linha 3 novo '),
+          [`${A}apagado-antigo.md`]: null,
+          [`${A}apagado-modificado.md`]: null,
+          [`${A}apagado-formatado.md`]: null,
+          '.agent/Plans/README.md': 'plano v2\n',
+          '.agent/Tasks/README.md': 'tarefas v2\n',
+          '.agent/Tasks/TEMPLATE_spec.md': 'modelo v2\n',
+        },
+      ],
+      project: {
+        [`${A}igual.md`]: doc(),
+        [`${A}antigo.md`]: doc({ 5: 'versão um' }),
+        [`${A}formatado.md`]: TABLE_FORMATTED,
+        [`${A}modificado.md`]: doc({ 18: 'linha 18 do projeto' }),
+        [`${A}angular_guia.md`]: doc({ 1: 'cópia fora do grupo' }),
+        [`${A}binario.md`]: BINARY_V1.replace(
+          'linha 4 ',
+          'linha 4 do projeto ',
+        ),
+        [`${A}apagado-antigo.md`]: doc({ 2: 'conteúdo antigo' }),
+        [`${A}apagado-modificado.md`]: doc({ 2: 'conteúdo do projeto' }),
+        [`${A}apagado-formatado.md`]: TABLE_FORMATTED,
+        [`${A}so-do-projeto.md`]: 'só aqui\n',
+        [`${A}project_profile.md`]: 'perfil\n',
+        '.agent/Plans/README.md': 'plano v1\n',
+        '.agent/Tasks/README.md': 'tarefas do projeto\n',
+        '.agent/Tasks/TEMPLATE_spec.md': 'modelo v1\n',
+        'docs/leia.md': `veja ${A}apagado-antigo.md e ${A}apagado-modificado.md\n`,
+      },
+    });
 
-  test('classifica as seis classes e não altera o projeto sem --aplicar', () => {
-    const result = run(root, ['--json']);
-    const files = byPath(report(result));
+  test('classifica as classes, soma o universo e não altera o projeto sem --aplicar', () => {
+    const w = fixture();
+    const result = run(w, ['--json']);
+    const project = report(result);
+    const files = byPath(project);
     assert.equal(result.code, 0);
-    assert.deepEqual(
-      [files['System/igual.md'].classe, files['System/igual.md'].acao],
-      ['igual', 'nenhuma'],
-    );
-    assert.deepEqual(
-      [files['System/antigo.md'].classe, files['System/antigo.md'].acao],
-      ['copiaAntiga', 'trocar'],
-    );
-    assert.deepEqual(
-      [files['System/formatado.md'].classe, files['System/formatado.md'].acao],
-      ['soFormatacao', 'trocar'],
-    );
-    assert.deepEqual(
-      [
-        files['System/formatado-atual.md'].classe,
-        files['System/formatado-atual.md'].acao,
-      ],
-      ['soFormatacao', 'nenhuma'],
-    );
-    assert.deepEqual(
-      [
-        files['System/modificado.md'].classe,
-        files['System/modificado.md'].acao,
-      ],
-      ['modificado', 'mesclar'],
-    );
-    assert.deepEqual(
-      [files['System/ausente.md'].classe, files['System/ausente.md'].acao],
-      ['ausente', 'listar'],
-    );
-    assert.equal(files['System/apagado-antigo.md'].classe, 'apagado');
-    assert.equal(sh(project, 'status', '--porcelain'), '');
-  });
-
-  test('remove o apagado idêntico a uma versão antiga, lista quem o referencia e só lista o alterado', () => {
-    const { apagados } = report(run(root, ['--json']));
-    const removed = apagados.find((item) =>
-      item.caminho.endsWith('apagado-antigo.md'),
-    );
-    const kept = apagados.find((item) =>
-      item.caminho.endsWith('apagado-modificado.md'),
-    );
-    assert.equal(removed.acao, 'remover');
-    assert.deepEqual(removed.referencias, ['docs/leia.md']);
-    assert.equal(kept.acao, 'listar');
-    const formatted = apagados.find((item) =>
-      item.caminho.endsWith('apagado-formatado.md'),
-    );
-    assert.deepEqual(
-      [formatted.acao, formatted.detalhe],
-      ['remover', 'só formatação'],
-    );
-  });
-
-  test('usa como ancestral a versão anterior, não a atual, e traz o que o _base mudou', () => {
-    const file = byPath(report(run(root, ['--json'])))['System/deriva.md'];
-    assert.deepEqual(
-      [file.classe, file.acao, file.detalhe],
-      ['modificado', 'mesclar', 'mesclavel'],
-    );
-  });
-
-  test('arquivo binário modificado vira conflito com motivo, sem derrubar o projeto', () => {
-    const result = report(run(root, ['--json']));
-    const conflict = result.conflitos.find((item) =>
-      item.caminho.endsWith('binario.md'),
-    );
-    assert.equal(conflict.motivo, 'arquivo binário');
-    assert.equal(result.erro, undefined);
-  });
-
-  test('lista o conflito sem tocar e separa "mesmo nome, origem diferente"', () => {
-    const project1 = report(run(root, ['--json']));
-    assert.deepEqual(project1.conflitos.map((item) => item.caminho).sort(), [
-      `${A}binario.md`,
-      `${A}conflito.md`,
-    ]);
-    assert.deepEqual(
-      project1.origemDiferente.map((item) => item.caminho),
-      [`${A}origem.md`],
-    );
-    assert.ok(project1.origemDiferente[0].semelhanca < 0.6);
-    assert.equal(byPath(project1)['System/conflito.md'].acao, 'listar');
-  });
-
-  test('respeita grupos excluídos, protegidos, bots e arquivos que só existem no projeto', () => {
-    const project1 = report(run(root, ['--json']));
-    const files = byPath(project1);
+    const pair = (name) => [files[name].classe, files[name].acao];
+    assert.deepEqual(pair('System/igual.md'), ['igual', 'nenhuma']);
+    assert.deepEqual(pair('System/antigo.md'), ['copiaAntiga', 'trocar']);
+    assert.deepEqual(pair('System/formatado.md'), ['soFormatacao', 'trocar']);
+    assert.deepEqual(pair('System/modificado.md'), ['modificado', 'mesclar']);
+    assert.deepEqual(pair('System/ausente.md'), ['ausente', 'listar']);
     assert.equal(files['System/angular_guia.md'].classe, 'foraDoGrupo');
-    assert.deepEqual(project1.foraDoGrupo.presentesNoProjeto, [
-      `${A}angular_guia.md`,
-    ]);
+    assert.equal(sh(w.repo, 'status', '--porcelain'), '');
+    const sum = Object.entries(project.contagens)
+      .filter(([key]) => key !== 'apagado')
+      .reduce((acc, [, count]) => acc + count, 0);
+    assert.equal(sum, project.total);
+  });
+
+  test('protege Plans e Tasks, ignora bots e arquivos que só existem no projeto', () => {
+    const w = fixture();
+    const files = byPath(report(run(w, ['--json'])));
     assert.equal(files['Plans/README.md'].acao, 'protegido');
     assert.equal(files['Tasks/README.md'].acao, 'protegido');
     assert.equal(files['Tasks/TEMPLATE_spec.md'].acao, 'trocar');
@@ -337,209 +267,568 @@ describe('propagar-docs', () => {
     assert.equal(files['System/project_profile.md'], undefined);
   });
 
-  test('as classes do universo somam os documentos do _base no escopo', () => {
-    const { contagens, total } = report(run(root, ['--json']));
-    const sum = [
-      'igual',
-      'copiaAntiga',
-      'soFormatacao',
-      'modificado',
-      'ausente',
-      'foraDoGrupo',
-    ].reduce((acc, key) => acc + contagens[key], 0);
-    assert.equal(sum, total);
-    assert.equal(total, 16);
+  test('remove o apagado idêntico a uma versão antiga e só lista o alterado', () => {
+    const { apagados } = report(run(fixture(), ['--json']));
+    const find = (name) => apagados.find((a) => a.caminho.endsWith(name));
+    assert.equal(find('apagado-antigo.md').acao, 'remover');
+    assert.equal(find('apagado-modificado.md').acao, 'listar');
+    assert.deepEqual(
+      [find('apagado-formatado.md').acao, find('apagado-formatado.md').detalhe],
+      ['remover', 'só formatação'],
+    );
+    assert.deepEqual(find('apagado-antigo.md').referencias, ['docs/leia.md']);
   });
 
-  test('recusa --aplicar sem --projeto e --destino', () => {
-    assert.equal(run(root, ['--aplicar']).code, 64);
-    assert.equal(run(root, ['--aplicar', '--projeto', 'loja']).code, 64);
+  test('arquivo binário modificado vira conflito com motivo, sem derrubar o projeto', () => {
+    const project = report(run(fixture(), ['--json']));
+    const conflict = project.conflitos.find((c) =>
+      c.caminho.endsWith('binario.md'),
+    );
+    assert.equal(conflict.motivo, 'arquivo binário');
+    assert.equal(project.erro, undefined);
   });
 
-  test('recusa aplicar no checkout principal e em repositório que não é do projeto', () => {
-    const main1 = run(root, [
+  test('o relatório ignora alterações soltas no checkout do projeto', () => {
+    const w = fixture();
+    const before = report(run(w, ['--json'])).arquivos;
+    writeFileSync(join(w.repo, `${A}antigo.md`), 'rascunho local\n');
+    writeFileSync(join(w.repo, `${A}novo-local.md`), 'novo\n');
+    assert.deepEqual(report(run(w, ['--json'])).arquivos, before);
+  });
+
+  test('o apagado no _base é removido mesmo em grupo excluído do projeto', () => {
+    const w = world({
+      versions: [
+        { [`${A}angular_x.md`]: doc() },
+        { [`${A}angular_x.md`]: null, [`${A}outro.md`]: doc() },
+      ],
+      project: { [`${A}angular_x.md`]: doc() },
+    });
+    const { apagados } = report(run(w, ['--json']));
+    assert.equal(apagados[0].acao, 'remover');
+  });
+
+  test('só cria o ausente quando o grupo do projeto pede', () => {
+    const w = fixture();
+    const without = byPath(report(run(w, ['--json'])));
+    assert.equal(without['System/ausente.md'].acao, 'listar');
+    writeConfig(w, { excluir: ['angular'], criar: ['extra'] });
+    commit(w.base, { [`${A}extra.md`]: doc() }, 'extra');
+    publish(w.base);
+    const created = byPath(report(run(w, ['--json'])));
+    assert.equal(created['System/extra.md'].acao, 'criar');
+    assert.equal(created['System/ausente.md'].acao, 'listar');
+  });
+});
+
+describe('ancestral e registro', () => {
+  const V1 = doc();
+  const own = doc({ 18: 'edição do projeto' });
+
+  function evolving() {
+    return world({
+      versions: [{ [`${A}d.md`]: V1 }],
+      projectCommits: [{ [`${A}d.md`]: V1 }, { [`${A}d.md`]: own }],
+    });
+  }
+
+  test('V1 com edições próprias, mescla V2, o projeto desfaz um trecho e a terceira execução não o traz de volta', () => {
+    const w = evolving();
+    advanceBase(w, { [`${A}d.md`]: doc({ 2: 'novo no V2' }) });
+    const first = report(apply(w));
+    assert.equal(byPath(first)['System/d.md'].ancestral, 'historico');
+    assert.equal(
+      read(w, `${A}d.md`),
+      doc({ 2: 'novo no V2', 18: own.split('\n')[17] }),
+    );
+    assert.equal(
+      registry(w)[`${A}d.md`].blob,
+      blobOf(w.base, 'HEAD', `${A}d.md`),
+    );
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'propaga');
+
+    saveInProject(w, { [`${A}d.md`]: doc({ 18: 'edição do projeto' }) });
+    advanceBase(w, {
+      [`${A}d.md`]: doc({ 2: 'novo no V2', 10: 'novo no V3' }),
+    });
+    const second = byPath(report(apply(w)))['System/d.md'];
+    assert.equal(second.ancestral, 'registro');
+    assert.equal(
+      read(w, `${A}d.md`),
+      doc({ 10: 'novo no V3', 18: 'edição do projeto' }),
+    );
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'propaga');
+
+    const third = byPath(report(apply(w)))['System/d.md'];
+    assert.deepEqual([third.acao, third.detalhe], ['nenhuma', 'semNovidade']);
+    assert.match(read(w, `${A}d.md`), /linha 2 do documento/);
+  });
+
+  test('o conflito listado continua aparecendo na segunda execução e não avança o registro', () => {
+    const w = world({
+      versions: [{ [`${A}c.md`]: V1 }],
+      projectCommits: [
+        { [`${A}c.md`]: V1 },
+        { [`${A}c.md`]: doc({ 3: 'do projeto' }) },
+      ],
+    });
+    advanceBase(w, { [`${A}c.md`]: doc({ 3: 'do _base' }) });
+    for (let i = 0; i < 2; i += 1) {
+      const result = report(apply(w));
+      assert.deepEqual(
+        result.conflitos.map((c) => c.caminho),
+        [`${A}c.md`],
+      );
+      assert.equal(existsSync(join(w.worktree, REGISTRY)), false);
+      assert.equal(read(w, `${A}c.md`), doc({ 3: 'do projeto' }));
+    }
+  });
+
+  test('o conflito resolvido à mão e registrado deixa de aparecer', () => {
+    const w = world({
+      versions: [{ [`${A}c.md`]: V1 }],
+      projectCommits: [
+        { [`${A}c.md`]: V1 },
+        { [`${A}c.md`]: doc({ 3: 'do projeto' }) },
+      ],
+    });
+    advanceBase(w, { [`${A}c.md`]: doc({ 3: 'do _base' }) });
+    assert.equal(report(apply(w)).conflitos.length, 1);
+    saveInProject(w, { [`${A}c.md`]: doc({ 3: 'resolvido à mão' }) });
+    const registered = run(w, [
+      '--registrar',
+      `${A}c.md`,
+      '--projeto',
+      'loja',
+      '--destino',
+      w.worktree,
+    ]);
+    assert.equal(registered.code, 0, registered.stderr);
+    assert.equal(
+      registry(w)[`${A}c.md`].blob,
+      blobOf(w.base, 'HEAD', `${A}c.md`),
+    );
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'registra');
+    const after1 = report(apply(w));
+    assert.deepEqual(after1.conflitos, []);
+    assert.equal(read(w, `${A}c.md`), doc({ 3: 'resolvido à mão' }));
+  });
+
+  test('--registrar recusa arquivo com marcador de conflito, caminho protegido e fora do escopo', () => {
+    const w = world({
+      versions: [{ [`${A}c.md`]: V1, '.agent/Plans/x.md': 'p\n' }],
+      project: { [`${A}c.md`]: V1 },
+    });
+    saveInProject(w, {
+      [`${A}c.md`]: '<<<<<<< ours\na\n=======\nb\n>>>>>>> theirs\n',
+    });
+    for (const path of [`${A}c.md`, '.agent/Plans/x.md', 'src/x.md']) {
+      const result = run(w, [
+        '--registrar',
+        path,
+        '--projeto',
+        'loja',
+        '--destino',
+        w.worktree,
+      ]);
+      assert.equal(result.code, 2, path);
+    }
+    assert.equal(existsSync(join(w.worktree, REGISTRY)), false);
+  });
+
+  test('o documento removido sai do registro', () => {
+    const w = world({
+      versions: [{ [`${A}a.md`]: V1, [`${A}b.md`]: V1 }],
+      project: { [`${A}a.md`]: V1, [`${A}b.md`]: V1 },
+    });
+    apply(w);
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'registro');
+    assert.deepEqual(Object.keys(registry(w)), [`${A}a.md`, `${A}b.md`]);
+    advanceBase(w, { [`${A}b.md`]: null });
+    apply(w);
+    assert.deepEqual(Object.keys(registry(w)), [`${A}a.md`]);
+    assert.equal(existsSync(join(w.worktree, `${A}b.md`)), false);
+  });
+
+  test('"nunca recebeu" (origem diferente) e "recebeu e desfez" (muito divergente) ficam separados', () => {
+    const other = Array.from({ length: 20 }, (_, i) => `outro assunto ${i}`);
+    const w = world({
+      versions: [
+        { [`${A}nunca.md`]: V1, [`${A}desfez.md`]: V1 },
+        {
+          [`${A}nunca.md`]: doc({ 1: 'v2' }),
+          [`${A}desfez.md`]: doc({ 1: 'v2' }),
+        },
+      ],
+      projectCommits: [
+        { [`${A}nunca.md`]: `${other.join('\n')}\n`, [`${A}desfez.md`]: V1 },
+        { [`${A}desfez.md`]: `${other.join('\n')}\nlinha 1 do documento\n` },
+      ],
+    });
+    const project = report(run(w, ['--json']));
+    assert.deepEqual(
+      project.origemDiferente.map((i) => i.caminho),
+      [`${A}nunca.md`],
+    );
+    const undone = project.conflitos.find((c) => c.caminho === `${A}desfez.md`);
+    assert.equal(undone.ancestral, 'historico');
+    assert.equal(undone.muitoDivergente, true);
+    assert.equal(project.origemDiferente.length, 1);
+  });
+
+  test('o projeto que começou na versão atual e desfez um trecho não gera conflito', () => {
+    const current = doc({ 2: 'v2', 10: 'v2-10' });
+    const w = world({
+      versions: [{ [`${A}d.md`]: V1 }, { [`${A}d.md`]: current }],
+      projectCommits: [
+        { [`${A}d.md`]: current },
+        { [`${A}d.md`]: doc({ 2: 'v2' }) },
+      ],
+    });
+    const file = byPath(report(run(w, ['--json'])))['System/d.md'];
+    assert.deepEqual([file.acao, file.detalhe], ['nenhuma', 'semNovidade']);
+  });
+
+  test('sem ancestral confiável e parecido com o atual, lista como "sem ancestral" no limite de semelhança', () => {
+    const changed = doc({ 1: 'a', 2: 'b', 3: 'c', 4: 'd' });
+    const w = world({
+      versions: [{ [`${A}d.md`]: V1 }],
+      project: { [`${A}d.md`]: changed },
+    });
+    const at = report(run(w, ['--json', '--limite', '0.8']));
+    assert.deepEqual(
+      at.semAncestral.map((i) => i.caminho),
+      [`${A}d.md`],
+    );
+    const above = report(run(w, ['--json', '--limite', '0.81']));
+    assert.deepEqual(
+      above.origemDiferente.map((i) => i.caminho),
+      [`${A}d.md`],
+    );
+    assert.deepEqual(above.semAncestral, []);
+  });
+
+  test('usa como ancestral a versão anterior, não a atual, e traz o que o _base mudou', () => {
+    const w = world({
+      versions: [
+        { [`${A}t.md`]: V1 },
+        { [`${A}t.md`]: doc({ 2: 'b2' }) },
+        { [`${A}t.md`]: doc({ 2: 'c2' }) },
+      ],
+      project: { [`${A}t.md`]: doc({ 2: 'b2', 18: 'p18' }) },
+    });
+    apply(w);
+    assert.equal(read(w, `${A}t.md`), doc({ 2: 'c2', 18: 'p18' }));
+  });
+});
+
+describe('apagados, substitutos e referências', () => {
+  const DELETED = {
+    [`${A}velho.md`]: doc({ 2: 'velho' }),
+  };
+
+  function renamed(projectFiles) {
+    return world({
+      versions: [DELETED, { [`${A}velho.md`]: null, [`${A}novo.md`]: doc() }],
+      project: { ...DELETED, ...projectFiles },
+    });
+  }
+
+  test('não remove o documento enquanto o substituto declarado está ausente no projeto', () => {
+    const w = renamed({});
+    const old = report(run(w, ['--json'])).apagados[0];
+    assert.deepEqual(
+      [old.acao, old.detalhe, old.substitutosAusentes],
+      ['listar', 'substitutoAusente', [`${A}novo.md`]],
+    );
+    apply(w);
+    assert.equal(existsSync(join(w.worktree, `${A}velho.md`)), true);
+  });
+
+  test('com "criar" no grupo do substituto, cria o novo e remove o velho no mesmo plano', () => {
+    const w = renamed({});
+    writeConfig(w, { excluir: ['angular'], criar: ['substitutos'] });
+    apply(w);
+    assert.equal(existsSync(join(w.worktree, `${A}velho.md`)), false);
+    assert.equal(read(w, `${A}novo.md`), doc());
+  });
+
+  test('remove o velho quando o substituto já existe no projeto', () => {
+    const w = renamed({ [`${A}novo.md`]: doc() });
+    assert.equal(report(run(w, ['--json'])).apagados[0].acao, 'remover');
+  });
+
+  test('lista quem cita o removido por caminho, inclusive documento apagado que permanece, e ignora homônimo em outra pasta', () => {
+    const w = world({
+      versions: [
+        {
+          [`${A}a.md`]: doc({ 2: 'a' }),
+          [`${A}b.md`]: doc({ 2: 'b' }),
+        },
+        { [`${A}a.md`]: null, [`${A}b.md`]: null, [`${A}x.md`]: doc() },
+      ],
+      project: {
+        [`${A}a.md`]: doc({ 2: 'a' }),
+        [`${A}b.md`]: `${doc({ 2: 'b do projeto' })}veja ${A}a.md\n`,
+        '.agent/Outro/a.md': 'homônimo\n',
+        '.agent/Outro/ref.md': 'veja .agent/Outro/a.md\n',
+      },
+    });
+    const { apagados } = report(run(w, ['--json']));
+    const removed = apagados.find((i) => i.caminho === `${A}a.md`);
+    assert.equal(removed.acao, 'remover');
+    assert.deepEqual(removed.referencias, [`${A}b.md`]);
+  });
+
+  test('lista referências que ficam sem destino depois do plano, separando as que existem no _base', () => {
+    const w = world({
+      versions: [
+        { [`${A}gone.md`]: doc({ 2: 'g' }), [`${A}keep.md`]: doc() },
+        { [`${A}gone.md`]: null },
+      ],
+      project: {
+        [`${A}gone.md`]: doc({ 2: 'g' }),
+        [`${A}keep.md`]: doc(),
+        '.agent/Prompts/leia.md': `ver ${A}gone.md, ${A}keep.md e ${A}inexistente.md\n`,
+      },
+    });
+    const broken = report(run(w, ['--json'])).referenciasQuebradas;
+    const by = (destino) => broken.find((b) => b.destino === destino);
+    assert.equal(by(`${A}gone.md`).introduzidaPeloPlano, true);
+    assert.equal(by(`${A}gone.md`).existeNoBase, false);
+    assert.equal(by(`${A}inexistente.md`).introduzidaPeloPlano, false);
+    assert.equal(by(`${A}keep.md`), undefined);
+  });
+});
+
+describe('frontmatter travado', () => {
+  const BODY = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].join('\n');
+  const V1 = agent(
+    { name: 'rev', description: 'v1', model: 'opus', effort: 'xhigh' },
+    BODY,
+  );
+  const V2 = agent(
+    { name: 'rev', description: 'v2', model: 'fable', effort: 'high' },
+    BODY.replace('a', 'corpo novo'),
+  );
+  const FILE = '.claude/agents/rev.md';
+
+  test('troca a cópia antiga mantendo model e effort do projeto', () => {
+    const w = world({
+      versions: [{ [FILE]: V1 }, { [FILE]: V2 }],
+      project: { [FILE]: V1 },
+    });
+    apply(w);
+    assert.equal(
+      read(w, FILE),
+      agent(
+        { name: 'rev', description: 'v2', model: 'opus', effort: 'xhigh' },
+        BODY.replace('a', 'corpo novo'),
+      ),
+    );
+  });
+
+  test('mantém model, effort e tools do projeto ao mesclar e traz o resto', () => {
+    const own = agent(
+      {
+        name: 'rev',
+        description: 'v1',
+        model: 'sonnet',
+        effort: 'low',
+        tools: 'Read',
+      },
+      `${BODY}\nextra do projeto`,
+    );
+    const w = world({
+      versions: [{ [FILE]: V1 }, { [FILE]: V2 }],
+      projectCommits: [{ [FILE]: V1 }, { [FILE]: own }],
+    });
+    apply(w);
+    const text = read(w, FILE);
+    assert.match(text, /model: sonnet/);
+    assert.match(text, /effort: low/);
+    assert.match(text, /tools: Read/);
+    assert.match(text, /description: v2/);
+    assert.match(text, /corpo novo/);
+  });
+
+  test('lista como conflito quando o documento novo não tem frontmatter e o projeto trava campos', () => {
+    const locked = lockFrontmatter(
+      Buffer.from(agent({ name: 'rev', model: 'opus' })),
+      Buffer.from('sem frontmatter\n'),
+    );
+    assert.match(locked.failure, /frontmatter/);
+  });
+
+  test('não mexe quando os campos travados já coincidem', () => {
+    const same = Buffer.from(V2);
+    assert.equal(lockFrontmatter(Buffer.from(V2), same).content, same);
+  });
+});
+
+describe('opções e recusas', () => {
+  const simple = () =>
+    world({
+      versions: [{ [`${A}d.md`]: doc() }, { [`${A}d.md`]: doc({ 2: 'v2' }) }],
+      project: { [`${A}d.md`]: doc() },
+    });
+
+  test('recusa --aplicar sem --projeto e --destino, e --ref ou --limite inválidos', () => {
+    const w = simple();
+    assert.equal(run(w, ['--aplicar']).code, 64);
+    assert.equal(run(w, ['--aplicar', '--projeto', 'loja']).code, 64);
+    const withRef = run(w, [
       '--aplicar',
       '--projeto',
       'loja',
       '--destino',
-      project,
+      w.worktree,
+      '--ref',
+      'main',
+    ]);
+    assert.equal(withRef.code, 64);
+    assert.match(withRef.stderr, /--ref/);
+    for (const limite of ['', '2', 'abc']) {
+      assert.equal(run(w, ['--json', '--limite', limite]).code, 64, limite);
+    }
+  });
+
+  test('--aplicar parte de origin/main e recusa commit fora dela', () => {
+    const w = simple();
+    commit(
+      w.base,
+      { [`${A}d.md`]: doc({ 3: 'ainda não integrado' }) },
+      'local',
+    );
+    const sha = sh(w.base, 'rev-parse', 'HEAD').trim();
+    const result = apply(w, ['--ref-base', sha]);
+    assert.equal(result.code, 2);
+    assert.match(result.stderr, /origin\/main/);
+    const reported = apply(w);
+    assert.equal(reported.code, 0);
+    assert.equal(read(w, `${A}d.md`), doc({ 2: 'v2' }));
+  });
+
+  test('--aplicar recusa o _base sem origin/main', () => {
+    const w = simple();
+    sh(w.base, 'update-ref', '-d', 'refs/remotes/origin/main');
+    const result = apply(w);
+    assert.equal(result.code, 2);
+    assert.match(result.stderr, /origin\/main/);
+  });
+
+  test('recusa aplicar em qualquer branch protegida da lista e no HEAD solto', () => {
+    const w = simple();
+    sh(w.worktree, 'checkout', '-q', '-b', 'develop');
+    const develop = apply(w);
+    assert.equal(develop.code, 2);
+    assert.match(develop.stderr, /branch protegida "develop"/);
+    sh(w.worktree, 'checkout', '-q', '--detach');
+    const detached = apply(w);
+    assert.equal(detached.code, 2);
+    assert.match(detached.stderr, /HEAD solto/);
+  });
+
+  test('recusa aplicar no checkout principal, em repositório alheio e em subdiretório', () => {
+    const w = simple();
+    const main1 = run(w, [
+      '--aplicar',
+      '--projeto',
+      'loja',
+      '--destino',
+      w.repo,
     ]);
     assert.equal(main1.code, 2);
     assert.match(main1.stderr, /checkout principal/);
-    const other = initRepo(join(root, 'outro'));
+    const other = initRepo(join(w.root, 'outro'));
     commit(other, { 'a.txt': 'a\n' }, 'a');
     sh(other, 'checkout', '-q', '-b', 'trabalho');
-    const foreign = run(root, [
+    const foreign = run(w, [
       '--aplicar',
       '--projeto',
       'loja',
       '--destino',
       other,
     ]);
-    assert.equal(foreign.code, 2);
     assert.match(foreign.stderr, /não é uma worktree/);
-  });
-
-  test('recusa --destino que é subdiretório da worktree ou do checkout principal', () => {
-    for (const destino of [join(worktree, '.agent'), join(project, '.agent')]) {
-      const result = run(root, [
-        '--aplicar',
-        '--projeto',
-        'loja',
-        '--destino',
+    for (const destino of [
+      join(w.worktree, '.agent'),
+      join(w.repo, '.agent'),
+    ]) {
+      assert.equal(
+        run(w, ['--aplicar', '--projeto', 'loja', '--destino', destino]).code,
+        2,
         destino,
-      ]);
-      assert.equal(result.code, 2, destino);
+      );
     }
-    assert.equal(sh(project, 'status', '--porcelain'), '');
-    assert.equal(sh(worktree, 'status', '--porcelain'), '');
   });
 
-  test('recusa árvore com arquivo rastreado modificado', () => {
-    const file = join(worktree, `${A}igual.md`);
-    writeFileSync(file, 'alterado\n');
-    const result = run(root, [
-      '--aplicar',
-      '--projeto',
-      'loja',
-      '--destino',
-      worktree,
-    ]);
-    assert.equal(result.code, 2);
-    assert.match(result.stderr, /não está limpa/);
-    sh(worktree, 'checkout', '--', `${A}igual.md`);
-  });
-
-  test('o relatório ignora alterações soltas no checkout do projeto', () => {
-    const before = report(run(root, ['--json'])).arquivos;
-    writeFileSync(join(project, `${A}antigo.md`), 'rascunho local\n');
-    writeFileSync(join(project, `${A}novo-local.md`), 'novo\n');
-    const after = report(run(root, ['--json'])).arquivos;
-    sh(project, 'checkout', '--', `${A}antigo.md`);
-    rmSync(join(project, `${A}novo-local.md`));
-    assert.deepEqual(after, before);
+  test('recusa árvore suja e arquivo rastreado modificado, sem gravar nada', () => {
+    const w = simple();
+    writeFileSync(join(w.worktree, 'rascunho.txt'), 'sujo\n');
+    assert.match(apply(w).stderr, /não está limpa/);
+    rmSync(join(w.worktree, 'rascunho.txt'));
+    writeFileSync(join(w.worktree, `${A}d.md`), 'alterado\n');
+    assert.match(apply(w).stderr, /não está limpa/);
+    sh(w.worktree, 'checkout', '--', `${A}d.md`);
+    assert.equal(read(w, `${A}d.md`), doc());
   });
 
   test('recusa criar sobre arquivo existente e ignorado, sem gravar nada antes', () => {
-    writeConfig(root, project, { criar: ['extra'] });
-    const ignored = join(worktree, `${A}extra.md`);
-    writeFileSync(ignored, 'notas do projeto\n');
-    assert.equal(sh(worktree, 'status', '--porcelain'), '');
-    const result = run(root, [
-      '--aplicar',
-      '--projeto',
-      'loja',
-      '--destino',
-      worktree,
-    ]);
+    const w = world({
+      versions: [
+        { [`${A}d.md`]: doc(), [`${A}extra.md`]: doc() },
+        { [`${A}d.md`]: doc({ 2: 'v2' }) },
+      ],
+      project: { [`${A}d.md`]: doc(), '.gitignore': `${A}extra.md\n` },
+    });
+    writeConfig(w, { excluir: ['angular'], criar: ['extra'] });
+    writeFileSync(join(w.worktree, `${A}extra.md`), 'notas do projeto\n');
+    const result = apply(w);
     assert.equal(result.code, 2);
     assert.match(result.stderr, /já existe/);
-    assert.equal(
-      readFileSync(join(worktree, `${A}antigo.md`), 'utf8'),
-      doc({ 5: 'versão um' }),
-    );
-    rmSync(ignored);
-    writeConfig(root, project);
+    assert.equal(read(w, `${A}d.md`), doc());
   });
 
-  test('recusa aplicar com a árvore suja e não grava nada', () => {
-    writeFileSync(join(worktree, 'rascunho.txt'), 'sujo\n');
-    const result = run(root, [
-      '--aplicar',
-      '--projeto',
-      'loja',
-      '--destino',
-      worktree,
-    ]);
-    assert.equal(result.code, 2);
-    assert.match(result.stderr, /não está limpa/);
-    assert.equal(
-      readFileSync(join(worktree, `${A}antigo.md`), 'utf8'),
-      doc({ 5: 'versão um' }),
-    );
-    rmSync(join(worktree, 'rascunho.txt'));
+  test('a segunda execução não muda nada', () => {
+    const w = simple();
+    assert.equal(apply(w).code, 0);
+    assert.equal(read(w, `${A}d.md`), doc({ 2: 'v2' }));
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'propaga');
+    const second = report(apply(w));
+    assert.deepEqual(second.aplicados, []);
+    assert.equal(sh(w.worktree, 'status', '--porcelain'), '');
   });
 
-  test('recusa aplicar na branch base', () => {
-    writeConfig(root, project, { branchBase: 'propagar' });
-    const result = run(root, [
-      '--aplicar',
-      '--projeto',
-      'loja',
-      '--destino',
-      worktree,
-    ]);
-    assert.equal(result.code, 2);
-    assert.match(result.stderr, /branch base "propagar"/);
-    writeConfig(root, project);
+  test('sem a configuração local explica como criá-la', () => {
+    const missing = join(
+      tmpdir(),
+      'nao-existe',
+      'propagar-docs.config.local.json',
+    );
+    assert.throws(() => loadConfig(missing), ConfigError);
+    const message = missingConfigMessage(missing);
+    assert.match(message, /propagar-docs\.config\.example\.json/);
+    assert.match(message, /propagar-docs\.config\.local\.json/);
   });
 
-  test('aplica troca, mesclagem, remoção, e a segunda execução não muda nada', () => {
-    const first = run(root, [
-      '--aplicar',
-      '--projeto',
-      'loja',
-      '--destino',
-      worktree,
-      '--json',
-    ]);
-    assert.equal(first.code, 0);
-    const read = (path) => readFileSync(join(worktree, `${A}${path}`), 'utf8');
-    assert.equal(read('antigo.md'), doc({ 5: 'versão dois' }));
-    assert.equal(read('formatado.md'), TABLE_V2);
-    assert.equal(read('formatado-atual.md'), TABLE_V2_FORMATTED);
-    assert.equal(
-      read('modificado.md'),
-      doc({ 2: 'linha 2 nova no _base', 18: 'linha 18 do projeto' }),
+  test('a configuração local é ignorada pelo Git e o exemplo é válido e fictício', () => {
+    const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
+    const ignore = readFileSync(join(repo, '.gitignore'), 'utf8');
+    assert.match(ignore, /^scripts\/propagar-docs\.config\.local\.json$/m);
+    const example = loadConfig(
+      join(repo, 'scripts/propagar-docs.config.example.json'),
     );
-    assert.equal(
-      read('deriva.md'),
-      doc({ 2: 'a2', 3: 'a3', 10: 'a10', 18: 'p18' }),
-    );
-    assert.equal(existsSync(join(worktree, `${A}apagado-formatado.md`)), false);
-    assert.equal(read('tres.md'), doc({ 2: 'c2', 18: 'p18' }));
-    assert.equal(read('conflito.md'), doc({ 3: 'linha 3 do projeto' }));
-    assert.equal(read('origem.md').startsWith('outro assunto'), true);
-    assert.equal(
-      read('apagado-modificado.md'),
-      doc({ 2: 'conteúdo do projeto' }),
-    );
-    assert.equal(read('angular_guia.md'), doc({ 1: 'cópia fora do grupo' }));
-    assert.equal(existsSync(join(worktree, `${A}apagado-antigo.md`)), false);
-    assert.equal(existsSync(join(worktree, `${A}ausente.md`)), false);
-    assert.equal(
-      readFileSync(join(worktree, '.agent/Plans/README.md'), 'utf8'),
-      'plano v1\n',
-    );
-    assert.equal(
-      readFileSync(join(worktree, '.agent/Tasks/README.md'), 'utf8'),
-      'tarefas do projeto\n',
-    );
-    assert.equal(
-      readFileSync(join(worktree, '.agent/Tasks/TEMPLATE_spec.md'), 'utf8'),
-      'modelo v2\n',
-    );
-    sh(worktree, 'add', '-A');
-    sh(worktree, 'commit', '-q', '-m', 'docs: propaga');
-    const second = run(root, [
-      '--aplicar',
-      '--projeto',
-      'loja',
-      '--destino',
-      worktree,
-      '--json',
-    ]);
-    assert.equal(second.code, 0);
-    assert.deepEqual(report(second).aplicados, []);
-    assert.equal(sh(worktree, 'status', '--porcelain'), '');
-  });
-
-  test('cria o ausente só quando o grupo do projeto pede', () => {
-    writeConfig(root, project, { criar: ['extra'] });
-    const files = byPath(report(run(root, ['--json'])));
-    assert.equal(files['System/extra.md'].acao, 'criar');
-    assert.equal(files['System/ausente.md'].acao, 'listar');
-    writeConfig(root, project);
+    assert.ok(example.projects.length >= 1);
+    for (const project of example.projects) {
+      assert.match(project.nome, /exemplo/);
+      assert.ok(project.branchesProtegidas.length >= 1);
+    }
   });
 });
 
@@ -555,6 +844,9 @@ describe('proteção e histórico', () => {
         '.codex/config.toml',
         '.claude/settings.json',
         'AGENTS.md',
+        '.agent/propagacao.json',
+        '.agent/System/model_hierarchy.md',
+        'MODELS.md',
         '.agent/System/bots/a.md',
         'docs/adr/0001-x.md',
       ]) {

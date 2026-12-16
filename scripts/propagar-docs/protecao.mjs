@@ -2,6 +2,9 @@ const TASK_TEMPLATE = /^\.agent\/Tasks\/TEMPLATE_[^/]+\.md$/;
 
 const ALWAYS_PROTECTED = [
   /(^|\/)project_profile\.md$/,
+  /^\.agent\/propagacao\.json$/,
+  /(^|\/)MODELS\.md$/,
+  /^\.agent\/System\/model_hierarchy\.md$/,
   /^\.agent\/Plans\//,
   /^\.agent\/System\/bots\//,
   /(^|\/)AGENTS\.md$/,

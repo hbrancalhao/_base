@@ -9,16 +9,19 @@ import {
   ApplyRefusedError,
   applyPlan,
   assertApplicable,
+  registerDocuments,
 } from './propagar-docs/aplicacao.mjs';
 import {
   buildProjectFilters,
   buildScope,
   ConfigError,
+  LOCAL_CONFIG_NAME,
   loadConfig,
 } from './propagar-docs/config.mjs';
 import {
   git,
   GitError,
+  isAncestor,
   readTree,
   resolveCommit,
 } from './propagar-docs/git.mjs';
@@ -27,20 +30,24 @@ import { planProject } from './propagar-docs/classificacao.mjs';
 import { formatProject, summarizeProject } from './propagar-docs/relatorio.mjs';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
-const DEFAULT_CONFIG = join(SCRIPT_DIR, 'propagar-docs.config.json');
+export const DEFAULT_CONFIG = join(SCRIPT_DIR, LOCAL_CONFIG_NAME);
+const APPLY_BASE_REF = 'origin/main';
 
 const HELP = `Uso: node scripts/propagar-docs.mjs [opções]
 
   --projeto <nome>     Só este projeto (padrão: todos da configuração)
   --aplicar            Grava na worktree de --destino (sem isso, só relata)
-  --destino <caminho>  Worktree do projeto onde aplicar (obrigatório com --aplicar)
+  --destino <caminho>  Worktree do projeto onde aplicar (obrigatório com --aplicar e --registrar)
+  --registrar <doc>    Registra a versão atual do _base para um documento com conflito resolvido
+                       à mão (repetível; exige --projeto e --destino)
   --json               Relatório em JSON
   --fetch              Roda "git fetch origin" no projeto antes de comparar (só relatório)
-  --ref <ref>          Ref do projeto a comparar (padrão: refRemota da configuração)
+  --ref <ref>          Ref do projeto a comparar (padrão: refRemota; não vale com --aplicar)
   --limite <0-1>       Semelhança mínima para tratar uma cópia como derivada do _base
-  --config <arquivo>   Configuração (padrão: scripts/propagar-docs.config.json)
+  --config <arquivo>   Configuração (padrão: scripts/propagar-docs.config.local.json)
   --base <caminho>     Repositório do _base (padrão: o deste script)
-  --ref-base <ref>     Ref do _base com os documentos (padrão: HEAD)
+  --ref-base <ref>     Ref do _base com os documentos (padrão: HEAD; com --aplicar, origin/main
+                       e só commits que ela contém)
 `;
 
 const OPTIONS = {
@@ -50,6 +57,7 @@ const OPTIONS = {
   json: { type: 'boolean' },
   fetch: { type: 'boolean' },
   ref: { type: 'string' },
+  registrar: { type: 'string', multiple: true },
   limite: { type: 'string' },
   config: { type: 'string' },
   base: { type: 'string' },
@@ -77,11 +85,18 @@ function selectProjects(config, name) {
 }
 
 function assertApplyOptions(options) {
-  if (!options.aplicar) return;
+  const writing = options.aplicar || options.registrar;
+  if (!writing) return;
+  if (options.aplicar && options.registrar) {
+    throw new UsageError('Use --aplicar ou --registrar, não os dois.');
+  }
   if (!options.projeto || !options.destino) {
     throw new UsageError(
-      '--aplicar exige --projeto e --destino (caminho da worktree).',
+      '--aplicar e --registrar exigem --projeto e --destino (caminho da worktree).',
     );
+  }
+  if (options.ref !== undefined) {
+    throw new UsageError('--ref não vale com --aplicar nem com --registrar.');
   }
 }
 
@@ -96,67 +111,104 @@ function processProject({ project, options, base, scope, config, threshold }) {
   const source = resolveSource(project, options);
   const refSha = resolveCommit(source.repo, source.ref);
   const tree = readTree(source.repo, refSha, config.roots);
-  const items = planProject({
+  const plan = planProject({
     base,
     project: { repo: source.repo, ref: refSha, tree },
     filters: buildProjectFilters(project, config.groups),
     isInScope: scope,
     threshold,
+    substitutes: config.substitutes,
   });
-  const applied = options.aplicar ? applyPlan(source.repo, items) : undefined;
+  const applied = options.aplicar
+    ? applyPlan(source.repo, plan.items, plan.registry)
+    : undefined;
   const mode = options.aplicar ? 'aplicado' : 'relatório';
   return summarizeProject({
     project,
     ref: source.ref,
     refSha,
     mode,
-    items,
+    plan,
     applied,
   });
+}
+
+function registerProject({ project, options, base }) {
+  const worktree = resolve(options.destino);
+  assertApplicable(project, worktree);
+  const applied = registerDocuments(worktree, options.registrar, base);
+  return { nome: project.nome, modo: 'registro', aplicados: applied };
 }
 
 function parseThreshold(options, config) {
   if (options.limite === undefined) return config.similarityThreshold;
   const value = Number(options.limite);
-  if (!(value >= 0 && value <= 1))
-    throw new UsageError('--limite deve estar entre 0 e 1.');
+  if (!/^\s*\d*\.?\d+\s*$/.test(options.limite) || value > 1) {
+    throw new UsageError('--limite deve ser um número entre 0 e 1.');
+  }
   return value;
+}
+
+function chooseBaseRef(repo, options) {
+  const writing = options.aplicar || options.registrar;
+  if (!writing) return { ref: options['ref-base'] ?? 'HEAD', sha: null };
+  const official = resolveOfficialBase(repo);
+  const ref = options['ref-base'] ?? APPLY_BASE_REF;
+  const sha = resolveCommit(repo, ref);
+  if (sha !== official && !isAncestor(repo, sha, official)) {
+    throw new ApplyRefusedError(
+      `O commit ${sha.slice(0, 8)} do _base não está em ${APPLY_BASE_REF}; só se aplica o que já foi integrado.`,
+    );
+  }
+  return { ref, sha };
+}
+
+function resolveOfficialBase(repo) {
+  try {
+    return resolveCommit(repo, APPLY_BASE_REF);
+  } catch {
+    throw new ApplyRefusedError(
+      `O _base não tem ${APPLY_BASE_REF}; rode "git fetch" nele antes de aplicar.`,
+    );
+  }
 }
 
 function loadBase(options, config) {
   const repo = realpathSync(
     options.base ? resolve(options.base) : resolve(SCRIPT_DIR, '..'),
   );
-  const ref = options['ref-base'] ?? 'HEAD';
-  const sha = resolveCommit(repo, ref);
+  const chosen = chooseBaseRef(repo, options);
+  const sha = chosen.sha ?? resolveCommit(repo, chosen.ref);
+  const isInScope = buildScope(config);
   const history = indexHistory({
     repo,
     ref: sha,
     roots: config.roots,
-    isInScope: buildScope(config),
+    isInScope,
   });
-  return { repo, ref, sha, ...history };
+  return { repo, ref: chosen.ref, sha, isInScope, ...history };
+}
+
+function runProject(context, project) {
+  const { options } = context;
+  try {
+    if (options.registrar) return registerProject({ project, ...context });
+    return processProject({ project, ...context });
+  } catch (error) {
+    if (options.aplicar || options.registrar || !(error instanceof GitError)) {
+      throw error;
+    }
+    return { nome: project.nome, erro: error.message };
+  }
 }
 
 function runProjects(options, config) {
   const base = loadBase(options, config);
   const threshold = parseThreshold(options, config);
-  const scope = buildScope(config);
-  const reports = selectProjects(config, options.projeto).map((project) => {
-    try {
-      return processProject({
-        project,
-        options,
-        base,
-        scope,
-        config,
-        threshold,
-      });
-    } catch (error) {
-      if (options.aplicar || !(error instanceof GitError)) throw error;
-      return { nome: project.nome, erro: error.message };
-    }
-  });
+  const context = { options, base, scope: base.isInScope, config, threshold };
+  const reports = selectProjects(config, options.projeto).map((project) =>
+    runProject(context, project),
+  );
   return {
     base: { ref: base.ref, sha: base.sha },
     limiteDeSemelhanca: threshold,
@@ -164,11 +216,20 @@ function runProjects(options, config) {
   };
 }
 
+function formatSection(report) {
+  if (report.erro) return `${report.nome}: ERRO ${report.erro}`;
+  if (report.modo === 'registro') {
+    const lines = report.aplicados.map(
+      (item) => `  - ${item.acao} ${item.caminho}`,
+    );
+    return [`${report.nome} (registro)`, ...lines].join('\n');
+  }
+  return formatProject(report);
+}
+
 function render(result, asJson) {
   if (asJson) return `${JSON.stringify(result, null, 2)}\n`;
-  const sections = result.projetos.map((report) =>
-    report.erro ? `${report.nome}: ERRO ${report.erro}` : formatProject(report),
-  );
+  const sections = result.projetos.map((report) => formatSection(report));
   const header = `_base @ ${result.base.sha.slice(0, 8)} | limite de semelhança ${result.limiteDeSemelhanca}`;
   return `${[header, ...sections].join('\n\n')}\n`;
 }

@@ -1,0 +1,68 @@
+{
+  "raizes": [
+    ".agent",
+    ".ruler/RULES.md",
+    ".claude/CLAUDE.md",
+    ".github/copilot-instructions.md",
+    ".claude/commands",
+    ".claude/skills",
+    ".claude/agents"
+  ],
+  "escopo": [
+    ".agent/**",
+    ".ruler/RULES.md",
+    ".claude/CLAUDE.md",
+    ".github/copilot-instructions.md",
+    ".claude/commands/**",
+    ".claude/skills/**",
+    ".claude/agents/**"
+  ],
+  "foraDoEscopo": [".agent/System/bots/**"],
+  "limiteDeSemelhanca": 0.6,
+  "grupos": {
+    "tudo": [".agent/**", ".ruler/**", ".claude/**", ".github/**"],
+    "angular": [
+      ".agent/System/angular_*.md",
+      ".agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md"
+    ],
+    "nest": [".agent/System/nestjs_reference.md"],
+    "nx": [
+      ".agent/System/nx_architecture_rules.md",
+      ".agent/System/libs_architecture_pattern.md"
+    ],
+    "primeng": [".agent/System/primeng_best_practices.md"],
+    "substitutos": [
+      ".agent/System/angular_guide.md",
+      ".agent/System/project_profile.template.md",
+      ".agent/System/playwright_e2e_nx.md"
+    ]
+  },
+  "substituicoes": {
+    ".agent/System/angular_full.md": [".agent/System/angular_guide.md"],
+    ".agent/Prompts/01_create_design_system.md": [
+      ".agent/Prompts/03_design_prototypes/01_design_system.md"
+    ],
+    ".agent/Prompts/02_create_components.md": [
+      ".agent/Prompts/03_design_prototypes/02_create_components.md"
+    ],
+    ".agent/Prompts/03_page_development.md": [
+      ".agent/Prompts/03_design_prototypes/03_page_development.md"
+    ]
+  },
+  "projetos": [
+    {
+      "nome": "app-exemplo",
+      "caminho": "~/Development/app-exemplo",
+      "refRemota": "origin/develop",
+      "branchesProtegidas": ["develop", "main"],
+      "criar": ["substitutos"]
+    },
+    {
+      "nome": "mobile-exemplo",
+      "caminho": "~/Development/mobile-exemplo",
+      "refRemota": "origin/main",
+      "branchesProtegidas": ["main"],
+      "excluir": ["angular", "nest", "nx", "primeng"]
+    }
+  ]
+}

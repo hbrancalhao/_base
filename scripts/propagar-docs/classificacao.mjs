@@ -1,8 +1,11 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { findReferrers, mergeFile, readBlobs } from './git.mjs';
+import { lockFrontmatter } from './frontmatter.mjs';
+import { mergeFile, readBlobs, readPathHistory } from './git.mjs';
 import { isProtected } from './protecao.mjs';
+import { analyzeReferences } from './auditoria.mjs';
+import { advanceRegistry, parseRegistry, REGISTRY_PATH } from './registro.mjs';
 import { normalizedDigest, similarity } from './texto.mjs';
 
 export const CLASS = {
@@ -30,10 +33,20 @@ export const DETAIL = {
   NOTHING_NEW: 'semNovidade',
   CONFLICT: 'conflito',
   DIFFERENT_ORIGIN: 'origemDiferente',
+  NO_ANCESTOR: 'semAncestral',
+  MISSING_SUBSTITUTE: 'substitutoAusente',
 };
 
 function entry(path, fileClass, action, extra = {}) {
   return { caminho: path, classe: fileClass, acao: action, ...extra };
+}
+
+function headBlobOf(path, context) {
+  return context.headTree.get(path).blob;
+}
+
+function advancing(item, path, context) {
+  return { ...item, registrar: true, blobAtual: headBlobOf(path, context) };
 }
 
 function mergeThreeWay(ours, base, theirs) {
@@ -50,6 +63,31 @@ function mergeThreeWay(ours, base, theirs) {
   }
 }
 
+function hasBinaryContent(...buffers) {
+  return buffers.some((buffer) => buffer.includes(0));
+}
+
+function withProjectLocks(projectBuffer, buffer) {
+  const locked = lockFrontmatter(projectBuffer, buffer);
+  return locked.failure ? buffer : locked.content;
+}
+
+/** Os campos travados vêm do projeto nas duas pontas, para que o valor do projeto nunca vire conflito. */
+function tryMerge(projectBuffer, ancestorBuffer, headBuffer) {
+  if (hasBinaryContent(projectBuffer, ancestorBuffer, headBuffer)) {
+    return { failure: 'arquivo binário' };
+  }
+  try {
+    return mergeThreeWay(
+      projectBuffer,
+      withProjectLocks(projectBuffer, ancestorBuffer),
+      withProjectLocks(projectBuffer, headBuffer),
+    );
+  } catch (error) {
+    return { failure: error.message };
+  }
+}
+
 /** Versão mais parecida; em empate vence a mais antiga, que expõe o conflito em vez de escondê-lo. */
 function pickClosestVersion(projectBuffer, versionBlobs, baseBlobs) {
   let best = { blob: null, score: -1 };
@@ -61,132 +99,205 @@ function pickClosestVersion(projectBuffer, versionBlobs, baseBlobs) {
 }
 
 /**
- * Ancestral da mesclagem: a versão anterior à atual mais parecida com o projeto.
- * A versão atual só serve de ancestral quando não há outra acima do limite,
- * porque mesclar contra ela nunca traz nada novo.
+ * Ancestral de confiança: o blob do registro de propagação ou, sem registro, o último blob
+ * daquele caminho no histórico do projeto que também existe no histórico do `_base`.
  */
-function chooseAncestor(path, projectBuffer, context) {
-  const { versions, baseBlobs, headTree, threshold } = context;
-  const headBlob = headTree.get(path).blob;
-  const older = [...versions.get(path)].filter((blob) => blob !== headBlob);
-  const best = pickClosestVersion(projectBuffer, older, baseBlobs);
-  if (best.score >= threshold) return best;
-  const head = {
-    blob: headBlob,
-    score: similarity(projectBuffer, baseBlobs.get(headBlob)),
-  };
-  if (head.score >= threshold) return head;
-  return { blob: null, score: Math.max(best.score, head.score) };
+function findTrustedAncestor(path, context) {
+  const known = context.versions.get(path);
+  const recorded = context.registry.get(path)?.blob;
+  if (recorded && known.has(recorded))
+    return { blob: recorded, origin: 'registro' };
+  const history = readPathHistory(
+    context.projectRepo,
+    context.projectRef,
+    path,
+  );
+  const found = history.find((blob) => known.has(blob));
+  return found ? { blob: found, origin: 'historico' } : null;
 }
 
-function hasBinaryContent(...buffers) {
-  return buffers.some((buffer) => buffer.includes(0));
-}
-
-function tryMerge(projectBuffer, ancestorBuffer, headBuffer) {
-  if (hasBinaryContent(projectBuffer, ancestorBuffer, headBuffer)) {
-    return { failure: 'arquivo binário' };
-  }
-  try {
-    return mergeThreeWay(projectBuffer, ancestorBuffer, headBuffer);
-  } catch (error) {
-    return { failure: error.message };
-  }
-}
-
-function conflictEntry(path, score, merged) {
-  const extra = {
-    detalhe: DETAIL.CONFLICT,
-    semelhanca: score,
-    conflitos: merged.conflicts ?? 0,
-  };
-  if (merged.failure) extra.motivo = merged.failure;
-  return entry(path, CLASS.MODIFIED, ACTION.LIST, extra);
-}
-
-function classifyModified(path, projectBuffer, headBuffer, context) {
-  const best = chooseAncestor(path, projectBuffer, context);
+function findAncestorBySimilarity(path, projectBuffer, context) {
+  const best = pickClosestVersion(
+    projectBuffer,
+    context.versions.get(path),
+    context.baseBlobs,
+  );
   const score = Number(best.score.toFixed(3));
-  if (best.blob === null) {
-    return entry(path, CLASS.MODIFIED, ACTION.LIST, {
-      detalhe: DETAIL.DIFFERENT_ORIGIN,
-      semelhanca: score,
-    });
-  }
-  const ancestor = context.baseBlobs.get(best.blob);
-  const merged = tryMerge(projectBuffer, ancestor, headBuffer);
-  if (merged.failure || merged.conflicts > 0)
-    return conflictEntry(path, score, merged);
-  const unchanged = merged.content.equals(projectBuffer);
+  if (best.score < context.threshold) return { kind: 'different', score };
+  if (best.blob === headBlobOf(path, context))
+    return { kind: 'noAncestor', score };
+  return { kind: 'ancestor', blob: best.blob, origin: 'semelhanca', score };
+}
+
+function conflictEntry(path, extra) {
+  return entry(path, CLASS.MODIFIED, ACTION.LIST, {
+    detalhe: DETAIL.CONFLICT,
+    ...extra,
+  });
+}
+
+function lockedContent(projectBuffer, content) {
+  const locked = lockFrontmatter(projectBuffer, content);
+  if (locked.failure) return { failure: `frontmatter: ${locked.failure}` };
+  return { content: locked.content };
+}
+
+function finishMerge(path, projectBuffer, merged, extra, context) {
+  const locked = lockedContent(projectBuffer, merged.content);
+  if (locked.failure)
+    return conflictEntry(path, { ...extra, motivo: locked.failure });
+  const unchanged = locked.content.equals(projectBuffer);
   const action = unchanged ? ACTION.NONE : ACTION.MERGE;
   const detail = unchanged ? DETAIL.NOTHING_NEW : DETAIL.MERGEABLE;
-  return {
-    ...entry(path, CLASS.MODIFIED, action, {
-      detalhe: detail,
-      semelhanca: score,
-    }),
-    content: merged.content,
-  };
+  const item = entry(path, CLASS.MODIFIED, action, {
+    detalhe: detail,
+    ...extra,
+  });
+  return advancing({ ...item, content: locked.content }, path, context);
 }
 
-function classifyDiffering(path, projectBuffer, context) {
-  const headBuffer = context.baseBlobs.get(context.headTree.get(path).blob);
-  const projectDigest = normalizedDigest(projectBuffer);
-  if (projectDigest === normalizedDigest(headBuffer)) {
-    return entry(path, CLASS.FORMAT_ONLY, ACTION.NONE, {
-      detalhe: 'equivalente ao _base atual',
+function classifyWithAncestor(path, projectBuffer, ancestor, context) {
+  const ancestorBuffer = context.baseBlobs.get(ancestor.blob);
+  const headBuffer = context.baseBlobs.get(headBlobOf(path, context));
+  const score = Number(similarity(projectBuffer, ancestorBuffer).toFixed(3));
+  const extra = { semelhanca: score, ancestral: ancestor.origin };
+  const merged = tryMerge(projectBuffer, ancestorBuffer, headBuffer);
+  if (merged.failure)
+    return conflictEntry(path, {
+      ...extra,
+      motivo: merged.failure,
+      conflitos: 0,
+    });
+  if (merged.conflicts > 0) {
+    const divergent = score < context.threshold;
+    return conflictEntry(path, {
+      ...extra,
+      conflitos: merged.conflicts,
+      ...(divergent && { muitoDivergente: true }),
     });
   }
-  const sameAfterFormatting = [...context.versions.get(path)].some(
-    (blob) => normalizedDigest(context.baseBlobs.get(blob)) === projectDigest,
-  );
-  if (sameAfterFormatting) {
-    return {
-      ...entry(path, CLASS.FORMAT_ONLY, ACTION.REPLACE),
-      content: headBuffer,
-    };
-  }
-  return classifyModified(path, projectBuffer, headBuffer, context);
+  return finishMerge(path, projectBuffer, merged, extra, context);
 }
 
-function classifyPresent(path, projectBlob, context) {
-  const headBlob = context.headTree.get(path).blob;
-  if (projectBlob === headBlob) return entry(path, CLASS.SAME, ACTION.NONE);
-  if (context.versions.get(path).has(projectBlob)) {
-    const content = context.baseBlobs.get(headBlob);
-    return { ...entry(path, CLASS.OLD_COPY, ACTION.REPLACE), content };
+function classifyModified(path, projectBuffer, context) {
+  const trusted = findTrustedAncestor(path, context);
+  if (trusted)
+    return classifyWithAncestor(path, projectBuffer, trusted, context);
+  const found = findAncestorBySimilarity(path, projectBuffer, context);
+  if (found.kind === 'different') {
+    return entry(path, CLASS.MODIFIED, ACTION.LIST, {
+      detalhe: DETAIL.DIFFERENT_ORIGIN,
+      semelhanca: found.score,
+    });
   }
-  return classifyDiffering(
+  if (found.kind === 'noAncestor') {
+    return entry(path, CLASS.MODIFIED, ACTION.LIST, {
+      detalhe: DETAIL.NO_ANCESTOR,
+      semelhanca: found.score,
+    });
+  }
+  return classifyWithAncestor(path, projectBuffer, found, context);
+}
+
+function replaceWithHead(path, fileClass, projectBuffer, context, extra = {}) {
+  const headBuffer = context.baseBlobs.get(headBlobOf(path, context));
+  const locked = lockedContent(projectBuffer, headBuffer);
+  if (locked.failure) {
+    return entry(path, fileClass, ACTION.LIST, {
+      detalhe: DETAIL.CONFLICT,
+      motivo: locked.failure,
+    });
+  }
+  const action = locked.content.equals(projectBuffer)
+    ? ACTION.NONE
+    : ACTION.REPLACE;
+  return advancing(
+    { ...entry(path, fileClass, action, extra), content: locked.content },
     path,
-    context.projectBlobs.get(projectBlob),
     context,
   );
 }
 
-function classifyMissing(path, context) {
-  const content = context.baseBlobs.get(context.headTree.get(path).blob);
-  if (!context.filters.creates(path))
-    return entry(path, CLASS.MISSING, ACTION.LIST);
-  return { ...entry(path, CLASS.MISSING, ACTION.CREATE), content };
+function classifyDiffering(path, projectBuffer, context) {
+  const headBuffer = context.baseBlobs.get(headBlobOf(path, context));
+  const projectDigest = normalizedDigest(projectBuffer);
+  if (projectDigest === normalizedDigest(headBuffer)) {
+    const item = entry(path, CLASS.FORMAT_ONLY, ACTION.NONE, {
+      detalhe: 'equivalente ao _base atual',
+    });
+    return advancing(item, path, context);
+  }
+  const sameAfterFormatting = [...context.versions.get(path)].some(
+    (blob) => normalizedDigest(context.baseBlobs.get(blob)) === projectDigest,
+  );
+  if (sameAfterFormatting)
+    return replaceWithHead(path, CLASS.FORMAT_ONLY, projectBuffer, context);
+  return classifyModified(path, projectBuffer, context);
 }
 
-function classifyDeleted(path, projectBlob, context) {
+function classifyPresent(path, projectBlob, context) {
+  const headBlob = headBlobOf(path, context);
+  if (projectBlob === headBlob)
+    return advancing(entry(path, CLASS.SAME, ACTION.NONE), path, context);
   const projectBuffer = context.projectBlobs.get(projectBlob);
-  const projectDigest = normalizedDigest(projectBuffer);
+  if (context.versions.get(path).has(projectBlob)) {
+    return replaceWithHead(path, CLASS.OLD_COPY, projectBuffer, context);
+  }
+  return classifyDiffering(path, projectBuffer, context);
+}
+
+function classifyMissing(path, context) {
+  const content = context.baseBlobs.get(headBlobOf(path, context));
+  if (!context.filters.creates(path))
+    return entry(path, CLASS.MISSING, ACTION.LIST);
+  const mode = context.headTree.get(path).mode;
+  return advancing(
+    { ...entry(path, CLASS.MISSING, ACTION.CREATE), content, mode },
+    path,
+    context,
+  );
+}
+
+function classifyUniversePath(path, context) {
+  const present = context.projectTree.get(path);
+  if (!context.filters.receives(path)) {
+    return entry(path, CLASS.OUT_OF_GROUP, ACTION.NONE, {
+      presenteNoProjeto: Boolean(present),
+    });
+  }
+  return present
+    ? classifyPresent(path, present.blob, context)
+    : classifyMissing(path, context);
+}
+
+function missingSubstitutes(path, context, available) {
+  const declared = context.substitutes[path] ?? [];
+  return declared.filter((substitute) => !available.has(substitute));
+}
+
+function classifyDeleted(path, projectBlob, context, available) {
+  const projectDigest = normalizedDigest(context.projectBlobs.get(projectBlob));
   const blobs = [...context.versions.get(path)];
   const identical = blobs.includes(projectBlob);
   const formatOnly = blobs.some(
     (blob) => normalizedDigest(context.baseBlobs.get(blob)) === projectDigest,
   );
-  const removable = identical || formatOnly;
-  const detail = removable
-    ? identical
-      ? 'cópia antiga'
-      : 'só formatação'
-    : 'alterado no projeto';
-  return entry(path, CLASS.DELETED, removable ? ACTION.REMOVE : ACTION.LIST, {
-    detalhe: detail,
-  });
+  if (!identical && !formatOnly)
+    return entry(path, CLASS.DELETED, ACTION.LIST, {
+      detalhe: 'alterado no projeto',
+    });
+  const missing = missingSubstitutes(path, context, available);
+  if (missing.length > 0) {
+    return entry(path, CLASS.DELETED, ACTION.LIST, {
+      detalhe: DETAIL.MISSING_SUBSTITUTE,
+      substitutosAusentes: missing,
+    });
+  }
+  const detail = identical ? 'cópia antiga' : 'só formatação';
+  return {
+    ...entry(path, CLASS.DELETED, ACTION.REMOVE, { detalhe: detail }),
+    desregistrar: true,
+  };
 }
 
 function listBlobsToRead({
@@ -198,18 +309,13 @@ function listBlobsToRead({
   filters,
 }) {
   const baseShas = [];
-  const projectShas = [];
+  const projectShas = [...projectTree.values()].map((file) => file.blob);
   for (const path of universe) {
-    const project = projectTree.get(path);
     baseShas.push(headTree.get(path).blob);
-    if (!filters.receives(path) || !project) continue;
-    projectShas.push(project.blob);
-    baseShas.push(...versions.get(path));
+    if (filters.receives(path) && projectTree.has(path))
+      baseShas.push(...versions.get(path));
   }
-  for (const path of deleted) {
-    projectShas.push(projectTree.get(path).blob);
-    baseShas.push(...versions.get(path));
-  }
+  for (const path of deleted) baseShas.push(...versions.get(path));
   return { baseShas, projectShas };
 }
 
@@ -221,47 +327,41 @@ function findDeleted({ versions, headTree, projectTree, isInScope }) {
 
 function finalize(item) {
   if (!isProtected(item.caminho)) return item;
-  if (item.acao === ACTION.NONE) return { ...item, protegido: true };
+  if (item.acao === ACTION.NONE)
+    return {
+      ...item,
+      protegido: true,
+      registrar: undefined,
+      desregistrar: undefined,
+    };
   const rest = {
     ...item,
     protegido: true,
     acao: ACTION.PROTECTED,
     acaoOriginal: item.acao,
   };
-  delete rest.content;
+  for (const field of ['content', 'registrar', 'desregistrar'])
+    delete rest[field];
   return { ...rest, detalhe: undefined, detalheOriginal: item.detalhe };
 }
 
-function withReferrers(items, context) {
-  const removed = new Set(
+function createdPaths(items) {
+  return new Set(
     items
-      .filter((item) => item.classe === CLASS.DELETED)
+      .filter((item) => item.acao === ACTION.CREATE)
       .map((item) => item.caminho),
   );
-  return items.map((item) => {
-    if (item.classe !== CLASS.DELETED) return item;
-    const name = item.caminho.split('/').pop();
-    const references = findReferrers(
-      context.projectRepo,
-      context.projectRef,
-      name,
-      removed,
-    );
-    return { ...item, referencias: references };
-  });
 }
 
-/**
- * Classifica cada documento do `_base` contra a cópia do projeto e devolve o plano.
- * Lê só objetos do Git: `projectRef` em `projectRepo`, nunca arquivos do checkout.
- */
-export function planProject({ base, project, filters, isInScope, threshold }) {
-  const universe = [...base.headTree.keys()].filter(isInScope).sort();
-  const deleted = findDeleted({
-    ...base,
-    projectTree: project.tree,
-    isInScope,
-  }).sort();
+function buildContext({
+  base,
+  project,
+  filters,
+  threshold,
+  substitutes,
+  universe,
+  deleted,
+}) {
   const wanted = listBlobsToRead({
     universe,
     ...base,
@@ -269,34 +369,61 @@ export function planProject({ base, project, filters, isInScope, threshold }) {
     deleted,
     filters,
   });
-  const context = {
+  const projectBlobs = readBlobs(project.repo, wanted.projectShas);
+  const registryFile = project.tree.get(REGISTRY_PATH);
+  return {
     ...base,
     filters,
     threshold,
+    substitutes,
+    projectTree: project.tree,
     projectRepo: project.repo,
     projectRef: project.ref,
     baseBlobs: readBlobs(base.repo, wanted.baseShas),
-    projectBlobs: readBlobs(project.repo, wanted.projectShas),
+    projectBlobs,
+    registry: registryFile
+      ? parseRegistry(projectBlobs.get(registryFile.blob))
+      : new Map(),
   };
-  const items = [
-    ...universe.map((path) =>
-      classifyUniversePath(path, project.tree, context),
-    ),
-    ...deleted.map((path) =>
-      classifyDeleted(path, project.tree.get(path).blob, context),
-    ),
-  ];
-  return withReferrers(items.map(finalize), context);
 }
 
-function classifyUniversePath(path, projectTree, context) {
-  const present = projectTree.get(path);
-  if (!context.filters.receives(path)) {
-    return entry(path, CLASS.OUT_OF_GROUP, ACTION.NONE, {
-      presenteNoProjeto: Boolean(present),
-    });
-  }
-  return present
-    ? classifyPresent(path, present.blob, context)
-    : classifyMissing(path, context);
+/**
+ * Classifica cada documento do `_base` contra a cópia do projeto e devolve o plano.
+ * Lê só objetos do Git: `project.ref` em `project.repo`, nunca arquivos do checkout.
+ */
+export function planProject({
+  base,
+  project,
+  filters,
+  isInScope,
+  threshold,
+  substitutes = {},
+}) {
+  const universe = [...base.headTree.keys()].filter(isInScope).sort();
+  const deleted = findDeleted({
+    ...base,
+    projectTree: project.tree,
+    isInScope,
+  }).sort();
+  const context = buildContext({
+    base,
+    project,
+    filters,
+    threshold,
+    substitutes,
+    universe,
+    deleted,
+  });
+  const present = universe.map((path) => classifyUniversePath(path, context));
+  const available = new Set([...project.tree.keys(), ...createdPaths(present)]);
+  const removed = deleted.map((path) =>
+    classifyDeleted(path, project.tree.get(path).blob, context, available),
+  );
+  const items = [...present, ...removed].map(finalize);
+  const registry = {
+    antes: context.registry,
+    depois: advanceRegistry(context.registry, items, base.sha),
+  };
+  const audit = analyzeReferences(items, context);
+  return { items: audit.items, registry, referenciasQuebradas: audit.broken };
 }

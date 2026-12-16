@@ -1,9 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { globMatcher } from './texto.mjs';
 
 export const DEFAULT_SIMILARITY_THRESHOLD = 0.6;
+export const LOCAL_CONFIG_NAME = 'propagar-docs.config.local.json';
+export const EXAMPLE_CONFIG_NAME = 'propagar-docs.config.example.json';
 
 export class ConfigError extends Error {}
 
@@ -13,15 +15,28 @@ function expandHome(path) {
 
 function assertGroups(names, groups, owner) {
   for (const name of names) {
-    if (!groups[name])
+    if (!groups[name]) {
       throw new ConfigError(`Grupo desconhecido "${name}" em ${owner}`);
+    }
   }
 }
 
+function protectedBranches(raw) {
+  const list =
+    raw.branchesProtegidas ?? (raw.branchBase ? [raw.branchBase] : []);
+  if (!Array.isArray(list) || list.length === 0) {
+    throw new ConfigError(
+      `Projeto "${raw.nome}" precisa de "branchesProtegidas" (lista de branches).`,
+    );
+  }
+  return list;
+}
+
 function normalizeProject(raw, groups) {
-  for (const field of ['nome', 'caminho', 'refRemota', 'branchBase']) {
-    if (!raw[field])
+  for (const field of ['nome', 'caminho', 'refRemota']) {
+    if (!raw[field]) {
       throw new ConfigError(`Projeto sem "${field}": ${JSON.stringify(raw)}`);
+    }
   }
   const project = {
     incluir: ['tudo'],
@@ -29,6 +44,7 @@ function normalizeProject(raw, groups) {
     criar: [],
     ...raw,
     caminho: expandHome(raw.caminho),
+    branchesProtegidas: protectedBranches(raw),
   };
   for (const field of ['incluir', 'excluir', 'criar']) {
     assertGroups(project[field], groups, `${project.nome}.${field}`);
@@ -44,6 +60,7 @@ export function parseConfig(raw) {
     scope: raw.escopo ?? ['.agent/**'],
     outOfScope: raw.foraDoEscopo ?? [],
     groups,
+    substitutes: raw.substituicoes ?? {},
     similarityThreshold: raw.limiteDeSemelhanca ?? DEFAULT_SIMILARITY_THRESHOLD,
     projects: (raw.projetos ?? []).map((project) =>
       normalizeProject(project, groups),
@@ -51,7 +68,16 @@ export function parseConfig(raw) {
   };
 }
 
+export function missingConfigMessage(file) {
+  return [
+    `Configuração não encontrada: ${file}`,
+    `Copie scripts/${EXAMPLE_CONFIG_NAME} para scripts/${LOCAL_CONFIG_NAME} (ignorado pelo Git) e ajuste`,
+    'os projetos, ou passe outro arquivo com --config.',
+  ].join('\n');
+}
+
 export function loadConfig(file) {
+  if (!existsSync(file)) throw new ConfigError(missingConfigMessage(file));
   try {
     return parseConfig(JSON.parse(readFileSync(file, 'utf8')));
   } catch (error) {
@@ -61,8 +87,7 @@ export function loadConfig(file) {
 }
 
 function matchesAnyGroup(names, groups) {
-  const matcher = globMatcher(names.flatMap((name) => groups[name]));
-  return (path) => matcher(path);
+  return globMatcher(names.flatMap((name) => groups[name]));
 }
 
 export function buildScope(config) {
