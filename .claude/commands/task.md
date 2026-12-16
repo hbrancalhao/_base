@@ -50,8 +50,6 @@ Implementer falhou validação 2× → escale UM tier: re-spawne com `model: opu
 
 ### Fase 3: Review Gate (lead)
 
-Antes da revisão, spawne `qa-runner` passando a base (`base: [base]`, o mesmo valor da Fase 2): ele roda `npx nx affected -t lint test build --base=[base]` e reporta. `[base]` é o campo `base` do frontmatter da spec; no modo legado, sem esse campo, é a "Base das PRs" do `.agent/System/project_profile.md` (§3).
-
 Revise o diff você mesmo (`git diff HEAD~1`) contra `.agent/Prompts/_context/critical_rules.md`:
 
 - Diff ≤ ~300 linhas → revisão inline sua

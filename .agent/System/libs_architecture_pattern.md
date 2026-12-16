@@ -75,7 +75,7 @@ Agrupam libs relacionadas a uma área específica da aplicação frontend.
 ```
 libs/[escopo-aplicacao]/
 ├── data-access/         # Facades e serviços
-├── data-source/         # Fontes de dados backend (os DTOs com class-validator ficam em `domain/src/lib/dtos/` e implementam as interfaces do domain)
+├── data-source/         # Fontes de dados backend / DTOs com class-validator - sempre implementando as interfaces do domain
 ├── domain/              # DTOs, Interfaces, Enums
 ├── ui-components/      # Componentes UI (opcional)
 ├── utils/               # Utilitários (opcional)
@@ -100,7 +100,7 @@ Agrupam libs relacionadas a uma **entidade de negócio** do sistema.
 ```
 libs/[escopo-dominio]/
 ├── data-access/         # Frontend: Facades, Repositories
-├── data-source/         # Backend: Controllers, Services, Entities (os DTOs com class-validator ficam em `domain/src/lib/dtos/` e implementam as interfaces do domain)
+├── data-source/         # Backend: Controllers, Services, Entities, / DTOs com class-validator - sempre implementando as interfaces do domain
 ├── domain/              # Compartilhado: DTOs, Interfaces, Enums
 └── feature-[name]/      # (Opcional) Features específicas
 ```
@@ -138,7 +138,7 @@ libs/shared/
 | **Shell** | `shell` | Routing, bootstrap | feature, data-access, ui, util |
 | **Feature** | `feature-*` | Páginas, smart components | data-access, ui, util |
 | **Data-Access** | `data-access` | Facades, state, repositories | domain, util |
-| **Data-Source** | `data-source` | Backend services, controllers (os DTOs com class-validator ficam em `domain/src/lib/dtos/` e implementam as interfaces do domain) | domain, util |
+| **Data-Source** | `data-source` | Backend services, controllers, / DTOs com class-validator - sempre implementando as interfaces do domain | domain, util |
 | **Domain** | `domain` | DTOs, interfaces, enums | util (apenas) |
 | **UI** | `ui-*` | Componentes visuais puros | ui, util |
 | **Util** | `utils`, `util-*` | Funções puras, helpers | util (apenas) |

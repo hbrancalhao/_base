@@ -56,7 +56,7 @@ export interface INome {
   campo: tipo;
 }
 ```
-O `*.dto.ts` com decorators de `class-validator` fica em `domain/src/lib/dtos/` e só o backend o importa; o frontend consome só interfaces (regra 1 de `base_rules.md` e `interface-dto-architecture.md`).
+O `*.dto.ts` com decorators de `class-validator` pertence ao backend (`data-source`); o frontend consome só interfaces (regra 1 de `base_rules.md`).
 
 ### 2. [Ação - ex: Estender facade no data-access]
 
