@@ -7,6 +7,7 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -24,7 +25,9 @@ Object.assign(process.env, {
 });
 
 const { main } = await import('./propagar-docs.mjs');
-const { applyPlan } = await import('./propagar-docs/aplicacao.mjs');
+const { ApplyRefusedError, applyPlan } = await import(
+  './propagar-docs/aplicacao.mjs'
+);
 const { ProtectedPathError, isProtected } = await import(
   './propagar-docs/protecao.mjs'
 );
@@ -41,6 +44,7 @@ const TABLE =
   '# Guia\n\n| chave | valor |\n|---|---|\n| a | 1 |\n\nTexto do guia.\n';
 const TABLE_FORMATTED =
   '# Guia\n\n\n| chave  | valor |\n| ------ | ----- |\n| a      | 1     |\n\n\nTexto   do guia.  \n';
+const BINARY_V1 = doc().replace('linha 1 ', 'linha\0 1 ');
 const TABLE_V2 = `${TABLE}\nParágrafo novo.\n`;
 const TABLE_V2_FORMATTED = `${TABLE_FORMATTED}\n\nParágrafo   novo.\n`;
 
@@ -87,8 +91,11 @@ function buildBase(root) {
       [`${A}ausente.md`]: doc(),
       [`${A}extra.md`]: doc(),
       [`${A}angular_guia.md`]: doc(),
+      [`${A}deriva.md`]: doc(),
+      [`${A}binario.md`]: BINARY_V1,
       [`${A}apagado-antigo.md`]: doc({ 2: 'conteúdo antigo' }),
       [`${A}apagado-modificado.md`]: doc({ 2: 'conteúdo antigo' }),
+      [`${A}apagado-formatado.md`]: TABLE,
       '.agent/Plans/README.md': 'plano v1\n',
       '.agent/Tasks/README.md': 'tarefas v1\n',
       '.agent/Tasks/TEMPLATE_spec.md': 'modelo v1\n',
@@ -103,8 +110,11 @@ function buildBase(root) {
       [`${A}formatado.md`]: TABLE_V2,
       [`${A}modificado.md`]: doc({ 2: 'linha 2 nova no _base' }),
       [`${A}conflito.md`]: doc({ 3: 'linha 3 do _base' }),
+      [`${A}deriva.md`]: doc({ 2: 'a2', 3: 'a3', 10: 'a10' }),
+      [`${A}binario.md`]: BINARY_V1.replace('linha 3 ', 'linha 3 novo '),
       [`${A}apagado-antigo.md`]: null,
       [`${A}apagado-modificado.md`]: null,
+      [`${A}apagado-formatado.md`]: null,
       '.agent/Plans/README.md': 'plano v2\n',
       '.agent/Tasks/README.md': 'tarefas v2\n',
       '.agent/Tasks/TEMPLATE_spec.md': 'modelo v2\n',
@@ -131,8 +141,12 @@ function buildProject(root) {
         (_, i) => `outro assunto ${i}`,
       ).join('\n'),
       [`${A}angular_guia.md`]: doc({ 1: 'cópia fora do grupo' }),
+      [`${A}deriva.md`]: doc({ 2: 'a2', 3: 'a3', 18: 'p18' }),
+      [`${A}binario.md`]: BINARY_V1.replace('linha 4 ', 'linha 4 do projeto '),
       [`${A}apagado-antigo.md`]: doc({ 2: 'conteúdo antigo' }),
       [`${A}apagado-modificado.md`]: doc({ 2: 'conteúdo do projeto' }),
+      [`${A}apagado-formatado.md`]: TABLE_FORMATTED,
+      '.gitignore': '.agent/System/extra.md\n',
       [`${A}so-do-projeto.md`]: 'só aqui\n',
       [`${A}project_profile.md`]: 'perfil\n',
       '.agent/Plans/README.md': 'plano v1\n',
@@ -264,14 +278,38 @@ describe('propagar-docs', () => {
     assert.equal(removed.acao, 'remover');
     assert.deepEqual(removed.referencias, ['docs/leia.md']);
     assert.equal(kept.acao, 'listar');
+    const formatted = apagados.find((item) =>
+      item.caminho.endsWith('apagado-formatado.md'),
+    );
+    assert.deepEqual(
+      [formatted.acao, formatted.detalhe],
+      ['remover', 'só formatação'],
+    );
+  });
+
+  test('usa como ancestral a versão anterior, não a atual, e traz o que o _base mudou', () => {
+    const file = byPath(report(run(root, ['--json'])))['System/deriva.md'];
+    assert.deepEqual(
+      [file.classe, file.acao, file.detalhe],
+      ['modificado', 'mesclar', 'mesclavel'],
+    );
+  });
+
+  test('arquivo binário modificado vira conflito com motivo, sem derrubar o projeto', () => {
+    const result = report(run(root, ['--json']));
+    const conflict = result.conflitos.find((item) =>
+      item.caminho.endsWith('binario.md'),
+    );
+    assert.equal(conflict.motivo, 'arquivo binário');
+    assert.equal(result.erro, undefined);
   });
 
   test('lista o conflito sem tocar e separa "mesmo nome, origem diferente"', () => {
     const project1 = report(run(root, ['--json']));
-    assert.deepEqual(
-      project1.conflitos.map((item) => item.caminho),
-      [`${A}conflito.md`],
-    );
+    assert.deepEqual(project1.conflitos.map((item) => item.caminho).sort(), [
+      `${A}binario.md`,
+      `${A}conflito.md`,
+    ]);
     assert.deepEqual(
       project1.origemDiferente.map((item) => item.caminho),
       [`${A}origem.md`],
@@ -306,7 +344,7 @@ describe('propagar-docs', () => {
       'foraDoGrupo',
     ].reduce((acc, key) => acc + contagens[key], 0);
     assert.equal(sum, total);
-    assert.equal(total, 13);
+    assert.equal(total, 15);
   });
 
   test('recusa --aplicar sem --projeto e --destino', () => {
@@ -336,6 +374,68 @@ describe('propagar-docs', () => {
     ]);
     assert.equal(foreign.code, 2);
     assert.match(foreign.stderr, /não é uma worktree/);
+  });
+
+  test('recusa --destino que é subdiretório da worktree ou do checkout principal', () => {
+    for (const destino of [join(worktree, '.agent'), join(project, '.agent')]) {
+      const result = run(root, [
+        '--aplicar',
+        '--projeto',
+        'loja',
+        '--destino',
+        destino,
+      ]);
+      assert.equal(result.code, 2, destino);
+    }
+    assert.equal(sh(project, 'status', '--porcelain'), '');
+    assert.equal(sh(worktree, 'status', '--porcelain'), '');
+  });
+
+  test('recusa árvore com arquivo rastreado modificado', () => {
+    const file = join(worktree, `${A}igual.md`);
+    writeFileSync(file, 'alterado\n');
+    const result = run(root, [
+      '--aplicar',
+      '--projeto',
+      'loja',
+      '--destino',
+      worktree,
+    ]);
+    assert.equal(result.code, 2);
+    assert.match(result.stderr, /não está limpa/);
+    sh(worktree, 'checkout', '--', `${A}igual.md`);
+  });
+
+  test('o relatório ignora alterações soltas no checkout do projeto', () => {
+    const before = report(run(root, ['--json'])).arquivos;
+    writeFileSync(join(project, `${A}antigo.md`), 'rascunho local\n');
+    writeFileSync(join(project, `${A}novo-local.md`), 'novo\n');
+    const after = report(run(root, ['--json'])).arquivos;
+    sh(project, 'checkout', '--', `${A}antigo.md`);
+    rmSync(join(project, `${A}novo-local.md`));
+    assert.deepEqual(after, before);
+  });
+
+  test('recusa criar sobre arquivo existente e ignorado, sem gravar nada antes', () => {
+    writeConfig(root, project, { criar: ['extra'] });
+    const ignored = join(worktree, `${A}extra.md`);
+    writeFileSync(ignored, 'notas do projeto\n');
+    assert.equal(sh(worktree, 'status', '--porcelain'), '');
+    const result = run(root, [
+      '--aplicar',
+      '--projeto',
+      'loja',
+      '--destino',
+      worktree,
+    ]);
+    assert.equal(result.code, 2);
+    assert.match(result.stderr, /já existe/);
+    assert.equal(
+      readFileSync(join(worktree, `${A}antigo.md`), 'utf8'),
+      doc({ 5: 'versão um' }),
+    );
+    rmSync(ignored);
+    writeConfig(root, project);
   });
 
   test('recusa aplicar com a árvore suja e não grava nada', () => {
@@ -388,6 +488,11 @@ describe('propagar-docs', () => {
       read('modificado.md'),
       doc({ 2: 'linha 2 nova no _base', 18: 'linha 18 do projeto' }),
     );
+    assert.equal(
+      read('deriva.md'),
+      doc({ 2: 'a2', 3: 'a3', 10: 'a10', 18: 'p18' }),
+    );
+    assert.equal(existsSync(join(worktree, `${A}apagado-formatado.md`)), false);
     assert.equal(read('conflito.md'), doc({ 3: 'linha 3 do projeto' }));
     assert.equal(read('origem.md').startsWith('outro assunto'), true);
     assert.equal(
@@ -462,6 +567,26 @@ describe('proteção e histórico', () => {
         );
       }
       assert.equal(isProtected('.agent/Tasks/TEMPLATE_spec.md'), false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('recusa gravar através de link simbólico e criar sobre arquivo existente', () => {
+    const dir = realpathSync(
+      mkdtempSync(join(tmpdir(), 'propagar-docs-link-')),
+    );
+    try {
+      mkdirSync(join(dir, 'fora'));
+      mkdirSync(join(dir, '.agent'));
+      symlinkSync(join(dir, 'fora'), join(dir, '.agent/System'));
+      const create = {
+        caminho: '.agent/System/x.md',
+        acao: 'criar',
+        content: Buffer.from('x'),
+      };
+      assert.throws(() => applyPlan(dir, [create]), ApplyRefusedError);
+      assert.equal(existsSync(join(dir, 'fora/x.md')), false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

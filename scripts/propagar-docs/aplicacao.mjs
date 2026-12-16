@@ -1,4 +1,6 @@
 import {
+  existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   realpathSync,
@@ -21,20 +23,48 @@ function currentBranch(worktree) {
   }
 }
 
-function commonGitDir(repo) {
-  const dir = gitText(repo, ['rev-parse', '--git-common-dir']).trim();
+function gitPath(repo, option) {
+  const dir = gitText(repo, ['rev-parse', option]).trim();
   return realpathSync(resolve(repo, dir));
 }
 
+function realPathOrRefuse(path, description) {
+  try {
+    return realpathSync(path);
+  } catch {
+    throw new ApplyRefusedError(`${description} não existe: ${path}`);
+  }
+}
+
 function assertSameRepository(project, worktree) {
-  if (realpathSync(worktree) === realpathSync(project.caminho)) {
+  const projectRoot = realPathOrRefuse(project.caminho, 'Caminho do projeto');
+  if (realpathSync(worktree) === projectRoot) {
     throw new ApplyRefusedError(
       `Destino é o checkout principal de ${project.nome}; use uma worktree.`,
     );
   }
-  if (commonGitDir(worktree) !== commonGitDir(project.caminho)) {
+  if (
+    gitPath(worktree, '--git-common-dir') !==
+    gitPath(projectRoot, '--git-common-dir')
+  ) {
     throw new ApplyRefusedError(
       `Destino ${worktree} não é uma worktree de ${project.nome}.`,
+    );
+  }
+}
+
+function assertWorktreeRoot(worktree) {
+  const top = gitPath(worktree, '--show-toplevel');
+  if (top !== realpathSync(worktree)) {
+    throw new ApplyRefusedError(
+      `Destino não é a raiz da worktree (raiz: ${top}).`,
+    );
+  }
+  if (
+    gitPath(worktree, '--git-dir') === gitPath(worktree, '--git-common-dir')
+  ) {
+    throw new ApplyRefusedError(
+      'Destino é o checkout principal, não uma worktree.',
     );
   }
 }
@@ -47,6 +77,7 @@ export function assertApplicable(project, worktree) {
     );
   }
   assertSameRepository(project, worktree);
+  assertWorktreeRoot(worktree);
   const branch = currentBranch(worktree);
   if (!branch) throw new ApplyRefusedError('Destino sem branch (HEAD solto).');
   if (branch === project.branchBase) {
@@ -91,17 +122,37 @@ function remove(worktree, path) {
 
 const WRITING_ACTIONS = new Set([ACTION.REPLACE, ACTION.MERGE, ACTION.CREATE]);
 
+function assertNoSymlinkOnPath(root, path) {
+  let current = root;
+  for (const segment of path.split('/')) {
+    current = join(current, segment);
+    if (existsSync(current) && lstatSync(current).isSymbolicLink()) {
+      throw new ApplyRefusedError(`Link simbólico no caminho de ${path}.`);
+    }
+  }
+}
+
+function assertSafeTarget(root, item) {
+  assertWritable(item.caminho);
+  assertNoSymlinkOnPath(root, item.caminho);
+  if (item.acao === ACTION.CREATE && existsSync(join(root, item.caminho))) {
+    throw new ApplyRefusedError(
+      `${item.caminho} já existe no destino e não será sobrescrito.`,
+    );
+  }
+}
+
 /** Executa o plano na worktree. Não faz commit, push nem PR. */
 export function applyPlan(worktree, items) {
-  const applied = [];
-  for (const item of items) {
-    if (WRITING_ACTIONS.has(item.acao))
-      write(worktree, item.caminho, item.content);
-    else if (item.acao === ACTION.REMOVE) remove(worktree, item.caminho);
-    else continue;
-    applied.push({ caminho: item.caminho, acao: item.acao });
+  const acting = items.filter(
+    (item) => WRITING_ACTIONS.has(item.acao) || item.acao === ACTION.REMOVE,
+  );
+  acting.forEach((item) => assertSafeTarget(resolve(worktree), item));
+  for (const item of acting) {
+    if (item.acao === ACTION.REMOVE) remove(worktree, item.caminho);
+    else write(worktree, item.caminho, item.content);
   }
-  return applied;
+  return acting.map((item) => ({ caminho: item.caminho, acao: item.acao }));
 }
 
 export function listChangedFiles(worktree) {

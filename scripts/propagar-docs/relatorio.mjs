@@ -72,6 +72,7 @@ export function summarizeProject({
       'caminho',
       'conflitos',
       'semelhanca',
+      'motivo',
     ]),
     origemDiferente: pick(items, (i) => i.detalhe === DETAIL.DIFFERENT_ORIGIN, [
       'caminho',
@@ -128,7 +129,7 @@ function formatLists(report) {
       'conflitos de mesclagem',
       report.conflitos.map(
         (i) =>
-          `${i.caminho} (${i.conflitos} região(ões), semelhança ${i.semelhanca})`,
+          `${i.caminho} (${i.motivo ?? `${i.conflitos} região(ões)`}, semelhança ${i.semelhanca})`,
       ),
     ),
     ...formatList(

@@ -44,7 +44,9 @@ export function resolveCommit(repo, ref) {
 function parseTreeEntries(output) {
   const entries = new Map();
   for (const record of output.split('\0').filter(Boolean)) {
-    const [meta, path] = record.split('\t');
+    const tab = record.indexOf('\t');
+    const meta = record.slice(0, tab);
+    const path = record.slice(tab + 1);
     const [mode, type, blob] = meta.split(' ');
     if (type === 'blob') entries.set(path, { blob, mode });
   }
@@ -107,6 +109,8 @@ export function mergeFile(ours, base, theirs) {
 
 export function findReferrers(repo, ref, fileName, excludedPaths) {
   const result = run(repo, [
+    '-c',
+    'core.quotePath=false',
     'grep',
     '-l',
     '-I',

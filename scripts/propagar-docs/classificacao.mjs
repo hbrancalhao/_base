@@ -60,29 +60,63 @@ function pickClosestVersion(projectBuffer, versionBlobs, baseBlobs) {
   return best;
 }
 
+/**
+ * Ancestral da mesclagem: a versão anterior à atual mais parecida com o projeto.
+ * A versão atual só serve de ancestral quando não há outra acima do limite,
+ * porque mesclar contra ela nunca traz nada novo.
+ */
+function chooseAncestor(path, projectBuffer, context) {
+  const { versions, baseBlobs, headTree, threshold } = context;
+  const headBlob = headTree.get(path).blob;
+  const older = [...versions.get(path)].filter((blob) => blob !== headBlob);
+  const best = pickClosestVersion(projectBuffer, older, baseBlobs);
+  if (best.score >= threshold) return best;
+  const head = {
+    blob: headBlob,
+    score: similarity(projectBuffer, baseBlobs.get(headBlob)),
+  };
+  if (head.score >= threshold) return head;
+  return { blob: null, score: Math.max(best.score, head.score) };
+}
+
+function hasBinaryContent(...buffers) {
+  return buffers.some((buffer) => buffer.includes(0));
+}
+
+function tryMerge(projectBuffer, ancestorBuffer, headBuffer) {
+  if (hasBinaryContent(projectBuffer, ancestorBuffer, headBuffer)) {
+    return { failure: 'arquivo binário' };
+  }
+  try {
+    return mergeThreeWay(projectBuffer, ancestorBuffer, headBuffer);
+  } catch (error) {
+    return { failure: error.message };
+  }
+}
+
+function conflictEntry(path, score, merged) {
+  const extra = {
+    detalhe: DETAIL.CONFLICT,
+    semelhanca: score,
+    conflitos: merged.conflicts ?? 0,
+  };
+  if (merged.failure) extra.motivo = merged.failure;
+  return entry(path, CLASS.MODIFIED, ACTION.LIST, extra);
+}
+
 function classifyModified(path, projectBuffer, headBuffer, context) {
-  const { versions, baseBlobs, threshold } = context;
-  const best = pickClosestVersion(projectBuffer, versions.get(path), baseBlobs);
+  const best = chooseAncestor(path, projectBuffer, context);
   const score = Number(best.score.toFixed(3));
-  if (best.score < threshold) {
+  if (best.blob === null) {
     return entry(path, CLASS.MODIFIED, ACTION.LIST, {
       detalhe: DETAIL.DIFFERENT_ORIGIN,
       semelhanca: score,
     });
   }
-  const merged = mergeThreeWay(
-    projectBuffer,
-    baseBlobs.get(best.blob),
-    headBuffer,
-  );
-  if (merged.conflicts > 0) {
-    const extra = {
-      detalhe: DETAIL.CONFLICT,
-      semelhanca: score,
-      conflitos: merged.conflicts,
-    };
-    return entry(path, CLASS.MODIFIED, ACTION.LIST, extra);
-  }
+  const ancestor = context.baseBlobs.get(best.blob);
+  const merged = tryMerge(projectBuffer, ancestor, headBuffer);
+  if (merged.failure || merged.conflicts > 0)
+    return conflictEntry(path, score, merged);
   const unchanged = merged.content.equals(projectBuffer);
   const action = unchanged ? ACTION.NONE : ACTION.MERGE;
   const detail = unchanged ? DETAIL.NOTHING_NEW : DETAIL.MERGEABLE;

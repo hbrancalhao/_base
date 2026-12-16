@@ -42,7 +42,9 @@ node scripts/propagar-docs.mjs --projeto loja --aplicar --destino ~/worktrees/lo
 Sem `--aplicar`, o script só relata e compara o `_base` (`HEAD` do checkout em que o script está) com a ref
 remota do projeto (`refRemota`), sem ler os arquivos do checkout do projeto. Com `--aplicar`, o destino é uma
 worktree do projeto recebida em `--destino`: ela precisa estar limpa, em branch que não seja a `branchBase` e
-ser do mesmo repositório de `caminho`. A comparação usa o `HEAD` dessa worktree.
+ser do mesmo repositório de `caminho`. `--destino` tem de ser a raiz da worktree, nunca um subdiretório nem o
+checkout principal. Antes de gravar, o script recusa o plano inteiro se algum alvo tiver link simbólico no caminho
+ou se um documento a criar já existir (inclusive ignorado pelo Git). A comparação usa o `HEAD` dessa worktree.
 
 Cada documento de `.agent/` do `_base` (menos `System/bots/**`) cai em uma classe:
 
@@ -58,8 +60,14 @@ Cada documento de `.agent/` do `_base` (menos `System/bots/**`) cai em uma class
 | fora do grupo                | o grupo está em `excluir` do projeto                                                | nenhuma (lista os que o projeto já tem)                                                                                                |
 
 A semelhança é o coeficiente de Dice entre as linhas normalizadas do documento do projeto e de cada versão do
-histórico (incluindo a atual); em empate vale a versão mais antiga. O limite é `limiteDeSemelhanca` na
-configuração (padrão 0,6; `--limite` sobrescreve). O relatório imprime a semelhança de cada modificado.
+histórico. O ancestral da mesclagem é a versão anterior à atual mais parecida (em empate, a mais antiga, que
+expõe o conflito); a versão atual só entra quando nenhuma anterior passa do limite. O limite é
+`limiteDeSemelhanca` na configuração (padrão 0,6; `--limite` sobrescreve). O relatório imprime a semelhança de
+cada modificado. Arquivo binário ou mesclagem que falha vira conflito com `motivo`, sem interromper o projeto.
+
+"Só formatação" ignora todo espaço e quebra de linha, inclusive a indentação dentro de bloco de código. Uma
+correção do projeto que seja só de indentação, numa cópia que também é antiga, é trocada junto com ela. Confira
+o `git diff` da worktree antes do commit.
 
 O script nunca cria, troca, mescla nem remove `project_profile.md`, `Tasks/` fora dos modelos `TEMPLATE_*`,
 `Plans/`, ADRs, `.mcp.json`, `.codex/config.toml`, `settings*.json`, `AGENTS.md` e `System/bots/**`. A lista
