@@ -1,8 +1,23 @@
-const LOCKED_KEYS = ['model', 'effort', 'tools', 'permissionMode', 'hooks'];
-const KEY_LINE = /^([A-Za-z_][\w-]*):(?:\s|$)/;
+const LOCKED_KEYS = [
+  'model',
+  'effort',
+  'tools',
+  'allowed-tools',
+  'disallowedTools',
+  'permissionMode',
+  'hooks',
+];
+const KEY_LINE = /^["']?([A-Za-z_][\w-]*)["']?[ \t]*:(?:\s|$)/;
+const LOCKED_LINE = new RegExp(
+  `^[ \\t]*["']?(?:${LOCKED_KEYS.join('|')})["']?[ \\t]*:`,
+  'm',
+);
 
-function splitDocument(text) {
-  const match = /^---\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/.exec(text);
+function splitDocument(raw) {
+  const text = raw.replace(/^\uFEFF/, '');
+  const match = /^---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/.exec(
+    text,
+  );
   if (!match) return null;
   const block = (match[1] ?? '').replace(/\r/g, '');
   return { block, raw: match[0], rest: text.slice(match[0].length) };
@@ -45,11 +60,27 @@ function mergeLocked(newEntries, projectLocked) {
 }
 
 /**
- * Mantém o valor do projeto em `model`, `effort`, `tools`, `permissionMode` e `hooks`.
+ * Mantém o valor do projeto em `model`, `effort`, `tools` (e `allowed-tools`, `disallowedTools`),
+ * `permissionMode` e `hooks`. Uma chave que só o `_base` define não chega ao projeto que não a tem.
  * Devolve `{ content }` ou `{ failure }` quando o frontmatter não permite a troca segura.
  */
+function looksLikeUnreadableFrontmatter(text) {
+  const head = text.replace(/^\uFEFF/, '').trimStart();
+  return (
+    head.startsWith('---') &&
+    LOCKED_LINE.test(head.split('\n').slice(0, 60).join('\n'))
+  );
+}
+
 export function lockFrontmatter(projectBuffer, newBuffer) {
-  const project = splitDocument(projectBuffer.toString('utf8'));
+  const projectText = projectBuffer.toString('utf8');
+  const project = splitDocument(projectText);
+  if (!project && looksLikeUnreadableFrontmatter(projectText)) {
+    return {
+      failure:
+        'o frontmatter do projeto tem chaves travadas mas não pôde ser lido com segurança',
+    };
+  }
   const next = splitDocument(newBuffer.toString('utf8'));
   const projectLocked = project
     ? lockedEntries(groupEntries(project.block))

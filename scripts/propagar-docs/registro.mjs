@@ -1,16 +1,42 @@
 import { readFileSync } from 'node:fs';
+import { GitError } from './git.mjs';
 
 export const REGISTRY_PATH = '.agent/propagacao.json';
 const REGISTRY_VERSION = 1;
 
-/** Lê o registro (`caminho` para `{ blob, commit }`) de um buffer; formato inválido vira registro vazio. */
+export class RegistryError extends GitError {}
+
+function validEntry(entry) {
+  return (
+    entry !== null &&
+    typeof entry === 'object' &&
+    typeof entry.blob === 'string'
+  );
+}
+
+/** Lê o registro (`caminho` para `{ blob, commit }`); arquivo inválido é erro, nunca registro vazio. */
 export function parseRegistry(buffer) {
+  let parsed;
   try {
-    const parsed = JSON.parse(buffer.toString('utf8'));
-    return new Map(Object.entries(parsed.documentos ?? {}));
+    parsed = JSON.parse(buffer.toString('utf8'));
   } catch {
-    return new Map();
+    throw new RegistryError(
+      `${REGISTRY_PATH} não é um JSON válido; corrija-o antes de rodar.`,
+    );
   }
+  const docs = parsed?.documentos;
+  const ok =
+    parsed?.versao === REGISTRY_VERSION &&
+    docs !== null &&
+    typeof docs === 'object' &&
+    !Array.isArray(docs) &&
+    Object.values(docs).every(validEntry);
+  if (!ok) {
+    throw new RegistryError(
+      `${REGISTRY_PATH} tem formato inesperado (versão ${REGISTRY_VERSION}); corrija-o antes de rodar.`,
+    );
+  }
+  return new Map(Object.entries(docs));
 }
 
 export function serializeRegistry(entries) {
@@ -21,11 +47,14 @@ export function serializeRegistry(entries) {
 }
 
 export function readRegistryFile(file) {
+  let buffer;
   try {
-    return parseRegistry(readFileSync(file));
-  } catch {
-    return new Map();
+    buffer = readFileSync(file);
+  } catch (error) {
+    if (error.code === 'ENOENT') return new Map();
+    throw error;
   }
+  return parseRegistry(buffer);
 }
 
 /** Aplica ao registro as entradas que avançam e remove as dos documentos apagados. */

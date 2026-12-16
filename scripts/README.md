@@ -113,6 +113,11 @@ resolver um conflito à mão e commitar, `--registrar <caminho>` (repetível) gr
 recebida; ele recusa arquivo com marcador de conflito, caminho protegido e caminho fora do escopo.
 
 O que o projeto desfez depois de uma mesclagem não volta: o ancestral da execução seguinte já é a versão mesclada.
+O registro guarda a versão do `_base` recebida, não o que foi gravado: se você descartar uma mesclagem na worktree
+(`git checkout -- <doc>`) e commitar o `propagacao.json` junto, o `_base` daquele documento não volta sozinho;
+descarte o registro dele também. Um documento com entrada no registro que o projeto removeu não é recriado, mesmo
+em grupo `criar`: fica listado. Um `propagacao.json` inválido (JSON ou formato) interrompe a execução em vez de
+ser regravado do zero. `--registrar` também recusa documento de grupo que o projeto não recebe.
 
 ### Apagados, substitutos e referências
 
@@ -126,9 +131,14 @@ O que o projeto desfez depois de uma mesclagem não volta: o ancestral da execu�
 
 ### Campos do frontmatter que o projeto controla
 
-Nenhuma troca nem mesclagem altera `model`, `effort`, `tools`, `permissionMode` e `hooks` de um documento com
-frontmatter: o valor do projeto é mantido e o resto vem do `_base`. Quando isso é impossível (o documento novo não
-tem frontmatter e o projeto define esses campos), o documento é listado como conflito.
+Nenhuma troca nem mesclagem altera `model`, `effort`, `tools`, `allowed-tools`, `disallowedTools`,
+`permissionMode` e `hooks` de um documento com frontmatter: o valor do projeto é mantido e o resto vem do `_base`.
+A trava falha fechada: se o documento novo não tem frontmatter e o projeto define esses campos, ou se o frontmatter
+do projeto tem essas chaves mas não dá para lê-lo com segurança (por exemplo, linha em branco antes do `---`),
+o documento é listado como conflito e nada é gravado.
+
+Limites conhecidos: uma chave travada que o `_base` acrescenta não chega ao projeto que não a tinha (a ausência
+conta como valor do projeto), e a trava vale para qualquer documento do escopo que comece com `---`.
 
 ### Proteções
 

@@ -649,24 +649,29 @@ describe('frontmatter travado', () => {
     });
     apply(w);
     const text = read(w, FILE);
+    assert.equal(text.match(/^model:/gm).length, 1);
     assert.match(text, /model: sonnet/);
     assert.match(text, /effort: low/);
     assert.match(text, /tools: Read/);
+    assert.doesNotMatch(text, /fable|opus|xhigh/);
     assert.match(text, /description: v2/);
     assert.match(text, /corpo novo/);
   });
 
-  test('lista como conflito quando o documento novo não tem frontmatter e o projeto trava campos', () => {
-    const locked = lockFrontmatter(
-      Buffer.from(agent({ name: 'rev', model: 'opus' })),
-      Buffer.from('sem frontmatter\n'),
-    );
-    assert.match(locked.failure, /frontmatter/);
+  test('lista como conflito, no plano, quando o documento novo não tem frontmatter e o projeto trava campos', () => {
+    const w = world({
+      versions: [{ [FILE]: V1 }, { [FILE]: 'sem frontmatter\n' }],
+      project: { [FILE]: V1 },
+    });
+    const file = byPath(report(run(w, ['--json'])))['.claude/agents/rev.md'];
+    assert.deepEqual([file.acao, file.detalhe], ['listar', 'conflito']);
+    assert.match(file.motivo, /frontmatter/);
   });
 
-  test('não mexe quando os campos travados já coincidem', () => {
-    const same = Buffer.from(V2);
-    assert.equal(lockFrontmatter(Buffer.from(V2), same).content, same);
+  test('não mexe quando os campos travados coincidem, mesmo com o resto diferente', () => {
+    const mine = Buffer.from(V2.replace('description: v2', 'description: meu'));
+    const incoming = Buffer.from(V2);
+    assert.equal(lockFrontmatter(mine, incoming).content, incoming);
   });
 });
 
@@ -829,6 +834,155 @@ describe('opções e recusas', () => {
       assert.match(project.nome, /exemplo/);
       assert.ok(project.branchesProtegidas.length >= 1);
     }
+  });
+});
+
+describe('travas de segurança do registro e do frontmatter', () => {
+  const FILE = '.claude/agents/rev.md';
+  const V1 = agent(
+    { name: 'rev', description: 'v1', model: 'opus' },
+    'a\nb\nc\nd\ne\nf',
+  );
+  const V2 = agent(
+    { name: 'rev', description: 'v2', model: 'fable', tools: 'Read, Bash' },
+    'a\nb\nc\nd\ne\nf',
+  );
+
+  test('frontmatter do projeto que não dá para ler com segurança vira conflito e o arquivo não muda', () => {
+    for (const mine of [
+      `\uFEFF${agent({ name: 'rev', description: 'v1', model: 'opus' })}`,
+      `\n${agent({ name: 'rev', description: 'v1', model: 'opus' })}`,
+      `---\nname: rev\n"model" : opus\n--\ncorpo\n`,
+    ]) {
+      const locked = lockFrontmatter(Buffer.from(mine), Buffer.from(V2));
+      assert.ok(locked.failure || locked.content.toString().includes('opus'));
+    }
+    const w = world({
+      versions: [{ [FILE]: V1 }, { [FILE]: V2 }],
+      project: { [FILE]: `\n${V1}`.replace('model: opus', 'model : sonnet') },
+    });
+    const result = report(apply(w));
+    assert.equal(byPath(result)['.claude/agents/rev.md'].acao, 'listar');
+    assert.match(read(w, FILE), /model : sonnet/);
+    assert.doesNotMatch(read(w, FILE), /fable/);
+  });
+
+  test('mantém exatamente o frontmatter travado do projeto, com CRLF, hooks aninhado e allowed-tools', () => {
+    const mine = Buffer.from(
+      '---\r\nname: rev\r\ndescription: v1\r\nmodel: sonnet\r\nallowed-tools: Read\r\nhooks:\r\n  Stop:\r\n    - run: x\r\n---\r\ncorpo\r\n',
+    );
+    const incoming = Buffer.from(
+      '---\r\nname: rev\r\ndescription: v2\r\nmodel: fable\r\nallowed-tools: Bash\r\n---\r\ncorpo novo\r\n',
+    );
+    const { content } = lockFrontmatter(mine, incoming);
+    assert.equal(
+      content.toString(),
+      '---\r\nname: rev\r\ndescription: v2\r\nmodel: sonnet\r\nallowed-tools: Read\r\nhooks:\r\n  Stop:\r\n    - run: x\r\n---\r\ncorpo novo\r\n',
+    );
+  });
+
+  test('mantém os campos travados quando só o resto difere', () => {
+    const locked = lockFrontmatter(
+      Buffer.from(agent({ name: 'a', model: 'opus' }, 'um')),
+      Buffer.from(agent({ name: 'b', model: 'fable' }, 'dois')),
+    );
+    assert.equal(
+      locked.content.toString(),
+      agent({ name: 'b', model: 'opus' }, 'dois'),
+    );
+  });
+
+  test('registro inválido recusa --aplicar e vira erro do projeto no relatório', () => {
+    const w = world({
+      versions: [{ [`${A}d.md`]: doc() }],
+      project: { [`${A}d.md`]: doc(), [REGISTRY]: '{"versao":1,\n' },
+    });
+    const applied = apply(w);
+    assert.equal(applied.code, 2);
+    assert.match(applied.stderr, /propagacao\.json/);
+    const reported = run(w, ['--json']);
+    assert.equal(reported.code, 1);
+    assert.match(report(reported).erro, /propagacao\.json/);
+    assert.equal(read(w, REGISTRY), '{"versao":1,\n');
+  });
+
+  test('recusa gravar o registro através de link simbólico', () => {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), 'propagar-docs-reg-')));
+    roots.push(dir);
+    const outside = join(dir, 'fora.json');
+    mkdirSync(join(dir, 'wt/.agent'), { recursive: true });
+    symlinkSync(outside, join(dir, 'wt', REGISTRY));
+    const registry = {
+      antes: new Map(),
+      depois: new Map([[`${A}d.md`, { blob: 'x', commit: 'y' }]]),
+    };
+    assert.throws(
+      () => applyPlan(join(dir, 'wt'), [], registry),
+      ApplyRefusedError,
+    );
+    assert.equal(existsSync(outside), false);
+  });
+
+  test('registro versionado como link simbólico é recusado como inválido', () => {
+    const w = world({
+      versions: [{ [`${A}d.md`]: doc() }],
+      project: { [`${A}d.md`]: doc() },
+    });
+    mkdirSync(join(w.worktree, '.agent'), { recursive: true });
+    symlinkSync(join(w.root, 'fora.json'), join(w.worktree, REGISTRY));
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'link');
+    assert.equal(apply(w).code, 2);
+    assert.equal(existsSync(join(w.root, 'fora.json')), false);
+  });
+
+  test('--registrar recusa marcador parcial e grupo que o projeto não recebe, com a razão no stderr', () => {
+    const w = world({
+      versions: [{ [`${A}c.md`]: doc(), [`${A}angular_x.md`]: doc() }],
+      project: { [`${A}c.md`]: doc(), [`${A}angular_x.md`]: doc() },
+    });
+    saveInProject(w, { [`${A}c.md`]: 'a\n=======\nb\n>>>>>>> _base\n' });
+    const attempt = (path) =>
+      run(w, [
+        '--registrar',
+        path,
+        '--projeto',
+        'loja',
+        '--destino',
+        w.worktree,
+      ]);
+    const partial = attempt(`${A}c.md`);
+    assert.equal(partial.code, 2);
+    assert.match(partial.stderr, /marcador de conflito/);
+    const excluded = attempt(`${A}angular_x.md`);
+    assert.equal(excluded.code, 2);
+    assert.match(excluded.stderr, /não recebe/);
+    const withRef = run(w, [
+      '--registrar',
+      `${A}c.md`,
+      '--projeto',
+      'loja',
+      '--destino',
+      w.worktree,
+      '--ref',
+      'main',
+    ]);
+    assert.equal(withRef.code, 64);
+  });
+
+  test('não recria documento que o projeto removeu depois de recebê-lo', () => {
+    const w = world({
+      versions: [{ [`${A}extra.md`]: doc(), [`${A}d.md`]: doc() }],
+      project: { [`${A}extra.md`]: doc(), [`${A}d.md`]: doc() },
+    });
+    writeConfig(w, { excluir: ['angular'], criar: ['extra'] });
+    apply(w);
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'registro');
+    saveInProject(w, { [`${A}extra.md`]: null });
+    const result = report(apply(w));
+    assert.equal(byPath(result)['System/extra.md'].acao, 'listar');
+    assert.equal(existsSync(join(w.worktree, `${A}extra.md`)), false);
   });
 });
 

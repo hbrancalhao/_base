@@ -248,8 +248,11 @@ function classifyPresent(path, projectBlob, context) {
 
 function classifyMissing(path, context) {
   const content = context.baseBlobs.get(headBlobOf(path, context));
-  if (!context.filters.creates(path))
-    return entry(path, CLASS.MISSING, ACTION.LIST);
+  const removedByProject = context.registry.has(path);
+  if (!context.filters.creates(path) || removedByProject)
+    return entry(path, CLASS.MISSING, ACTION.LIST, {
+      ...(removedByProject && { detalhe: 'removido pelo projeto' }),
+    });
   const mode = context.headTree.get(path).mode;
   return advancing(
     { ...entry(path, CLASS.MISSING, ACTION.CREATE), content, mode },
@@ -414,12 +417,14 @@ export function planProject({
     universe,
     deleted,
   });
-  const present = universe.map((path) => classifyUniversePath(path, context));
+  const present = universe
+    .map((path) => classifyUniversePath(path, context))
+    .map(finalize);
   const available = new Set([...project.tree.keys(), ...createdPaths(present)]);
   const removed = deleted.map((path) =>
     classifyDeleted(path, project.tree.get(path).blob, context, available),
   );
-  const items = [...present, ...removed].map(finalize);
+  const items = [...present, ...removed.map(finalize)];
   const registry = {
     antes: context.registry,
     depois: advanceRegistry(context.registry, items, base.sha),

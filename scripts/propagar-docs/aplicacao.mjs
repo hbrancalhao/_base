@@ -157,6 +157,7 @@ function assertSafeTarget(root, item) {
 
 function writeRegistry(worktree, registry) {
   if (!registryChanged(registry.antes, registry.depois)) return [];
+  assertNoSymlinkOnPath(resolve(worktree), REGISTRY_PATH);
   const file = join(worktree, REGISTRY_PATH);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, serializeRegistry(registry.depois));
@@ -182,29 +183,36 @@ export function applyPlan(worktree, items, registry) {
     : applied;
 }
 
-const CONFLICT_START = /^<{7}(?: |$)/m;
-const CONFLICT_END = /^>{7}(?: |$)/m;
+const CONFLICT_MARKER = /^(?:<{7}|>{7})(?: |$)/m;
 
-function assertRegistrable(worktree, path, base) {
+function assertRegistrable(worktree, path, base, filters) {
   if (!base.headTree.has(path) || !base.isInScope(path)) {
     throw new ApplyRefusedError(`${path} não é um documento do _base.`);
   }
+  if (!filters.receives(path)) {
+    throw new ApplyRefusedError(
+      `${path} está em grupo que o projeto não recebe.`,
+    );
+  }
+  assertNoSymlinkOnPath(resolve(worktree), path);
   if (isProtected(path)) throw new ApplyRefusedError(`${path} é protegido.`);
   const file = join(worktree, path);
   if (!existsSync(file))
     throw new ApplyRefusedError(`${path} não existe no destino.`);
   const text = readFileSync(file, 'utf8');
-  if (CONFLICT_START.test(text) && CONFLICT_END.test(text)) {
+  if (CONFLICT_MARKER.test(text)) {
     throw new ApplyRefusedError(`${path} ainda tem marcador de conflito.`);
   }
 }
 
 /** Grava no registro a versão atual do `_base` para documentos cujo conflito foi resolvido à mão. */
-export function registerDocuments(worktree, paths, base) {
+export function registerDocuments(worktree, paths, base, filters) {
   const normalized = paths.map((path) =>
     path.split('\\').join('/').replace(/^\.\//, ''),
   );
-  normalized.forEach((path) => assertRegistrable(worktree, path, base));
+  normalized.forEach((path) =>
+    assertRegistrable(worktree, path, base, filters),
+  );
   const before = readRegistryFile(join(worktree, REGISTRY_PATH));
   const after = new Map(before);
   for (const path of normalized) {

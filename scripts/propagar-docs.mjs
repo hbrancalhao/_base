@@ -133,10 +133,11 @@ function processProject({ project, options, base, scope, config, threshold }) {
   });
 }
 
-function registerProject({ project, options, base }) {
+function registerProject({ project, options, base, config }) {
   const worktree = resolve(options.destino);
   assertApplicable(project, worktree);
-  const applied = registerDocuments(worktree, options.registrar, base);
+  const filters = buildProjectFilters(project, config.groups);
+  const applied = registerDocuments(worktree, options.registrar, base, filters);
   return { nome: project.nome, modo: 'registro', aplicados: applied };
 }
 
