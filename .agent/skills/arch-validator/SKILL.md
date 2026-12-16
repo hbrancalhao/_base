@@ -54,8 +54,10 @@ Before validating, consult:
 
 ```bash
 nx lint [project] --fix=false               # Check boundaries
-nx graph --focus=[project] --print          # Project dependencies as JSON
 nx show projects --affected --base=main     # Affected projects
+
+# The project, its dependencies and its dependents
+nx graph --focus=[project] --print | jq -c '.graph.dependencies | map_values(map(.target))'
 ```
 
 ## Deep Checks (from Architecture Knowledge Base)
