@@ -55,9 +55,9 @@ Before validating, consult:
 ## Commands
 
 ```bash
-nx lint [project] --fix=false   # Check boundaries
-nx graph --focus=[project]       # Visualize dependencies
-nx affected:graph --base=main    # Affected graph
+nx lint [project] --fix=false               # Check boundaries
+nx graph --focus=[project] --print          # Project dependencies as JSON
+nx show projects --affected --base=main     # Affected projects
 ```
 
 ## Deep Checks (from Architecture Knowledge Base)

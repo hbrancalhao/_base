@@ -13,6 +13,8 @@ Você é especialista em desenvolvimento de páginas Angular usando:
 
 **[SCREENSHOT OU FIGMA URL]**
 
+Se vier só o link do Figma, peça um screenshot da tela antes de começar.
+
 ---
 
 ## Workflow Obrigatório
