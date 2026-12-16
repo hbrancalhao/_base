@@ -1,0 +1,89 @@
+{
+  "raizes": [".agent"],
+  "escopo": [".agent/**"],
+  "foraDoEscopo": [".agent/System/bots/**"],
+  "limiteDeSemelhanca": 0.6,
+  "grupos": {
+    "tudo": [".agent/**"],
+    "angular": [
+      ".agent/System/angular_*.md",
+      ".agent/System/jest_reference.md",
+      ".agent/System/responsive_design_guide.md",
+      ".agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md",
+      ".agent/Agents/development/@frontend-developer.md",
+      ".agent/skills/pentest-web-angular/**",
+      ".agent/skills/migrate/**",
+      ".agent/skills/migration-assistant/**",
+      ".agent/skills/fix-imports/**",
+      ".agent/skills/import-fixer/**"
+    ],
+    "nest": [
+      ".agent/System/nestjs_reference.md",
+      ".agent/System/architecture-knowledge/13-BACKEND-PATTERNS.md",
+      ".agent/Agents/development/@backend-architect.md",
+      ".agent/skills/pentest-backend-nestjs/**"
+    ],
+    "nx": [
+      ".agent/System/nx_architecture_rules.md",
+      ".agent/System/libs_architecture_pattern.md",
+      ".agent/System/barrel_best_practices.md",
+      ".agent/System/playwright_e2e_nx.md",
+      ".agent/System/architecture-knowledge/10-MODULE-BOUNDARIES.md",
+      ".agent/System/architecture-knowledge/11-MONOREPO-ARCHITECTURE.md",
+      ".agent/Agents/automation/@nx-operator.md",
+      ".agent/Agents/quality/@arch-validator.md",
+      ".agent/skills/nx-operator/**",
+      ".agent/skills/arch-validator/**",
+      ".agent/skills/affected/**",
+      ".agent/skills/scaffold/**",
+      ".agent/skills/domain-scaffolder/**"
+    ],
+    "primeng": [
+      ".agent/System/primeng_best_practices.md",
+      ".agent/System/dark_mode_reference.md"
+    ],
+    "react-native": [
+      ".agent/System/react_native_best_practices.md",
+      ".agent/skills/pentest-mobile-react-native/**"
+    ]
+  },
+  "projetos": [
+    {
+      "nome": "juvis",
+      "caminho": "~/Development/juvis/juvis-monorepo",
+      "refRemota": "origin/main",
+      "branchBase": "main"
+    },
+    {
+      "nome": "salvae",
+      "caminho": "~/Development/salvae/salvae",
+      "refRemota": "origin/develop",
+      "branchBase": "develop"
+    },
+    {
+      "nome": "gdp-monorepo",
+      "caminho": "~/Development/guia/gdp-monorepo",
+      "refRemota": "origin/master",
+      "branchBase": "master"
+    },
+    {
+      "nome": "contabil",
+      "caminho": "~/Development/contabil/contabil",
+      "refRemota": "origin/master",
+      "branchBase": "master"
+    },
+    {
+      "nome": "marcenaria",
+      "caminho": "~/Development/marcenaria",
+      "refRemota": "origin/main",
+      "branchBase": "main"
+    },
+    {
+      "nome": "guia-mobile",
+      "caminho": "~/Development/guia/mobile",
+      "refRemota": "origin/main",
+      "branchBase": "main",
+      "excluir": ["angular", "nest", "nx", "primeng", "react-native"]
+    }
+  ]
+}

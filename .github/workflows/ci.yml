@@ -60,6 +60,8 @@ jobs:
         run: node tools/ci-gates/select.mjs preflight
       - name: Test gate policy
         run: node --test tools/ci-gates/summary.spec.mjs
+      - name: Test docs propagation script
+        run: node --test scripts/propagar-docs.spec.mjs
       - uses: ./.github/actions/install-dependencies
         id: dependencies
         if: steps.preflight.outputs.needs_install == 'true'
