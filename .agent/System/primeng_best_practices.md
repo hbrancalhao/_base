@@ -4,7 +4,7 @@
 > **Conferido em:** 2026-12-16, nos tipos instalados de `primeng` 21.1.10 e 22.1.6 (`types/*.d.ts`) e nas páginas de migração.
 > **Fontes:** [Migração v20](https://primeng.dev/migration/v20) · [Migração v21](https://primeng.dev/migration/v21) · [Migração v22](https://primeng.dev/migration/v22) · [Button](https://primeng.dev/button) · [InputText](https://primeng.dev/inputtext) · [Textarea](https://primeng.dev/textarea)
 
-Os exemplos usam componentes standalone (padrão do Angular desde a v19, sem `standalone: true`) e `ChangeDetectionStrategy` conforme [angular_best_practices.md](./angular_best_practices.md).
+Os exemplos usam componentes standalone (padrão do Angular desde a v19, sem `standalone: true`) e `ChangeDetectionStrategy` conforme [angular_guide.md](./angular_guide.md).
 
 ---
 
@@ -25,6 +25,8 @@ Não existem os elementos `p-inputtext`, `p-inputtextarea` nem `p-textarea`. O P
 ```
 
 A proibição de diretiva da seção 1.2 vale só onde existe componente equivalente e não depreciado. `pInputText` e `pTextarea` são a forma oficial e não contam como violação.
+
+**Exceção explícita: `p-button`.** Os tipos da v22 marcam `<p-button>` como `@deprecated` em favor de `[pButton]` (seção 3.4), mas o dono do repositório decidiu em 16/12/2026: "Manter p-button até haver data de remoção", inclusive na v22. Até essa data existir, use `p-button` nas duas versões; não troque por `pButton` por conta própria.
 
 ### 1.2 Componente no lugar de diretiva ou componente removido
 
@@ -72,14 +74,14 @@ Todos os seletores abaixo existem em `primeng` 21.1.10 e 22.1.6. Use sempre a fo
 
 ### 1.4 `class` no lugar de `styleClass`
 
-Nos componentes que usam o elemento host como contêiner, a `class` nativa substitui `styleClass`: select, datepicker, table, tag, checkbox, toggleswitch, iconfield, inputicon, inputnumber, card, toast, multiselect, autocomplete (lista não exaustiva; vale a marcação `@deprecated` nos tipos). Em `p-message` a v21 não marca depreciação, mas a v22 não tem `styleClass`: use `class`. A v21 marca `styleClass` como `@deprecated` nesses componentes; a v22 removeu a propriedade.
+Nos componentes que usam o elemento host como contêiner, a `class` nativa substitui `styleClass`: select, datepicker, table, tag, checkbox, toggleswitch, iconfield, inputicon, inputnumber, card, toast, multiselect, autocomplete (lista não exaustiva; vale a marcação `@deprecated` nos tipos). A v21 marca `styleClass` como `@deprecated` nesses componentes; a v22 removeu a propriedade. Em `p-message` a v21 não marca depreciação, mas a v22 não tem `styleClass`: use `class`.
 
 ```html
 <p-select [options]="items" class="w-full" />
 <p-iconfield class="w-full"><p-inputicon class="pi pi-search" /></p-iconfield>
 ```
 
-Exceções (sem depreciação nos tipos 21.1.10 e 22.1.6): `p-dialog`, `p-drawer`, `p-popover` e `p-inputmask` mantêm `styleClass`. Em `p-button` use `styleClass` ou a propriedade `fluid`:
+Exceções (sem `@deprecated` nos tipos 21.1.10 e 22.1.6): `p-dialog`, `p-drawer`, `p-popover`, `p-inputmask`, `p-menu`, `p-fieldset`, `p-confirmdialog`, `p-confirmpopup`, `p-contextmenu`, `p-breadcrumb` e `p-fileupload` mantêm `styleClass`. As duas listas não são exaustivas: antes de trocar `styleClass` por `class` em outro componente, procure `@deprecated` na propriedade em `node_modules/primeng/types/primeng-<componente>.d.ts` da versão instalada; sem a marcação, mantenha `styleClass`. Em `p-button` use `styleClass` ou a propriedade `fluid`:
 
 ```html
 <p-button label="Salvar" [fluid]="true" />
@@ -129,7 +131,7 @@ Tokens e superfícies vêm do preset do tema. Detalhes de modo escuro em [dark_m
 
 ### 3.1 Pré-requisito: licença
 
-A v22 é a primeira release sob o guarda-chuva PrimeUI e usa licença dupla (Community ou Commercial) com chave verificada offline. A edição Community exige, simultaneamente, menos de US$ 1 milhão de receita anual, menos de 5 desenvolvedores, menos de 10 funcionários e menos de US$ 3 milhões de investimento. Confirme o enquadramento e registre a chave no perfil do projeto antes de subir a major. Nunca grave a chave em documento versionado.
+A v22 é a primeira release sob o guarda-chuva PrimeUI e usa licença dupla (Community ou Commercial) com chave verificada offline. A edição Community exige, simultaneamente, menos de US$ 1 milhão de receita anual, menos de 5 desenvolvedores, menos de 10 funcionários e menos de US$ 3 milhões de investimento. Confirme o enquadramento antes de subir a major. O perfil do projeto (`project_profile.md`) registra só o tipo de licença (Community ou Commercial) e onde a chave fica guardada (por exemplo, o cofre de segredos ou a variável de ambiente do CI). A chave nunca vai para arquivo versionado: nem no perfil, nem em documento, nem em exemplo.
 
 ### 3.2 Removido (quebra a build)
 
@@ -145,7 +147,12 @@ A v22 é a primeira release sob o guarda-chuva PrimeUI e usa licença dupla (Com
 | `inputStyle` global | `inputVariant` |
 | `contextMenuSelectionMode="joint"` | `"separate"` |
 | `AutoComplete.minLength` | `minQueryLength` |
+| Entradas `text` e `escape` do `p-message` (tipos 22.1.6: os inputs são `severity`, `closable`, `icon`, `closeIcon`, `life`, `size`, `variant` e `motionOptions`) | mensagem como conteúdo projetado entre as tags (exemplo abaixo da tabela); vale nas duas versões |
 | `Table.responsiveLayout` | sem substituto (o padrão é `scroll`) |
+
+```html
+<p-message severity="error" class="w-full">{{ erro }}</p-message>
+```
 
 ### 3.3 Depreciado (remoção prevista para a v24)
 
@@ -168,7 +175,7 @@ Fonte: tabela de depreciações da [página de migração v22](https://primeng.d
 
 ### 3.4 `p-button` nos tipos da v22
 
-Nos tipos de `primeng` 22.1.6 a classe `Button` (`<p-button>`) traz `@deprecated Use the [pButton] directive instead`, e a página oficial do Button demonstra `<button pButton>`. A regra do repositório continua sendo `p-button`: o componente existe e funciona na 22.1.6. Não migre para `pButton` por conta própria; a decisão é do dono do repositório.
+Nos tipos de `primeng` 22.1.6 a classe `Button` (`<p-button>`) traz `@deprecated Use the [pButton] directive instead`, e a página oficial do Button demonstra `<button pButton>`. A regra do repositório continua sendo `p-button`: o componente existe e funciona na 22.1.6. Decisão do dono (16/12/2026): "Manter p-button até haver data de remoção", inclusive na v22. Quando a remoção ganhar data, a migração para `pButton` vira tarefa própria; até lá, não migre por conta própria.
 
 ### 3.5 Tamanho de fonte base
 

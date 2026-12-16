@@ -12,7 +12,7 @@ Write and refactor code following patterns and architecture rules.
 ## Required Reading
 
 - `.agent/System/typescript_clean_code.md`
-- `.agent/System/angular_best_practices.md`
+- `.agent/System/angular_guide.md`
 - `.agent/System/libs_architecture_pattern.md`
 - `.agent/System/primeng_best_practices.md`
 - `.agent/System/architecture-knowledge/03-USE-CASE-PATTERN.md` (execute() pattern)
@@ -115,4 +115,4 @@ import { UserDto } from '@project/user/domain';
 - Facade pattern for state management
 - Direct imports, not barrel imports
 - No `: any` types
-- OnPush change detection on components
+- OnPush change detection on components: declare it in Angular 21; in Angular 22 it is the default, so do not declare it

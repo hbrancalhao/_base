@@ -21,7 +21,7 @@ Before designing, read:
 - `.agent/System/primeng_best_practices.md`
 - `.agent/System/responsive_design_guide.md`
 - `.agent/System/dark_mode_reference.md`
-- `.agent/System/angular_best_practices.md`
+- `.agent/System/angular_guide.md`
 
 ---
 
@@ -227,7 +227,7 @@ template: `
 
 ```html
 @if (error(); as err) {
-  <p-message severity="error" [text]="err" class="w-full" />
+  <p-message severity="error" class="w-full">{{ err }}</p-message>
 }
 ```
 

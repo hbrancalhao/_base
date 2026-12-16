@@ -353,7 +353,8 @@ The project uses minimal hooks:
 
 | Hook | Trigger | Action |
 |------|---------|--------|
-| Pre-commit | `git commit` | Run `pnpm nx affected -t lint test build` |
+| Pre-commit (Git, Husky) | `git commit` | `pnpm exec lint-staged` (Prettier and ESLint on staged files) |
+| Pre-commit gate (Claude Code) | `git commit` run by the agent | `npx nx affected -t lint test build --base=HEAD~1` (`.claude/hooks/pre-commit-gate.sh`) |
 
 All other orchestration is done through the Task tool and sub-agents.
 

@@ -107,7 +107,7 @@ Before saving, verify:
 - Be PRECISE: "Adicionar metodo `loadTenants(): void` ao `TenantFacade` na linha apos `deleteTenant()`" — not "atualizar o facade"
 - Include TypeScript type signatures for all new methods/interfaces
 - Reference existing patterns: "Seguir padrao do `UserFacade.loadUsers()` em `libs/user/data-access/...`"
-- Use exact import paths (direct imports, not barrel): `import { TenantDto } from '@tenant/domain/dtos/tenant.dto'`
+- Use exact import paths (direct imports, not barrel): `import { ITenant } from '@tenant/domain/interfaces/tenant.interface'` (frontend consumes interfaces, never `*.dto.ts`; see `base_rules.md`, rule 1)
 - Keep instructions atomic: one action = one file change
 
 ## File Naming

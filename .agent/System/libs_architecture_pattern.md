@@ -2,7 +2,7 @@
 
 > **Aplica-se a:** Nx 22 e 24 (o `package.json` do projeto decide). Os geradores da seção 8 foram testados com `--dry-run` no Nx 22.3.3 e conferidos nos esquemas dos geradores do Nx 24.1.1.
 > **Conferido em:** 2026-12-16.
-> **Fontes:** [Nx: geradores de biblioteca JS](https://nx.dev/technologies/typescript/api/generators/library) · [Nx: biblioteca Angular](https://nx.dev/technologies/angular/api/generators/library) · [Nx: tags e fronteiras de módulo](https://nx.dev/docs/features/enforce-module-boundaries)
+> **Fontes:** [Nx: geradores de biblioteca JS](https://nx.dev/docs/technologies/typescript/generators) · [Nx: biblioteca Angular](https://nx.dev/docs/technologies/angular/generators) · [Nx: tags e fronteiras de módulo](https://nx.dev/docs/features/enforce-module-boundaries)
 
 ---
 
@@ -75,7 +75,7 @@ Agrupam libs relacionadas a uma área específica da aplicação frontend.
 ```
 libs/[escopo-aplicacao]/
 ├── data-access/         # Facades e serviços
-├── data-source/         # Fontes de dados backend / DTOs com class-validator - sempre implementando as interfaces do domain
+├── data-source/         # Fontes de dados backend (os DTOs com class-validator ficam em `domain/src/lib/dtos/` e implementam as interfaces do domain)
 ├── domain/              # DTOs, Interfaces, Enums
 ├── ui-components/      # Componentes UI (opcional)
 ├── utils/               # Utilitários (opcional)
@@ -100,7 +100,7 @@ Agrupam libs relacionadas a uma **entidade de negócio** do sistema.
 ```
 libs/[escopo-dominio]/
 ├── data-access/         # Frontend: Facades, Repositories
-├── data-source/         # Backend: Controllers, Services, Entities, / DTOs com class-validator - sempre implementando as interfaces do domain
+├── data-source/         # Backend: Controllers, Services, Entities (os DTOs com class-validator ficam em `domain/src/lib/dtos/` e implementam as interfaces do domain)
 ├── domain/              # Compartilhado: DTOs, Interfaces, Enums
 └── feature-[name]/      # (Opcional) Features específicas
 ```
@@ -138,7 +138,7 @@ libs/shared/
 | **Shell** | `shell` | Routing, bootstrap | feature, data-access, ui, util |
 | **Feature** | `feature-*` | Páginas, smart components | data-access, ui, util |
 | **Data-Access** | `data-access` | Facades, state, repositories | domain, util |
-| **Data-Source** | `data-source` | Backend services, controllers, / DTOs com class-validator - sempre implementando as interfaces do domain | domain, util |
+| **Data-Source** | `data-source` | Backend services, controllers (os DTOs com class-validator ficam em `domain/src/lib/dtos/` e implementam as interfaces do domain) | domain, util |
 | **Domain** | `domain` | DTOs, interfaces, enums | util (apenas) |
 | **UI** | `ui-*` | Componentes visuais puros | ui, util |
 | **Util** | `utils`, `util-*` | Funções puras, helpers | util (apenas) |
@@ -467,10 +467,10 @@ Cada lib deve ter tags em seu `project.json`:
 ### 8.1 Nova Feature
 
 ```bash
-pnpm nx g @nx/angular:library --directory=libs/[escopo]/feature-[name] --name=[escopo]-feature-[name] --unitTestRunner=jest --importPath=@project/[escopo]/feature-[name] --tags=type:feature,scope:[escopo]
+pnpm nx g @nx/angular:library --directory=libs/[escopo]/feature-[name] --name=[escopo]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[escopo]/feature-[name] --tags=type:feature,scope:[escopo]
 ```
 
-O nome não é posicional (`nx g @nx/angular:library feature-x --directory=...` falha com "Schema does not support positional arguments"); use `--directory` e `--name`. `--importPath` define o alias do `tsconfig.base.json`. Acrescente `--dry-run` para ver o que será criado.
+O nome não é posicional (`nx g @nx/angular:library feature-x --directory=...` falha com "Schema does not support positional arguments"); use `--directory` e `--name`. `--importPath` define o alias do `tsconfig.base.json`; o prefixo `@[projeto]` é marcador: copie o prefixo dos aliases do `tsconfig.base.json` do projeto. Acrescente `--dry-run` para ver o que será criado.
 
 - [ ] Adicionar tags: `scope:[escopo]`, `type:feature`
 - [ ] Criar facade local se necessário
@@ -480,11 +480,13 @@ O nome não é posicional (`nx g @nx/angular:library feature-x --directory=...` 
 ### 8.2 Novo Domínio (Entidade)
 
 ```bash
-# Criar as 3 libs padrão (as três com @nx/js: sem Angular nem Nest no gerador)
-pnpm nx g @nx/js:library --directory=libs/[entidade]/data-access --name=[entidade]-data-access --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@project/[entidade]/data-access --tags=type:data-access,scope:[entidade]
-pnpm nx g @nx/js:library --directory=libs/[entidade]/domain --name=[entidade]-domain --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@project/[entidade]/domain --tags=type:domain,scope:[entidade]
-pnpm nx g @nx/js:library --directory=libs/[entidade]/data-source --name=[entidade]-data-source --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@project/[entidade]/data-source --tags=type:data-source,scope:[entidade]
+# Criar as 3 libs padrão (data-access com @nx/angular; domain e data-source com @nx/js)
+pnpm nx g @nx/angular:library --directory=libs/[entidade]/data-access --name=[entidade]-data-access --unitTestRunner=jest --importPath=@[projeto]/[entidade]/data-access --tags=type:data-access,scope:[entidade]
+pnpm nx g @nx/js:library --directory=libs/[entidade]/domain --name=[entidade]-domain --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@[projeto]/[entidade]/domain --tags=type:domain,scope:[entidade]
+pnpm nx g @nx/js:library --directory=libs/[entidade]/data-source --name=[entidade]-data-source --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@[projeto]/[entidade]/data-source --tags=type:data-source,scope:[entidade]
 ```
+
+Feature e data-access usam `@nx/angular:library`. Testado numa worktree temporária (Nx 22.3.3, `jest`): com `@nx/js:library --minimal` o spec de componente (`TestBed`) e o de serviço com `inject()` falham em `nx test` com `TS2307: Cannot find module '@angular/core/testing'`; com `@nx/angular:library` os dois passam no mesmo workspace, com o Angular instalado; logo, a causa é a configuração de `ts-jest` e TypeScript que o `@nx/js:library` gera, e não a falta do pacote. Domain e data-source não importam Angular e seguem com `@nx/js:library`.
 
 `@nx/nest:library` também funciona (`--directory` e `--name`, testado no Nx 22), mas exige o plugin `@nx/nest` instalado; `@nx/js:library` não exige. Se o gerador criar targets inferidos num workspace que declara executores explícitos, rode-o com `NX_ADD_PLUGINS=false`.
 
@@ -496,7 +498,7 @@ pnpm nx g @nx/js:library --directory=libs/[entidade]/data-source --name=[entidad
 ### 8.3 Nova UI Lib
 
 ```bash
-pnpm nx g @nx/angular:library --directory=libs/shared/ui-[name] --name=shared-ui-[name] --unitTestRunner=jest --importPath=@project/shared/ui-[name] --tags=type:ui,scope:shared
+pnpm nx g @nx/angular:library --directory=libs/shared/ui-[name] --name=shared-ui-[name] --unitTestRunner=jest --importPath=@[projeto]/shared/ui-[name] --tags=type:ui,scope:shared
 ```
 
 - [ ] Adicionar tags: `scope:shared`, `type:ui`

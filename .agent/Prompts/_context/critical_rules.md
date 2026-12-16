@@ -32,4 +32,4 @@
 
 ### Validação (FE)
 - NUNCA usar `class-validator` / `class-transformer` no frontend
-- DTOs com validators apenas no backend (`data-source`)
+- DTOs com validators ficam em `domain/src/lib/dtos/` e só o backend os importa; o frontend usa interfaces

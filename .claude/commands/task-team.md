@@ -66,8 +66,11 @@ TaskCreate:
     ## Spec Completa
     [conteudo completo do SPEC_WORK_XXXX.md]
 
+    ## Base
+    [base] = campo `base` do frontmatter da spec (sem o campo: "Base das PRs" do project_profile.md §3)
+
     ## Finalizacao
-    1. npx nx affected -t lint test build --base=<base do frontmatter da spec> — tudo verde
+    1. npx nx affected -t lint test build --base=[base] — tudo verde
     2. Commit convencional: git add [arquivos] && git commit -m "feat(scope): WORK-XXXX descricao"
     3. TaskUpdate → completed; SPEC_WORK_XXXX.md frontmatter → status: done
   activeForm: "Implementing WORK-XXXX"

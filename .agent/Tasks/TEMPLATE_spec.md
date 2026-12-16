@@ -29,10 +29,10 @@ Siga as ações em ordem até o fim, sem pedir confirmação a cada passo. Pare 
 
 - [um arquivo ou assinatura citada na spec não existe]
 - [a ação exige alterar algo fora do escopo]
-- [o teste ou comando de aceite falha por causa que a spec não explica]
+- [o teste ou comando de aceite continua falhando por causa que a spec não explica, depois das 3 tentativas de correção do protocolo de validação do `implementer`]
 - [a ação é destrutiva ou irreversível]
 
-Terminou e conferiu os critérios de aceite: pare e relate. Não faça trabalho extra.
+Terminou e conferiu os critérios de aceite: faça o commit, atualize `status: done` no frontmatter e só então pare e relate. Não faça trabalho extra.
 
 ## Pre-condicoes
 
@@ -56,7 +56,7 @@ export interface INome {
   campo: tipo;
 }
 ```
-O `*.dto.ts` com decorators de `class-validator` pertence ao backend (`data-source`); o frontend consome só interfaces (regra 1 de `base_rules.md`).
+O `*.dto.ts` com decorators de `class-validator` fica em `domain/src/lib/dtos/` e só o backend o importa; o frontend consome só interfaces (regra 1 de `base_rules.md` e `interface-dto-architecture.md`).
 
 ### 2. [Ação - ex: Estender facade no data-access]
 
@@ -115,23 +115,23 @@ Cada critério é um comando com resultado esperado. No relato final, cite a sa�
 
 | # | Comando | Resultado esperado |
 |---|---------|--------------------|
-| 1 | `pnpm nx test <projeto>` | todos os testes passam, incluindo os N novos |
-| 2 | `pnpm nx lint <projeto>` | sem erros |
-| 3 | `pnpm nx build <projeto>` | build concluído |
+| 1 | `npx nx affected -t test --base=[base]` | todos os testes passam, incluindo os N novos |
+| 2 | `npx nx affected -t lint --base=[base]` | sem erros |
+| 3 | `npx nx affected -t build --base=[base]` | build concluído nos projetos que têm o alvo `build` (lib sem `build` não entra, ao contrário de `nx build <projeto>`, que falha) |
 
 ## Validacao
 
 ```bash
-pnpm nx affected -t lint test build --base=<base do frontmatter>
+npx nx affected -t lint test build --base=[base]
 ```
 
 ## Definition of Done
 
 - [ ] Todos os arquivos criados/modificados conforme listado
 - [ ] Testes unitários escritos e passando (>80% de cobertura)
-- [ ] `pnpm nx affected -t lint` passando
-- [ ] `pnpm nx affected -t test` passando
-- [ ] `pnpm nx affected -t build` passando
+- [ ] `npx nx affected -t lint --base=[base]` passando
+- [ ] `npx nx affected -t test --base=[base]` passando
+- [ ] `npx nx affected -t build --base=[base]` passando
 - [ ] Commit seguindo a convenção: `feat(scope): WORK-XXXX descrição`
 - [ ] Nenhum `throw new Error('TODO')` no codigo
 

@@ -6,6 +6,7 @@
 project: "@base/source"
 type: Nx Monorepo (pnpm)
 
+# O package.json do projeto decide a versão. Exemplos: Angular 21 ou 22, NestJS 11 ou 12, PrimeNG 21 ou 22.
 frontend: Angular 21+ (Standalone, Signals)
 backend: NestJS 11+
 ui: PrimeNG 21+

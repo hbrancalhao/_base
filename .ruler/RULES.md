@@ -336,7 +336,7 @@ Frontend (`type:data-access`, `type:feature`, `type:ui`, `type:app` — `apps/we
 
 → See `.agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md`
 
-→ Versions (21 and 22): `.agent/System/angular_best_practices.md`
+→ Versions (21 and 22): `.agent/System/angular_guide.md`
 
 ✅ Standalone components (the default: never write `standalone: true`), signals, `input()`/`output()`, `@if`/`@for`  
 ❌ NO NgModules, decorators, `*ngIf`/`*ngFor`, `ngClass`/`ngStyle`, `CommonModule`
@@ -537,7 +537,7 @@ Agrupam libs relacionadas a uma área específica da aplicação frontend.
 
 libs/[escopo-aplicacao]/
 ├── data-access/ # Facades e serviços
-├── data-source/ # Fontes de dados backend / DTOs com class-validator - sempre implementando as interfaces do domain
+├── data-source/ # Fontes de dados backend (os DTOs com class-validator ficam em `domain/src/lib/dtos/` e implementam as interfaces do domain)
 ├── domain/ # DTOs, Interfaces, Enums
 ├── ui-components/ # Componentes UI (opcional)
 ├── utils/ # Utilitários (opcional)
@@ -557,7 +557,7 @@ libs/[escopo-aplicacao]/
 | **Shell** | `shell` | Routing, bootstrap | feature, data-access, ui, util |
 | **Feature** | `feature-*` | Páginas, smart components | data-access, ui, util |
 | **Data-Access** | `data-access` | Facades, state, repositories | domain, util |
-| **Data-Source** | `data-source` | Backend services, controllers, / DTOs com class-validator - sempre implementando as interfaces do domain | domain, util |
+| **Data-Source** | `data-source` | Backend services, controllers (os DTOs com class-validator ficam em `domain/src/lib/dtos/` e implementam as interfaces do domain) | domain, util |
 | **Domain** | `domain` | DTOs, interfaces, enums | util (apenas) |
 | **UI** | `ui-*` | Componentes visuais puros | ui, util |
 | **Util** | `utils`, `util-*` | Funções puras, helpers | util (apenas) |
@@ -776,11 +776,12 @@ Cada lib deve ter tags em seu `project.json`:
 
 ## 8. Checklist para Criar Nova Lib
 
+O prefixo `@[projeto]` é marcador: copie o prefixo dos aliases do `tsconfig.base.json` do projeto.
+
 ### 8.1 Nova Feature
 
 ```bash
-# pnpm nx g @nx/angular:library --directory=libs/[escopo]/feature-[name] --name=[escopo]-feature-[name] --unitTestRunner=jest --importPath=@project/[escopo]/feature-[name] --tags=type:feature,scope:[escopo]
-pnpm nx g @nx/js:library --directory=libs/[escopo]/feature-[name] --bundler=none --linter=eslint --name=[escopo]-feature-[name] --unitTestRunner=jest --minimal=true --importPath=@project/[escopo]/feature-[name] --tags=type:feature,scope:[escopo]
+pnpm nx g @nx/angular:library --directory=libs/[escopo]/feature-[name] --name=[escopo]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[escopo]/feature-[name] --tags=type:feature,scope:[escopo]
 ```
 
 - [ ] Adicionar tags: `scope:[escopo]`, `type:feature`
@@ -793,11 +794,11 @@ pnpm nx g @nx/js:library --directory=libs/[escopo]/feature-[name] --bundler=none
 ```bash
 # Criar as 3 libs padrão
 
-pnpm nx g @nx/js:library --directory=libs/[entidade]/data-access --bundler=none --linter=eslint --name=[entidade]-data-access --unitTestRunner=jest --minimal=true --importPath=@project/[entidade]/data-access --tags=type:data-access,scope:[entidade]
+pnpm nx g @nx/angular:library --directory=libs/[entidade]/data-access --name=[entidade]-data-access --unitTestRunner=jest --importPath=@[projeto]/[entidade]/data-access --tags=type:data-access,scope:[entidade]
 
-pnpm nx g @nx/js:library --directory=libs/[entidade]/domain --bundler=none --linter=eslint --name=[entidade]-domain --unitTestRunner=jest --minimal=true --importPath=@project/[entidade]/domain --tags=type:domain,scope:[entidade]
+pnpm nx g @nx/js:library --directory=libs/[entidade]/domain --bundler=none --linter=eslint --name=[entidade]-domain --unitTestRunner=jest --minimal=true --importPath=@[projeto]/[entidade]/domain --tags=type:domain,scope:[entidade]
 
-pnpm nx g @nx/js:library --directory=libs/[entidade]/data-source --bundler=none --linter=eslint --name=[entidade]-data-source --unitTestRunner=jest --minimal=true --importPath=@project/[entidade]/data-source --tags=type:data-source,scope:[entidade]
+pnpm nx g @nx/js:library --directory=libs/[entidade]/data-source --bundler=none --linter=eslint --name=[entidade]-data-source --unitTestRunner=jest --minimal=true --importPath=@[projeto]/[entidade]/data-source --tags=type:data-source,scope:[entidade]
 ```
 
 - [ ] Criar DTOs e interfaces em domain
@@ -808,7 +809,7 @@ pnpm nx g @nx/js:library --directory=libs/[entidade]/data-source --bundler=none 
 ### 8.3 Nova UI Lib
 
 ```bash
-pnpm nx g @nx/angular:library --directory=libs/shared/ui-[name] --name=shared-ui-[name] --unitTestRunner=jest --importPath=@project/shared/ui-[name] --tags=type:ui,scope:shared
+pnpm nx g @nx/angular:library --directory=libs/shared/ui-[name] --name=shared-ui-[name] --unitTestRunner=jest --importPath=@[projeto]/shared/ui-[name] --tags=type:ui,scope:shared
 ```
 
 - [ ] Adicionar tags: `scope:shared`, `type:ui`
