@@ -109,10 +109,9 @@ export function mergeFile(ours, base, theirs) {
 
 export function findReferrers(repo, ref, fileName, excludedPaths) {
   const result = run(repo, [
-    '-c',
-    'core.quotePath=false',
     'grep',
     '-l',
+    '-z',
     '-I',
     '-F',
     '-e',
@@ -124,7 +123,7 @@ export function findReferrers(repo, ref, fileName, excludedPaths) {
   const prefix = `${ref}:`;
   return result.stdout
     .toString('utf8')
-    .split('\n')
+    .split('\0')
     .filter(Boolean)
     .map((line) => (line.startsWith(prefix) ? line.slice(prefix.length) : line))
     .filter((path) => !excludedPaths.has(path))

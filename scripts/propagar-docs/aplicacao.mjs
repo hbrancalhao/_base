@@ -1,5 +1,4 @@
 import {
-  existsSync,
   lstatSync,
   mkdirSync,
   readdirSync,
@@ -126,7 +125,7 @@ function assertNoSymlinkOnPath(root, path) {
   let current = root;
   for (const segment of path.split('/')) {
     current = join(current, segment);
-    if (existsSync(current) && lstatSync(current).isSymbolicLink()) {
+    if (lstatSync(current, { throwIfNoEntry: false })?.isSymbolicLink()) {
       throw new ApplyRefusedError(`Link simbólico no caminho de ${path}.`);
     }
   }
@@ -135,7 +134,11 @@ function assertNoSymlinkOnPath(root, path) {
 function assertSafeTarget(root, item) {
   assertWritable(item.caminho);
   assertNoSymlinkOnPath(root, item.caminho);
-  if (item.acao === ACTION.CREATE && existsSync(join(root, item.caminho))) {
+  const target = join(root, item.caminho);
+  if (
+    item.acao === ACTION.CREATE &&
+    lstatSync(target, { throwIfNoEntry: false })
+  ) {
     throw new ApplyRefusedError(
       `${item.caminho} já existe no destino e não será sobrescrito.`,
     );

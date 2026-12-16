@@ -592,6 +592,16 @@ describe('proteção e histórico', () => {
       };
       assert.throws(() => applyPlan(dir, [create]), ApplyRefusedError);
       assert.equal(existsSync(join(dir, 'fora/x.md')), false);
+      const dangling = join(dir, 'alvo-fora.md');
+      mkdirSync(join(dir, '.agent/Outro'), { recursive: true });
+      symlinkSync(dangling, join(dir, '.agent/Outro/y.md'));
+      const overwrite = {
+        caminho: '.agent/Outro/y.md',
+        acao: 'criar',
+        content: Buffer.from('y'),
+      };
+      assert.throws(() => applyPlan(dir, [overwrite]), ApplyRefusedError);
+      assert.equal(existsSync(dangling), false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
