@@ -1,15 +1,15 @@
 ---
 name: nx-playwright
-description: Como o Playwright roda num monorepo Nx (@nx/playwright) - targets inferidos, cache, e2e-ci atomizado, webServer, BASE_URL. Use ao avaliar o portão e2e ou executar specs em salvae, gdp, juvis, contabil, marcenaria ou _base.
+description: Como o Playwright roda num monorepo Nx (@nx/playwright) - targets inferidos, cache, e2e-ci atomizado, webServer, BASE_URL. Use ao avaliar o portão e2e ou executar specs em um workspace Nx.
 ---
 
 # Playwright em monorepo Nx
 
-Fonte: código do `@nx/playwright` 22.3.3 (lido em 2026-12-05, a doc do nx.dev não renderizou). Os repos estão em Nx 22.3.3 (_base, juvis, marcenaria), 22.7.x (salvae, contabil) e 23.2.1 (gdp). Para 22.7+ e 23.x, confira com `nx show project <proj> --json` antes de confiar nos nomes.
+Fonte: código do `@nx/playwright` 22.3.3. Leia a versão do Nx no `package.json` da revisão; se for outra, confira com `nx show project <proj> --json` antes de confiar nos nomes.
 
 ## Instalação
 
-- `nx add @nx/playwright` (ou `pnpm nx add` em salvae/contabil, que usam pnpm). Adiciona o plugin `@nx/playwright/plugin` no `nx.json`, com as opções `targetName` (padrão `e2e`) e `ciTargetName` (padrão `e2e-ci`).
+- `nx add @nx/playwright` (com o prefixo do gerenciador de pacotes do repositório). Adiciona o plugin `@nx/playwright/plugin` no `nx.json`, com as opções `targetName` (padrão `e2e`) e `ciTargetName` (padrão `e2e-ci`).
 - `nx g @nx/playwright:configuration --project=<proj> --webServerCommand="npx nx run <app>:serve" --webServerAddress=http://localhost:4200 [--directory=e2e] [--skipInstall]`
 - Também aceita `--ciWebServerCommand`, `--ciWebServerAddress`, `--js`, `--linter`, `--rootProject`, `--skipPackageJson` e `--skipFormat`.
 - Projeto antigo com executor `@nx/playwright:playwright`: `nx g @nx/playwright:convert-to-inferred [--project=x]`.
@@ -52,10 +52,12 @@ cd <projRoot> && PLAYWRIGHT_HTML_OPEN=never npx playwright test --debug=cli   # 
 npx playwright show-report dist/.playwright/<proj>/playwright-report
 ```
 
-## Regras do QA contra homologação (onde o Nx engana)
+## Regras do QA (onde o Nx engana)
 
-1. **Sempre `--skip-nx-cache`.** O `BASE_URL` não entra nos inputs do cache. Se o código não mudou, o Nx devolve o "passou" antigo mesmo que a homologação tenha mudado ou esteja fora do ar. Cache hit nunca é `QA ok`.
-2. **Não suba o webServer.** Contra a homologação, use `BASE_URL=<url-hml>`. Se o config tiver `webServer` com `dependsOn: serve`, rode com `--exclude-task-dependencies` ou direto pelo `npx playwright test` no `projectRoot`. Se não der para evitar o servidor local, o repo não passa no portão. Teste em localhost não é QA de homologação.
+O ambiente de teste é o do perfil do projeto (`.agent/System/project_profile.md` do repositório atendido, §7) e o do portão [e2e-gate](../e2e-gate/SKILL.md).
+
+1. **Sempre `--skip-nx-cache`.** O `BASE_URL` não entra nos inputs do cache. Se o código não mudou, o Nx devolve o "passou" antigo mesmo que o ambiente tenha mudado ou esteja fora do ar. Cache hit nunca é `QA ok`.
+2. **Saiba qual servidor o teste atinge.** Stack local: o `webServer` sobe a revisão, mas `reuseExistingServer: true` aproveita qualquer processo já na porta; confira que ele serve o SHA pedido. Ambiente remoto: use `BASE_URL=<url>` e não suba o webServer. Se o config tiver `webServer` com `dependsOn: serve`, rode com `--exclude-task-dependencies` ou direto pelo `npx playwright test` no `projectRoot`. Se não der para evitar o servidor local, o teste não vale para o ambiente remoto. Resultado em localhost nunca é relatado como teste do ambiente remoto.
 3. Escolha um navegador: `-- --project=chromium`. Os três navegadores do template triplicam o tempo do smoke.
 4. Marcador de smoke: `--grep @smoke` quando o repo marcar. Sem marcador, roda a suíte inteira.
 5. Intermitente: com `CI=1`, o preset já faz `retries: 2`. Um teste que passa só no retry sai como `flaky` no relatório. Use o `--reporter=json` para classificar.

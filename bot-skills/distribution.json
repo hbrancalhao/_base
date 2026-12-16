@@ -65,8 +65,8 @@
       "model-hierarchy",
       "owner-profile",
       "pipeline-idempotency",
+      "production-runbooks",
       "railway-logs",
-      "salvae-prod-runbooks",
       "self-learning",
       "stage-registry"
     ],
@@ -130,13 +130,6 @@
       "self-learning",
       "stage-registry",
       "status-board"
-    ],
-    "treinador": [
-      "bot-consultation",
-      "git-hooks",
-      "model-hierarchy",
-      "owner-profile",
-      "self-learning"
     ],
     "workspace-cleanup": [
       "bot-consultation",
@@ -247,9 +240,9 @@
       "bot-pipeline-contracts",
       "owner-profile",
       "pipeline-idempotency",
+      "production-runbooks",
       "railway-logs",
       "review-and-reports",
-      "salvae-prod-runbooks",
       "self-learning"
     ],
     "mobile-release": [
@@ -309,10 +302,6 @@
       "security-guardian",
       "self-learning",
       "status-board"
-    ],
-    "treinador": [
-      "owner-profile",
-      "self-learning"
     ],
     "workspace-cleanup": [
       "bot-pipeline-contracts",

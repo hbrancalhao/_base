@@ -85,12 +85,12 @@ Util ← (can be used at any level)
 **Example**:
 ```typescript
 // ✅ CORRECT
-import { MyTodosFeatureModule } from '@workflow/my-todos/feature-my-todos';
-import { ButtonComponent } from '@workflow/ui-components';
-import { DateUtil } from '@workflow/utils';
+import { MyTodosFeatureModule } from '@project/my-todos/feature-my-todos';
+import { ButtonComponent } from '@project/ui-components';
+import { DateUtil } from '@project/utils';
 
 // ❌ WRONG
-import { MyTodosApi } from '@workflow/my-todos/api'; // Skip data-access layer
+import { MyTodosApi } from '@project/my-todos/api'; // Skip data-access layer
 ```
 
 ---
@@ -112,13 +112,13 @@ import { MyTodosApi } from '@workflow/my-todos/api'; // Skip data-access layer
 **Example**:
 ```typescript
 // ✅ CORRECT
-import { MyTodosDataAccess } from '@workflow/my-todos/data-access';
-import { TodoListComponent } from '@workflow/ui-todo-list';
-import { formatDate } from '@workflow/utils';
+import { MyTodosDataAccess } from '@project/my-todos/data-access';
+import { TodoListComponent } from '@project/ui-todo-list';
+import { formatDate } from '@project/utils';
 
 // ❌ WRONG
-import { UserFeature } from '@workflow/users/feature-users'; // Cross-feature dependency
-import { TodosDomain } from '@workflow/my-todos/domain'; // Skip data-access layer
+import { UserFeature } from '@project/users/feature-users'; // Cross-feature dependency
+import { TodosDomain } from '@project/my-todos/domain'; // Skip data-access layer
 ```
 
 ---
@@ -139,12 +139,12 @@ import { TodosDomain } from '@workflow/my-todos/domain'; // Skip data-access lay
 **Example**:
 ```typescript
 // ✅ CORRECT
-import { TodosRepository } from '@workflow/my-todos/domain';
-import { HttpUtil } from '@workflow/utils';
+import { TodosRepository } from '@project/my-todos/domain';
+import { HttpUtil } from '@project/utils';
 
 // ❌ WRONG
-import { TodoListComponent } from '@workflow/ui-todo-list'; // UI in data-access
-import { MyTodosApi } from '@workflow/my-todos/api'; // Skip domain layer
+import { TodoListComponent } from '@project/ui-todo-list'; // UI in data-access
+import { MyTodosApi } from '@project/my-todos/api'; // Skip domain layer
 ```
 
 ---
@@ -165,11 +165,11 @@ import { MyTodosApi } from '@workflow/my-todos/api'; // Skip domain layer
 **Example**:
 ```typescript
 // ✅ CORRECT
-import { MyTodosApi } from '@workflow/my-todos/api';
-import { ValidationUtil } from '@workflow/utils';
+import { MyTodosApi } from '@project/my-todos/api';
+import { ValidationUtil } from '@project/utils';
 
 // ❌ WRONG
-import { MyTodosDataAccess } from '@workflow/my-todos/data-access'; // Wrong direction
+import { MyTodosDataAccess } from '@project/my-todos/data-access'; // Wrong direction
 ```
 
 ---
@@ -191,11 +191,11 @@ import { MyTodosDataAccess } from '@workflow/my-todos/data-access'; // Wrong dir
 **Example**:
 ```typescript
 // ✅ CORRECT
-import { IconComponent } from '@workflow/ui-icons';
-import { formatCurrency } from '@workflow/utils';
+import { IconComponent } from '@project/ui-icons';
+import { formatCurrency } from '@project/utils';
 
 // ❌ WRONG
-import { MyTodosDataAccess } from '@workflow/my-todos/data-access'; // UI should be dumb
+import { MyTodosDataAccess } from '@project/my-todos/data-access'; // UI should be dumb
 ```
 
 ---
@@ -212,10 +212,10 @@ import { MyTodosDataAccess } from '@workflow/my-todos/data-access'; // UI should
 **Example**:
 ```typescript
 // ✅ CORRECT
-import { DateUtil } from '@workflow/utils/date';
+import { DateUtil } from '@project/utils/date';
 
 // ❌ WRONG
-import { MyTodosApi } from '@workflow/my-todos/api'; // Utils should be pure
+import { MyTodosApi } from '@project/my-todos/api'; // Utils should be pure
 ```
 
 ---
@@ -232,10 +232,10 @@ import { MyTodosApi } from '@workflow/my-todos/api'; // Utils should be pure
 **Example**:
 ```typescript
 // ✅ CORRECT
-import { TodoDto } from '@workflow/my-todos/api'; // Same scope
+import { TodoDto } from '@project/my-todos/api'; // Same scope
 
 // ❌ WRONG
-import { UserApi } from '@workflow/users/api'; // Cross-scope dependency
+import { UserApi } from '@project/users/api'; // Cross-scope dependency
 ```
 
 ---
@@ -272,7 +272,7 @@ Components **must**:
 ```typescript
 // libs/my-todos/feature-my-todos-list/src/lib/my-todos-list.facade.ts
 import { Injectable, inject, signal, computed } from '@angular/core';
-import { MyTodosDataAccess } from '@workflow/my-todos/data-access';
+import { MyTodosDataAccess } from '@project/my-todos/data-access';
 
 @Injectable()
 export class MyTodosListFacade {
@@ -653,7 +653,7 @@ nx graph --focus=my-todos-feature-my-todos-list
 ### ❌ Violation 1: Feature depending on another Feature
 ```typescript
 // ❌ WRONG
-import { UserFeature } from '@workflow/users/feature-users';
+import { UserFeature } from '@project/users/feature-users';
 ```
 
 **Solution**: Extract shared logic to data-access or domain library

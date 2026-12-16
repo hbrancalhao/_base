@@ -97,7 +97,7 @@ ORDER BY a.safra, a.mob;
 - Faixas: 0 (em dia), 1–30, 31–60, 61–90, 91–180, >180/baixa, quitado.
 - Matriz: linhas = faixa em t, colunas = faixa em t+1, valores = % do saldo. Diagonal = permaneceu; acima = piorou; coluna "em dia" = cura.
 - Perda projetada ≈ produto dos rolls até a baixa; base para provisão por matriz.
-- Pré-pagamento e portabilidade (consignado) saem da carteira sem ser perda — trate como estado próprio, senão o roll fica otimista.
+- Pré-pagamento e portabilidade saem da carteira sem ser perda — trate como estado próprio, senão o roll fica otimista.
 
 **Indicadores de carteira em crescimento**: Over 90 sobre a carteira total cai artificialmente quando a originação acelera (denominador cresce antes do atraso aparecer). Use métricas por safra ou "lagged" (atraso de hoje ÷ carteira de N meses atrás).
 

@@ -106,11 +106,8 @@ Don't create PRD for:
 User Request → EnterPlanMode → Write Plan → ExitPlanMode
                                                   ↓
                                       ┌──────────────────────────────┐
-                                      │  Automatic Hooks:            │
-                                      │  1. plan-review.sh           │
-                                      │  2. workflow-orchestrator.sh │
-                                      │  3. plan-to-prd.sh           │
-                                      │  4. archive-plan.sh          │
+                                      │  Hook: plan-approved.mjs     │
+                                      │  points to the PRD to write  │
                                       └──────────────────────────────┘
                                                   ↓
                               ┌─────────────────────────────────────────┐
@@ -1123,7 +1120,7 @@ nx run-many --target=test --configuration=ci
 - [ ] Public API exported in `index.ts`
 - [ ] Complex functions have JSDoc comments
 - [ ] PRD status updated to ✅ Completed
-- [ ] `.agent/System/features_overview.md` updated (if applicable)
+- [ ] Affected docs in `.agent/` and their indexes updated (if applicable)
 
 ### Deployment
 - [ ] Builds successfully: `nx affected:build --base=main`
@@ -1158,12 +1155,6 @@ nx run-many --target=test --configuration=ci
 ### 📚 Templates (Orchestration Pipeline)
 - **TEMPLATE_dev_prd.md** - Template for developer PRDs (used by `prd-writer` agent). Contains YAML frontmatter, analysis sections, decision tables, and implementation strategy.
 - **TEMPLATE_spec.md** - Template for executable specs (used by `spec-writer` agent). Contains sequential actions, file lists, test requirements, and validation commands.
-- **templates_de_prompt.md** - Reusable prompt templates for common AI interactions (bug fixes, features, testing, refactoring, code review, design handoff).
-
-### 📚 Examples & Legacy Templates
-- **PRD-2026-01-001_user_management.md** - **COMPLETE EXAMPLE** of a fullstack feature PRD with all sections filled. Use as primary reference for new PRDs.
-- **PRD_CHECKLIST.md** - Quick validation checklist for AI agents to verify PRD completeness.
-- **EXAMPLE_fix_process_form_validation_bug.md** - Example of bug fix PRD with detailed investigation.
 
 ### ✅ Completed
 _(No PRDs completed yet)_
@@ -1172,8 +1163,7 @@ _(No PRDs completed yet)_
 _(No PRDs in development)_
 
 ### 🔜 Planned (Backlog)
-- **PRD-2026-01-001_user_management.md** - User management feature for admin panel
-- **PRD-2026-12-001_pr-quality-gate.md** - PR Quality Gate (select, grupos, gate, resumo, inspeção de artefatos, SAST, benchmarks, evals) para juvis, salvae e Fiscou — arquivado
+_(No PRDs planned)_
 
 ---
 

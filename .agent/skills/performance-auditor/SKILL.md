@@ -12,8 +12,8 @@ Audita riscos de performance introduzidos por código gerado por IA em monorepo 
 ## Required Reading
 
 Antes de auditar, consulte:
-- `.agent/System/project_architecture.md`
-- `.agent/System/angular_best_practices.md`
+- `.agent/System/libs_architecture_pattern.md`
+- `.agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md`
 - `.agent/System/nx_architecture_rules.md`
 
 ---

@@ -46,7 +46,7 @@ Test functionality end-to-end in a real browser using Chrome DevTools MCP.
 ## Best Practices
 
 ### Before Testing
-- Ensure dev server is running (`bun start`)
+- Ensure dev server is running (`pnpm start`)
 - Clear previous test state
 
 ### During Testing

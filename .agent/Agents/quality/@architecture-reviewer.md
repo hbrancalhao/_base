@@ -17,7 +17,7 @@
 ## Required Knowledge
 
 Antes de revisar, ler:
-- `.agent/System/project_architecture.md`
+- `.agent/System/libs_architecture_pattern.md`
 - `.agent/System/nx_architecture_rules.md`
 - `.agent/System/libs_architecture_pattern.md`
 - `.agent/System/architecture-knowledge/01-CLEAN-ARCHITECTURE.md`
@@ -42,8 +42,8 @@ Antes de revisar, ler:
 
 ```markdown
 @architecture-reviewer
-  task: Revisar arquitetura da feature simulator
-  scope: feature:simulator
+  task: Revisar arquitetura da feature checkout
+  scope: feature:checkout
   pillars: all
   output: Report com ADRs ausentes + gaps de DR
 ```

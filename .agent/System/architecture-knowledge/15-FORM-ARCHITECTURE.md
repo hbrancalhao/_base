@@ -243,7 +243,7 @@ class AccountContainer {
 
 ```typescript
 @Component({
-  selector: 'devmx-auto-save-button',
+  selector: 'app-auto-save-button',
   viewProviders: [{
     provide: ControlContainer,
     useFactory: () => inject(ControlContainer, { skipSelf: true }),
@@ -273,7 +273,7 @@ Componentes filhos acessam o formulario do pai:
 ```typescript
 // Componente filho
 @Component({
-  selector: 'devmx-user-profile',
+  selector: 'app-user-profile',
   viewProviders: [{
     provide: ControlContainer,
     useFactory: () => inject(ControlContainer, { skipSelf: true }),
@@ -292,7 +292,7 @@ export class UserProfileComponent {
 <!-- Template do pai -->
 <form [formGroup]="form">
   <!-- Componente filho acessa o form do pai -->
-  <devmx-user-profile />
+  <app-user-profile />
 </form>
 ```
 
@@ -349,23 +349,23 @@ export class CreateAlbumSheet extends SheetComponent<EditableAlbum> {
       <mat-list-item>
         <span>{{ ctrl.value.displayName }}</span>
         <button mat-icon-button (click)="form.contributors.removeAt(i)">
-          <devmx-icon name="trash" />
+          <app-icon name="trash" />
         </button>
       </mat-list-item>
     }
   </mat-list>
 
   <!-- Markdown editor com form binding -->
-  <devmx-markdown-toolbar>
-    <devmx-markdown-editor
+  <app-markdown-toolbar>
+    <app-markdown-editor
       label="Bio"
       formControlName="minibio"
       [maxRows]="64"
     />
-  </devmx-markdown-toolbar>
+  </app-markdown-toolbar>
 
   <!-- Submit -->
-  <devmx-auto-save-button [saving]="saving()" (autoSave)="onSubmit()" />
+  <app-auto-save-button [saving]="saving()" (autoSave)="onSubmit()" />
 </form>
 ```
 

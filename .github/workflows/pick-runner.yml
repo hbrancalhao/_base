@@ -32,11 +32,11 @@ jobs:
           TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
         run: |
           github='"ubuntu-latest"'
-          pc='["self-hosted","linux","ci-pc"]'
+          self_hosted='["self-hosted","linux","ci"]'
           pick() { echo "runner=$1" >> "$GITHUB_OUTPUT"; exit 0; }
 
           [[ "$HOSTED_ONLY" == true || "$OVERRIDE" == github ]] && pick "$github"
-          [[ "$OVERRIDE" == self-hosted ]] && pick "$pc"
+          [[ "$OVERRIDE" == self-hosted ]] && pick "$self_hosted"
           [[ -n "$TOKEN" ]] || pick "$github"
 
           for endpoint in "repos/$GITHUB_REPOSITORY" "orgs/$GITHUB_REPOSITORY_OWNER"; do
@@ -44,9 +44,9 @@ jobs:
               -H "Authorization: Bearer $TOKEN" \
               -H 'Accept: application/vnd.github+json' \
               "$GITHUB_API_URL/$endpoint/actions/runners?per_page=100") || continue
-            if jq -e 'any(.runners[]?; .status == "online" and any(.labels[]?; .name == "ci-pc"))' \
+            if jq -e 'any(.runners[]?; .status == "online" and any(.labels[]?; .name == "ci"))' \
               >/dev/null <<< "$response"; then
-              pick "$pc"
+              pick "$self_hosted"
             fi
           done
           pick "$github"

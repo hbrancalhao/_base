@@ -12,12 +12,12 @@ Mail `Release <repo> publicada` com PRs, SHA e horário do merge em produção. 
 
 ## 2. Métricas
 
-- Use as métricas definidas no blueprint do app em `reports/<app>/` (app = salvae, gdp ou juvis). O Fiscou não tem produção: esta skill não se aplica a ele; mapear as entities TypeORM do Fiscou é pedido de `app-data-insights`. Sem blueprint para a área tocada pela release, diga que não há métrica definida e pare; não invente métrica nova nesta skill (use `metric-design` em outro pedido).
+- Use as métricas definidas no blueprint do app em `reports/<app>/`. Projeto sem produção (perfil do projeto (`.agent/System/project_profile.md` do repositório atendido, §3 e §4): esta skill não se aplica; mapear o modelo de dados é pedido de `app-data-insights`. Sem blueprint para a área tocada pela release, diga que não há métrica definida e pare; não invente métrica nova nesta skill (use `metric-design` em outro pedido).
 - Prefira as métricas que as PRs da release tocam (tela, endpoint, fluxo). Inclua sempre as de guarda do app (conversão de pagamento, erros, login), se definidas.
 
 ## 3. Comparação
 
-- Janelas: 48 h antes e 48 h depois do merge, mesmo dia da semana quando der; registre fuso America/Sao_Paulo.
+- Janelas: 48 h antes e 48 h depois do merge, mesmo dia da semana quando der; registre o fuso usado nas duas.
 - Limiar explícito por métrica, escrito antes de olhar o resultado: padrão 10% de queda relativa em conversão e 20% de alta em taxa de erro, com volume mínimo de 100 eventos por janela. Abaixo do volume → "inconclusivo".
 - Aplique `analytical-pitfalls` (sazonalidade, campanha, mudança de denominador) antes de atribuir a queda à release.
 

@@ -1,6 +1,6 @@
 # Mobile React Native (Expo + Nx)
 
-Aplique também `dev-practices`. **Confira o `apps/mobile/package.json` antes de codar.** A doc de origem (dez/2025) descreve RN "bare" com Keychain, Context e `nx run-ios`, mas o gdp-monorepo real usa **Expo 57 / RN 0.86 / React 19**, `@nx/expo`, React Navigation 7, **TanStack Query 5**, **Zustand 5**, `expo-secure-store`, `expo-image` e `@expo/vector-icons`. Siga o que está instalado; não introduza lib equivalente (Keychain, MMKV, Redux) sem combinar.
+Aplique também `dev-practices`. **Confira o `package.json` do app (caminho no perfil do projeto, §6) antes de codar:** versões de Expo, React Native e React, e se o projeto é Expo ou RN "bare". A "doc original" citada abaixo é `react_native_best_practices.md`, que descreve RN bare com Keychain, Context e `nx run-ios`. Os exemplos daqui assumem Expo com `@nx/expo`, React Navigation 7, **TanStack Query**, **Zustand**, `expo-secure-store`, `expo-image` e `@expo/vector-icons`. Siga o que está instalado; não introduza lib equivalente (Keychain, MMKV, Redux) sem combinar. Em app bare, aplique a regra com a lib que o projeto já usa.
 
 ## 1. Arquitetura e libs Nx
 
@@ -40,7 +40,7 @@ libs/mobile/
 | Estado local | `useState`/`useReducer` |
 | Injeção de dependência leve (tema, client) | Context com `value` memoizado (`useMemo`) |
 
-- **Não reimplemente cache de servidor com `useState` + `useEffect`.** O `useCoupons` da doc original (fetch manual, sem cancelamento, sem cache) é o anti-padrão que o TanStack Query resolve.
+- **Não reimplemente cache de servidor com `useState` + `useEffect`.** O `useOrders` da doc original (fetch manual, sem cancelamento, sem cache) é o anti-padrão que o TanStack Query resolve.
 - Context:
   - crie com `createContext<T | null>(null)`;
   - o hook lança erro se vier `null`;
@@ -54,7 +54,7 @@ libs/mobile/
 - Param lists tipadas (`RootStackParamList`) + `declare global { namespace ReactNavigation { interface RootParamList extends RootStackParamList {} } }`. Proibido `navigation: any`.
 - Prefira a **API estática** do v7 (`createNativeStackNavigator({ screens })`) em código novo, se o repo já a usa; senão mantenha a dinâmica, sem misturar.
 - Auth flow por renderização condicional de screens (`isSignedIn ? Main : Auth`), não com `navigate` imperativo após o login.
-- Toda screen tem `name` não vazio e componente existente (a doc original tem `name=""` e `InfoScreen` não importado).
+- Toda screen tem `name` não vazio e componente existente.
 - Deep link configurado em `linking`, com params validados.
 
 ## 5. API e dados
@@ -77,7 +77,7 @@ libs/mobile/
 ## 7. Performance
 
 - Listas: `FlatList` (ou `FlashList`, se instalado) com `keyExtractor` estável, `renderItem` memoizado e item `memo`. `getItemLayout` só com altura realmente fixa.
-  - Callback por item: passe `onPress={onCouponPress}` + id, **não** `() => onCouponPress(item)` dentro do `renderItem` (quebra o `memo` do item).
+  - Callback por item: passe `onPress={onOrderPress}` + id, **não** `() => onOrderPress(item)` dentro do `renderItem` (quebra o `memo` do item).
 - Imagens com **`expo-image`** (cache, placeholder, `contentFit`, `transition`), não `Image` do core nem um "CachedImage" caseiro que não faz cache.
 - Animações com `react-native-reanimated` (worklets na UI thread); nada de `Animated` JS para gesto contínuo.
 - Trabalho pesado fora da janela de animação. Sem `console.log` em loop de render.

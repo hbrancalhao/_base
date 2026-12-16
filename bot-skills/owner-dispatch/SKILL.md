@@ -1,17 +1,19 @@
 ---
 name: owner-dispatch
-description: Roteie um pedido do dono ao bot e ao fluxo certos, com complexidade, tier do worker e critério de aceite. Use quando o dono mandar ao Assistant uma tarefa de salvae, gdp-monorepo, juvis ou Fiscou.
+description: Roteie um pedido do dono ao bot e ao fluxo certos, com complexidade, tier do worker e critério de aceite. Use quando o dono mandar ao Assistant uma tarefa de qualquer repositório atendido pelos bots.
 ---
 
 # Despacho de pedidos do dono
 
 O Assistant é a porta de entrada do dono no fluxo dos bots. Ele classifica, escolhe o bot e o tier do worker e acompanha o pedido num item. Ele não implementa, não abre issue e não inicia worker de código. Isso fica com o bot dono da etapa (`bot-pipeline-contracts`).
 
+"Perfil §N" é a seção N do perfil do projeto (`.agent/System/project_profile.md` do repositório atendido).
+
 ## 1. Entender o pedido
 
 Responda antes de despachar:
 
-- **Repo:** um dos quatro do fluxo (salvae-org/salvae, guiadepostos/gdp-monorepo, juvis-org/juvis, hbrancalhao/contabil). Fora deles, fica fora do fluxo: diga isso ao dono e ofereça um worker avulso.
+- **Repo:** o fluxo atende o repositório quando o perfil §3 diz `sim`. Com `não`, campo vazio ou perfil ausente, o pedido fica fora da fila automática: diga isso ao dono e ofereça um worker avulso ou o preenchimento do perfil.
 - **Tipo:** bug-prod, bug, melhoria, feature, segurança, dados, incidente ou deploy, teste integrado, release ou beta, infra/CI, skills e bots, ou pergunta.
 - **Evidência:** o que o dono deu (print, log, link, passo a passo). Leia só o necessário para classificar. Investigar causa é do worker.
 - **Ambiguidade:** se o repo ou o resultado esperado não estiver claro, faça uma pergunta curta. Não chute.
@@ -24,11 +26,11 @@ Responda antes de despachar:
 | Bug em produção com usuário afetado | Triagem | handoff `Pedido do dono <repo>` com `Prioridade: P0` | Igual acima; P0 fura o limite diário do Tasker |
 | Vulnerabilidade, dependência, segredo exposto, pentest pontual | Security | handoff `Pedido do dono <repo>` | `security-guardian`; pentest via `/pentest` |
 | Métrica, SQL, impacto de release, dashboard | Data Analytics | question ou handoff | `app-data-insights` |
-| Logs, erro após deploy, migration do salvae | Deploy watch | question | `deploy-monitoring`, `railway-logs` |
-| Testar develop ou staging num SHA | QA | question `Testar <repo> <sha>` | `qa-smoke` |
+| Logs, erro após deploy, migration que o perfil §5 atribui a bots | Deploy watch | question | `deploy-monitoring`, `railway-logs` |
+| Testar a base integrada ou a pré-produção num SHA | QA | question `Testar <repo> <sha>` | `qa-smoke` |
 | Merge, release, tag beta, estado de uma PR | Tasker | question ou handoff | `release-gate`, `auto-pipeline` |
 | Review de uma PR específica | Pull request review | handoff `Revisar de novo <repo>#<n>` | `risk-gate-review` |
-| Skills, SOUL, distribuição, lições | Assistant | — | catálogo e `sync-skills` |
+| Skills, SOUL, distribuição, lições | Assistant | — | `CATALOGO.md` e `distribution.json` |
 | Pergunta, lookup, opinião | Assistant | — | responda direto |
 
 Pedido do dono para abrir issue ou corrigir vale como o OK do dono que a Triagem exige. Escreva isso no corpo.
@@ -43,13 +45,13 @@ O modelo e o effort da **sessão** de cada bot e das automações são fixos (`m
 | Simples | 1 arquivo ou lib, causa conhecida, spec óbvia | `claude-sonnet-5-5` · `medium` |
 | Média | 2–3 libs, teste novo, causa provável | `claude-sonnet-5-5` · `high` |
 | Investigação | causa desconhecida, intermitente, dados, concorrência | `claude-opus-5-5` · `high`; `xhigh` se já falhou uma vez |
-| Alta | arquitetura, pagamento, auth, migration, várias libs | `claude-opus-5-5` · `xhigh`, gate final `code-reviewer` |
+| Alta | arquitetura, área crítica do perfil §8 (pagamento, auth, dados pessoais), migration, várias libs | `claude-opus-5-5` · `xhigh`, gate final `code-reviewer` |
 
 Tamanho P/M/G é da Triagem. Tier é do Assistant. Na dúvida entre dois tiers, use o mais barato e marque `gate: code-reviewer`. `max` nunca é padrão.
 
 ## 4. Advisor
 
-A sessão do Assistant roda Sonnet 5.5 medium com Opus 5.5 como advisor. Consulte o advisor só antes de decidir rota ou tier de um pedido Alto, de pagamento, auth ou migration, quando o dono e uma regra do repo divergirem, ou quando um despacho já voltou com erro. Conversa geral e pedidos simples não consultam o advisor.
+A sessão do Assistant roda Sonnet 5.5 medium com Opus 5.5 como advisor. Consulte o advisor só antes de decidir rota ou tier de um pedido Alto, de área crítica (perfil §8) ou migration, quando o dono e uma regra do repo divergirem, ou quando um despacho já voltou com erro. Conversa geral e pedidos simples não consultam o advisor.
 
 ## 5. Despachar
 
@@ -65,7 +67,7 @@ Evidência: <links, prints, logs>
 Critério de aceite sugerido: dado X, quando Y, então Z
 Fluxo: <commands da seção 2>
 Tier: <model> · <effort>   (worker; motivo em uma linha)
-Travas: <migration, pagamento, auth, mobile, entity do Fiscou, ou nenhuma>
+Travas: <migration, schema por synchronize, pagamento, auth, mobile, outra do perfil §8 e §9, ou nenhuma>
 ```
 
 3. `orca orchestration send --to bot:<Bot> --type handoff|question --subject '<assunto>' --body-file <arquivo>`, e comente no item o destinatário e o tier.

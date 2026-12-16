@@ -16,6 +16,6 @@ Fixe repo, ambiente e SHA. Inspecione apenas configuração e versões acessíve
 | Hooks, skills e permissões | Revise alterações como código. Confira executáveis, download em runtime, allowlists, impacto em sessões novas e origem/licença. Leia upstream como referência. Preserve o mecanismo de aprovação vigente. |
 | Entrega | Registre evento, papel, ferramenta, consequência, barreira ausente e configuração recomendada. Prove o controle com inspeção ou teste sintético isolado quando autorizado. |
 
-No Salvae, procure os workflows de agentes em `.github/workflows/`. Em qualquer monorepo, leia `.mcp.json`, `.claude/`, `.codex/` e configurações Orca que existirem. Conte conectores e permissões na revisão atual antes de relatar. Evite listar valores de environment, argumentos confidenciais ou o conteúdo de um segredo. Encaminhe exposição ativa a [security-incident-response](../security-incident-response/SKILL.md).
+Procure os workflows de agentes em `.github/workflows/` e leia `.mcp.json`, `.claude/`, `.codex/` e configurações Orca que existirem. Conte conectores e permissões na revisão atual antes de relatar. Evite listar valores de environment, argumentos confidenciais ou o conteúdo de um segredo. Encaminhe exposição ativa a [security-incident-response](../security-incident-response/SKILL.md).
 
 Consulte [Secure use no GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use) e [MCP Security Best Practices](https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices).

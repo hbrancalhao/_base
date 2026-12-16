@@ -6,7 +6,7 @@ description: Fundamente uma decisão de arquitetura ou um ADR em monorepos Nx. U
 
 # Sabedoria arquitetural
 
-O skill `architecture-nx-ddd` diz **o que** fazer. Este diz **por que**, **quando a regra não se paga** e **como decidir** quando as regras conflitam. Fonte: `_base/.agent/System/architecture-knowledge/` (01–19), docs de Nx/libs/DTO/barrel, `_base/DESIGN.md` e o que os `eslint.config.mjs` reais de salvae, gdp, juvis e Fiscou revelam.
+O skill `architecture-nx-ddd` diz **o que** fazer. Este diz **por que**, **quando a regra não se paga** e **como decidir** quando as regras conflitam. Fonte: `_base/.agent/System/architecture-knowledge/` (01–19), docs de Nx/libs/DTO/barrel, `_base/DESIGN.md` e o que o `eslint.config.mjs` de cada projeto revela.
 
 ---
 
@@ -17,7 +17,7 @@ Dependências apontam para o que é mais estável: regra de negócio muda menos 
 **Teste:** "se eu trocar X amanhã (ORM, lib de estado, UI kit), quantas libs de `domain` mudam?" A resposta certa é zero.
 
 ### 1.2 Fronteira que não é verificada por máquina não existe
-Docs, README e code review perdem para o prazo. Só o lint (`enforce-module-boundaries`, `no-restricted-imports`, `bannedExternalImports`) segura uma fronteira por meses. Consequência prática: **o `eslint.config.mjs` é a arquitetura real**; os docs de `_base` já divergem dele em pelo menos seis pontos (ver `architecture-nx-ddd/reference-dependency-matrix.md` §3).
+Docs, README e code review perdem para o prazo. Só o lint (`enforce-module-boundaries`, `no-restricted-imports`, `bannedExternalImports`) segura uma fronteira por meses. Consequência prática: **o `eslint.config.mjs` é a arquitetura real**; docs compartilhados divergem dele e até entre si (ver a [matriz de dependências](../architecture-nx-ddd/references/dependency-matrix.md), §2 e §3).
 Uma regra que você quer que valha e não está no lint é um desejo. Codifique-a ou aceite que vai erodir.
 
 ### 1.3 Toda camada é um imposto
@@ -28,18 +28,18 @@ Cada camada (port, adapter, use case, facade, DTO, interface) custa arquivo, ind
 CRUD que passa de controller → facade → use case → service → repository sem nenhuma decisão no caminho é imposto sem serviço. O KB recomenda esse fluxo completo para tudo; não siga às cegas.
 
 ### 1.4 O contrato é o produto, a implementação é detalhe
-Interface pura em `domain` é consumida por Node, Angular e React Native (gdp `@shared/domain`). Ela precisa ser o denominador comum: sem decorator, sem RxJS, sem tipo de framework. DTO, entidade ORM e form tipado **implementam** o contrato, e o compilador vigia o alinhamento.
+Interface pura em `domain` pode ser consumida por Node, Angular e React Native. Ela precisa ser o denominador comum: sem decorator, sem RxJS, sem tipo de framework. DTO, entidade ORM e form tipado **implementam** o contrato, e o compilador vigia o alinhamento.
 
 ### 1.5 Runtime manda mais que diagrama
-As regras mais duras dos repos não vieram de teoria; vieram de quebra em produção:
-- `class-validator` no FE → `Reflect.getMetadata is not a function` no boot (salvae ADR-11, ISSUE-223).
-- Barrel de `data-source` puxando TypeORM/Nest para o browser → 109 erros de esbuild só no build de prod (gdp).
-- `CacheModule.register()` numa lib sobrescrevendo o cache Redis global (salvae ISSUE-257).
+As regras mais duras não vêm de teoria; vêm de quebra em produção:
+- `class-validator` no FE → `Reflect.getMetadata is not a function` no boot do app.
+- Barrel de `data-source` puxando TypeORM/Nest para o browser → o esbuild quebra só no build de produção.
+- `CacheModule.register()` numa lib sobrescrevendo o cache global (Redis) configurado no app.
 Quando uma regra parece burocrática, procure o incidente que a criou antes de removê-la.
 
 ### 1.6 Barrel é ponto de acoplamento de efeito colateral
 O problema real do barrel não é "tree-shaking ruim" de forma genérica (bundler de produção com `sideEffects: false` faz tree-shaking razoável). É que **módulo com efeito colateral na avaliação** (decorators, registros globais, `reflect-metadata`, inicialização de ORM) não pode ser descartado, e o barrel o puxa junto com o tipo inofensivo que você queria. Somam-se ciclo fácil e testes Jest/dev server mais lentos.
-Tradeoff que os docs não dizem: path `@x/lib/*` derruba o encapsulamento. O `index.ts` deixa de ser a API pública, e qualquer arquivo em `src/lib` vira contrato. Imports diretos trocam encapsulamento por isolamento de efeito colateral. Nesses repos a troca vale, mas trate cada subpath importado como API pública.
+Tradeoff que os docs não dizem: path `@x/lib/*` derruba o encapsulamento. O `index.ts` deixa de ser a API pública, e qualquer arquivo em `src/lib` vira contrato. Imports diretos trocam encapsulamento por isolamento de efeito colateral. Em monorepo com frontend e backend a troca costuma valer, mas trate cada subpath importado como API pública.
 
 ### 1.7 Estado impossível deve ser irrepresentável
 `{ loading: boolean; sended: boolean; auth: X | null }` (KB, chamado de "State pattern") admite 8 combinações, metade sem sentido. Union discriminada transforma bug de runtime em erro de compilação. Vale para estado de tela (quatro estados do DESIGN.md), status de entidade e resultado de operação.
@@ -84,7 +84,7 @@ Vertical slice por domínio (`libs/<escopo>/{domain,data-access,data-source,feat
 
 **Crio uma abstração?** Só com dois de três: (a) existe ou existirá no trimestre uma segunda implementação real; (b) o teste precisa de fake e o real é caro; (c) a abstração esconde uma decisão que muda (fornecedor, protocolo). Uma implementação, sem teste dependente e sem volatilidade = código concreto.
 
-**Quebro a fronteira (exceção no lint)?** Só se: o custo de fazer certo agora é desproporcional, a exceção fica registrada no eslint com ADR/issue e há data ou condição de pagamento. salvae ADR-11 é o modelo: anistia explícita, comentário no config e pagamento incremental por escopo (ISSUE-248, ISSUE-250). Anistia sem plano vira regra.
+**Quebro a fronteira (exceção no lint)?** Só se: o custo de fazer certo agora é desproporcional, a exceção fica registrada no eslint com ADR/issue e há data ou condição de pagamento. O modelo é: anistia explícita, comentário no config e pagamento incremental por escopo. Anistia sem plano vira regra.
 
 **Duas regras conflitam?** Precedência: pedido do usuário > lint do repo > ADR/PRD > skills > docs `_base` > default do framework. Se o conflito é entre docs, vence o que o lint executa; se nenhum lint cobre, vence o que evita o incidente de runtime.
 
@@ -133,7 +133,7 @@ Nome → quando usar → quando **não** usar. Marcados com ⚠️ estão rotula
 
 ## 5. Lições (o que o material ensina, inclusive pelo erro)
 
-1. **Docs genéricos envelhecem; lint não.** O KB veio de um projeto de referência (Mongo, `@devmx/*`, `type:resource`) e os docs de Nx de outro (`@workflow/*`, `type:api`). Os repos reais têm um terceiro desenho. Copie princípios, não matrizes.
+1. **Docs genéricos envelhecem; lint não.** O KB descreve um projeto de referência (Mongo, `type:resource`), os docs de Nx descrevem outro (`type:api`) e o repo em que você está terá um terceiro desenho. Copie princípios, não matrizes.
 2. **"Domain sem lógica" vs "domain é a lógica".** `libs_architecture_pattern` proíbe lógica no domain; o KB coloca use cases nele. A síntese que funciona: domain sem IO e sem framework, com regras puras e ports. A orquestração com IO fica em `data-source`/`data-access`.
 3. **Autorização por recurso é regra de negócio.** O KB faz checagem de dono no controller, e o `findOne` fica fora do `try` (404 vira 500). Política no use case é testável e não se esquece numa rota nova.
 4. **O caminho de erro é onde os exemplos mentem.** Facade sem `error` no `subscribe` (loading eterno), `exceptionByError` mandando 5xx para 400, `ErrorHandler` que engole tudo menos 401. Revise o caminho triste primeiro.
@@ -141,7 +141,7 @@ Nome → quando usar → quando **não** usar. Marcados com ⚠️ estão rotula
 6. **Observable frio + subscribe interno + return = dupla requisição.** O `EntityFacade.create` do KB faz isso. Padrão de bug recorrente em facades RxJS.
 7. **`effect()` para sincronizar signal é o novo `ngOnChanges` mal usado.** Derive com `computed`.
 8. **Testes que mentem.** `as any` em mock e `NO_ERRORS_SCHEMA` escondem quebra de contrato e de template; o teste fica verde com o código errado.
-9. **Exceção boa tem endereço.** Os comentários do salvae (ADR-11, ISSUE-248/250/257) mostram como relaxar uma regra sem perdê-la: motivo, escopo da anistia e plano de pagamento no próprio config.
+9. **Exceção boa tem endereço.** Dá para relaxar uma regra sem perdê-la: motivo, escopo da anistia e plano de pagamento no próprio config.
 10. **Consistência local > consistência com o doc.** Se o repo usa `enum` em `domain/enums` e prefixo `I` em interface (`IIdentity`), siga o repo, mesmo que outro doc use union e `UserResponse`. Misturar convenções no mesmo escopo é pior que qualquer uma delas.
 11. **UI honesta é requisito de arquitetura.** DESIGN.md P7–P9 (quatro estados, nada inventado, sem sucesso falso) só são possíveis se a facade expõe estado e erro de verdade. Arquitetura de dados ruim aparece como tela mentirosa.
-12. **Gate de commit completo.** O KB roda só `lint test` no pre-commit; a regra global do dono exige `lint`, `test` **e** `build`, porque boundary de runtime (DTO no FE, barrel de data-source) só explode no build de produção.
+12. **Gate de commit completo.** O KB roda só `lint test` no pre-commit; o gate precisa de `lint`, `test` **e** `build`, porque boundary de runtime (DTO no FE, barrel de data-source) só explode no build de produção.

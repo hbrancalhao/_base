@@ -142,19 +142,19 @@ Cada pacote tem um alias que abstrai sua localizacao fisica:
 {
   "compilerOptions": {
     "paths": {
-      "@devmx/career-domain":          ["packages/career/domain/src/index.ts"],
-      "@devmx/career-data-access":     ["packages/career/data-access/src/index.ts"],
-      "@devmx/career-data-source":     ["packages/career/data-source/src/index.ts"],
-      "@devmx/career-resource":        ["packages/career/resource/src/index.ts"],
-      "@devmx/career-feature-shell":   ["packages/career/feature-shell/src/index.ts"],
-      "@devmx/career-feature-admin":   ["packages/career/feature-admin/src/index.ts"],
-      "@devmx/career-ui-shared":       ["packages/career/ui-shared/src/index.ts"]
+      "@project/career-domain":          ["packages/career/domain/src/index.ts"],
+      "@project/career-data-access":     ["packages/career/data-access/src/index.ts"],
+      "@project/career-data-source":     ["packages/career/data-source/src/index.ts"],
+      "@project/career-resource":        ["packages/career/resource/src/index.ts"],
+      "@project/career-feature-shell":   ["packages/career/feature-shell/src/index.ts"],
+      "@project/career-feature-admin":   ["packages/career/feature-admin/src/index.ts"],
+      "@project/career-ui-shared":       ["packages/career/ui-shared/src/index.ts"]
     }
   }
 }
 ```
 
-**Convencao de nomenclatura**: `@devmx/{scope}-{layer}`
+**Convencao de nomenclatura**: `@project/{scope}-{layer}`
 
 ### Sub-entry Points
 
@@ -162,9 +162,9 @@ Pacotes podem ter multiplos entry points:
 
 ```json
 {
-  "@devmx/shared-api-interfaces":         ["...src/index.ts"],
-  "@devmx/shared-api-interfaces/client":  ["...src/client.ts"],
-  "@devmx/shared-api-interfaces/server":  ["...src/server.ts"]
+  "@project/shared-api-interfaces":         ["...src/index.ts"],
+  "@project/shared-api-interfaces/client":  ["...src/client.ts"],
+  "@project/shared-api-interfaces/server":  ["...src/server.ts"]
 }
 ```
 
@@ -233,7 +233,7 @@ export class AppModule {}
 ### Frontend (app)
 
 ```typescript
-// apps/devmx/src/app/app.config.ts
+// apps/web/src/app/app.config.ts
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(appRoutes, withViewTransitions(), withHashLocation()),
@@ -255,7 +255,7 @@ export const appConfig: ApplicationConfig = {
 ```json
 {
   "scripts": {
-    "dev": "concurrently \"docker:compose:only:mongo\" \"nx run-many -t serve --projects=server,devmx\"",
+    "dev": "concurrently \"docker:compose:only:mongo\" \"nx run-many -t serve --projects=api,web\"",
     "affected": "nx affected -t lint test build",
     "lint:fix": "nx run-many -t lint --fix",
     "commit": "cz"
@@ -289,7 +289,7 @@ Para adicionar um novo dominio (ex: `blog`):
 
 5. **Ou usar o Nx Generator customizado**:
    ```bash
-   nx generate @devmx/dx-dev:entity blog
+   nx generate @project/dx-dev:entity blog
    ```
 
 ---

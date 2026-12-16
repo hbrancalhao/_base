@@ -2,8 +2,8 @@
 
 | Mudança | Evidência a conferir |
 |---|---|
-| Migration, SQL, entidade ou schema | Rastreie classificação, geração, up/down e ordem pela SOP da revisão. No Salvae, `.agent/SOPs/schema_sync_policy.md`, `enterprise_operations.md` e `RUNBOOK_corte_producao_schema.md`. DDL destrutiva, DML, backfill ou pré-check pendente exigem o dono para produção. |
-| Pagamento, Pix, cupom ou webhook | Autorização por recurso, idempotência, estado, valor vindo do servidor, check de assinatura pela integração documentada e teste de regressão com mock. No Salvae consulte `.agent/SOPs/pix_incident_runbook.md`. Use `mp-review` se existir e couber na revisão. |
+| Migration, SQL, entidade ou schema | Rastreie classificação, geração, up/down e ordem pela SOP da revisão e pelo perfil do projeto §5. DDL destrutiva, DML, backfill ou pré-check pendente exigem o dono para produção. |
+| Pagamento, desconto ou webhook | Autorização por recurso, idempotência, estado, valor vindo do servidor, check de assinatura pela integração documentada e teste de regressão com mock. Consulte a SOP de pagamento do repositório (perfil §9) e a skill de review do provedor, se existirem e couberem na revisão. |
 | Guards, auth, JWT, controllers e DTOs | Autorização por recurso, escopo de tenant, validação de entrada/saída e testes unitários de controles. |
 | Templates, storage e redirects | Sanitização, política de conteúdo, storage e destino permitido. |
 | Mobile, configuração, env e deep links | Perfil de release, URL e dados sensíveis, allowlist de destino. URL ou ambiente de desenvolvimento no build de release é bloqueante. Compare documentação, contratos e config no ref. Pressuposto de produção vai à ressalva ou ao bloqueio segundo o risco. |

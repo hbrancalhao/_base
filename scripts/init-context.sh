@@ -88,7 +88,7 @@ git clone --depth 1 --filter=blob:none --sparse "$REPO_URL" base-context 2>/dev/
 cd base-context
 
 # Enable sparse checkout for only what we need
-git sparse-checkout set .agent .claude .ruler scripts 2>/dev/null || true
+git sparse-checkout set .agent .claude .codex .ruler scripts 2>/dev/null || true
 
 print_success "Downloaded successfully"
 
@@ -103,7 +103,7 @@ else
     print_warning "Sync script not found, doing manual copy..."
 
     # Copy directories
-    for dir in .agent .claude .ruler; do
+    for dir in .agent .claude .codex .ruler; do
         if [[ -d "$dir" ]]; then
             cp -Rn "$dir" "$TARGET_DIR/"
             print_success "Copied $dir/"
@@ -133,40 +133,41 @@ echo -e "Context structure initialized in: ${BOLD}$TARGET_DIR${NC}\n"
 echo -e "${BOLD}Structure created:${NC}"
 echo "  .agent/        → AI documentation & agents"
 echo "  .claude/       → Commands, hooks, skills, settings"
+echo "  .codex/        → Codex agents, hooks, MCPs"
 echo "  .ruler/        → Rules injection"
 echo "  .claudeignore  → Context exclusions"
 echo "  .mcp.json      → MCP servers config"
 echo "  AGENTS.md      → Instruções do checkout"
 echo "  MODELS.md      → Política de modelos"
-echo "  CLAUDE.md      → Main instructions"
 
 echo -e "\n${BOLD}Next steps:${NC}"
 echo ""
-echo "1. ${CYAN}Configure MCP servers${NC}"
-echo "   Edit .mcp.json and add API keys for:"
-echo "   - context7 (documentation)"
-echo "   - figma (design)"
-echo "   - linear (tasks)"
+echo -e "1. ${CYAN}Configure MCP servers${NC}"
+echo "   .mcp.json reads keys from your shell; never write a key in the file:"
+echo "   - export CONTEXT7_API_KEY=..."
+echo "   - export FIRECRAWL_API_KEY=..."
 echo ""
-echo "2. ${CYAN}Customize for your stack${NC}"
+echo -e "2. ${CYAN}Customize for your project${NC}"
+echo "   Copy .agent/System/project_profile.template.md to project_profile.md"
+echo "   and fill in branches, environments, migrations and locks."
 echo "   Edit .agent/README.md:"
 echo "   - Update project name"
 echo "   - Update stack (Angular/React/Vue, etc.)"
 echo "   - Update package manager"
 echo ""
-echo "3. ${CYAN}Remove irrelevant docs${NC}"
+echo -e "3. ${CYAN}Remove irrelevant docs${NC}"
 echo "   In .agent/System/, keep only docs for your stack:"
 echo "   - Angular project? Keep angular_*.md"
 echo "   - React project? Remove angular_*.md, add react docs"
 echo ""
-echo "4. ${CYAN}Add to git${NC}"
-echo "   git add AGENTS.md MODELS.md DESIGN.md .agent .claude .ruler"
+echo -e "4. ${CYAN}Add to git${NC}"
+echo "   git add AGENTS.md MODELS.md DESIGN.md .agent .claude .codex .ruler"
 echo "   git commit -m 'chore: initialize AI context structure'"
 echo ""
-echo "5. ${CYAN}Teste o AI-Guard (auditoria de código IA)${NC}"
+echo -e "5. ${CYAN}Teste o AI-Guard (auditoria de código IA)${NC}"
 echo "   /audit-report                  → Projetos afetados"
 echo "   /audit-report all              → Codebase completo"
 echo "   /audit-report lib:user         → Apenas um escopo"
 echo "   → Invoca performance-auditor + security-auditor + architecture-reviewer em paralelo"
 echo ""
-echo -e "${GREEN}Ready to use with Claude Code!${NC}"
+echo -e "${GREEN}Ready to use with Claude Code and Codex!${NC}"

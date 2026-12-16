@@ -1,10 +1,10 @@
 # PrimeNG + Tailwind 4 + dark mode + responsivo
 
-Referência do skill `frontend-angular`. **Confira a versão instalada** (`node_modules/primeng/package.json`): a doc de origem fala em v18/v20, e o gdp-monorepo já está em 22. Na dúvida sobre seletor ou input, consulte o `.mjs` em `node_modules/primeng/fesm2022/primeng-<comp>.mjs` (busque `selector:`) ou o MCP do PrimeNG. Não adivinhe.
+Referência do skill `frontend-angular`. **Confira a versão instalada** (`node_modules/primeng/package.json`): seletores e inputs mudam entre majors, e os guias podem citar uma versão anterior à do projeto. Na dúvida sobre seletor ou input, consulte o `.mjs` em `node_modules/primeng/fesm2022/primeng-<comp>.mjs` (busque `selector:`) ou o MCP do PrimeNG. Não adivinhe.
 
 ## 1. PrimeNG: componentes, diretivas e templates
 
-Os seletores abaixo foram verificados no PrimeNG 22 instalado:
+Os seletores abaixo foram verificados no PrimeNG 22; em outra major, confirme antes de usar:
 
 | Uso | Correto | Errado / legado |
 |---|---|---|
@@ -40,8 +40,7 @@ Os seletores abaixo foram verificados no PrimeNG 22 instalado:
   @theme inline { /* tokens que precisam seguir var() em runtime */ }
   ```
 - **O seletor do `@custom-variant dark` precisa ser o mesmo do `darkModeSelector` do preset PrimeNG**, ou o toggle de tema precisa aplicar as duas classes.
-  - Hoje o gdp-monorepo usa `.dark` no Tailwind e `.p-dark` no PrimeNG.
-  - Verifique o ThemeService antes de mexer.
+  - Verifique o serviço de tema e o `app.config.ts` do projeto antes de mexer.
   - Se só uma classe for aplicada, metade da UI não troca de tema.
 - Nomes de utilitários do v4:
   - `bg-linear-to-t`, não `bg-gradient-to-t`;

@@ -17,44 +17,12 @@ This directory manages the planning workflow for Claude Code sessions, integrate
 
 ## Integrated Workflow
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                    PLAN → PRD AUTOMATED WORKFLOW                     │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                       │
-│  1. USER REQUEST                                                      │
-│     └── "Implement feature X"                                         │
-│                                                                       │
-│  2. ENTER PLAN MODE                                                   │
-│     └── Claude enters planning mode                                   │
-│     └── Plan written to .agent/Plans/*.md                            │
-│                                                                       │
-│  3. EXIT PLAN MODE (User approves) ─────────────────────────────┐    │
-│                                                                  │    │
-│     ┌────────────────────────────────────────────────────────────┤    │
-│     │                                                             │    │
-│     │  HOOK 1: plan-review.sh                                     │    │
-│     │  └── Architecture compliance check                          │    │
-│     │  └── Code quality analysis                                  │    │
-│     │  └── Reviews saved to .agent/Plans/reviews/                │    │
-│     │                                                             │    │
-│     │  HOOK 2: plan-to-prd.sh  ← NEW                             │    │
-│     │  └── Extracts feature name, scope, complexity               │    │
-│     │  └── Generates PRD from template                            │    │
-│     │  └── PRD saved to .agent/Tasks/PRD-YYYY-MM-###_name.md     │    │
-│     │                                                             │    │
-│     │  HOOK 3: archive-plan.sh                                    │    │
-│     │  └── Moves plan to .agent/Plans/archive/YYYY-MM-DD/        │    │
-│     │  └── Preserves context for reference                        │    │
-│     │                                                             │    │
-│     └────────────────────────────────────────────────────────────┘    │
-│                                                                       │
-│  4. IMPLEMENTATION                                                    │
-│     └── Follow generated PRD in .agent/Tasks/                        │
-│     └── PRD tracks progress, acceptance criteria                      │
-│                                                                       │
-└─────────────────────────────────────────────────────────────────────┘
-```
+1. The user asks for a feature and Claude enters Plan Mode.
+2. The plan is written to `.agent/Plans/*.md`.
+3. The user approves the plan (ExitPlanMode). The `plan-approved.mjs` hook finds the plan, reserves the next PRD ID and reminds Claude of the next steps. It does not write the PRD.
+4. Claude investigates the context with subagents and writes the PRD to `.agent/Tasks/PRD-YYYY-MM-###_name.md`, following `.agent/Tasks/README.md`.
+5. The plan is archived in `.agent/Plans/archive/YYYY-MM-DD/`.
+6. Implementation follows the PRD, which tracks progress and acceptance criteria.
 
 ## Hooks Configuration
 
@@ -62,31 +30,17 @@ Located in `.claude/settings.json`:
 
 | Hook | Trigger | Purpose |
 |------|---------|---------|
-| `plan-review.sh` | ExitPlanMode | Reviews plan for architecture compliance |
-| `plan-to-prd.sh` | ExitPlanMode | Converts plan to PRD format |
-| `archive-plan.sh` | ExitPlanMode | Archives plan to dated folder |
-| `pre-implementation-check.sh` | UserPromptSubmit | Detects implementation intent |
+| `plan-approved.mjs` | PostToolUse: ExitPlanMode | Points to the approved plan and the PRD path to create |
+| `prompt-router.mjs` | UserPromptSubmit | Adds the workflow reminder that fits the request |
 
-## PRD Generation
-
-When a plan is converted to PRD:
-
-1. **Feature Name**: Extracted from plan title or first heading
-2. **Scope**: Detected from lib paths or `scope:` mentions
-3. **Complexity**: Estimated from word count and file mentions
-4. **PRD ID**: Auto-generated as `PRD-YYYY-MM-###`
-
-The generated PRD includes:
-- AI Context Block (YAML metadata)
-- Original plan content (collapsed)
-- Definition of Done checklist
-- Test plan template
+`archive-plan.sh` is not registered as a hook; run it by hand.
 
 ## Manual Commands
 
-### Force Review
+### Archive Plans
+Moves every plan in `.agent/Plans/` to the dated folder.
 ```bash
-.claude/hooks/plan-review.sh
+.claude/hooks/archive-plan.sh
 ```
 
 ### List Archived Plans
@@ -143,7 +97,7 @@ The PRD generation follows the template defined in:
 - `.agent/Tasks/README.md` - Full PRD template (legacy)
 - `.agent/Tasks/TEMPLATE_dev_prd.md` - Developer PRD template (orchestration pipeline)
 - `.agent/Tasks/TEMPLATE_spec.md` - Executable spec template
-- `.agent/SOPs/templates_de_prompt.md` - Prompt templates reference
+- `.agent/Prompts/README.md` - Prompt library
 
 Generated PRDs are ready for:
 - AI agent implementation (structured YAML context)

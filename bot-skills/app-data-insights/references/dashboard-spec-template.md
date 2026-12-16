@@ -8,7 +8,7 @@
 ### Filtros globais
 | Filtro | Tipo | Default | Observação |
 |---|---|---|---|
-| Período | intervalo de datas (America/Sao_Paulo) | últimos 30 dias | corte por `<coluna>` |
+| Período | intervalo de datas (<timezone de negócio>) | últimos 30 dias | corte por `<coluna>` |
 
 ### Painel N: <título em forma de resposta, ex.: "Receita líquida por mês">
 - **Pergunta**: …
@@ -24,7 +24,7 @@
 ```ts
 // GET /api/<app>/analytics/<recurso>?from=YYYY-MM-DD&to=YYYY-MM-DD&<filtros>
 export interface <Nome>Response {
-  period: { from: string; to: string; timezone: 'America/Sao_Paulo' };
+  period: { from: string; to: string; timezone: string };
   series: Array<{ bucket: string; valueCents: number }>;
   total: { valueCents: number; previousValueCents: number | null };
   generatedAt: string; // ISO; diz ao usuário quão fresco é o número

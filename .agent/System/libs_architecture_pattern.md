@@ -67,8 +67,8 @@ Agrupam libs relacionadas a uma área específica da aplicação frontend.
 |--------|-----------|-----------------|
 | `admin/` | Painel administrativo | `feature-dashboard`, `feature-users`, `data-access` |
 | `public/` | Páginas públicas | `feature-home`, `feature-about`, `data-access` |
-| `client/` | Área do cliente | `feature-proposals`, `data-access`, `domain` |
-| `simulator/` | Fluxo do simulador | `feature-step-*`, `data-access` |
+| `client/` | Área do cliente | `feature-orders`, `data-access`, `domain` |
+| `onboarding/` | Fluxo em etapas | `feature-step-*`, `data-access` |
 
 **Estrutura padrão:**
 ```
@@ -93,7 +93,7 @@ Agrupam libs relacionadas a uma **entidade de negócio** do sistema.
 |--------|----------|-------------------|
 | `user/` | Usuário | `data-access`, `data-source`, `domain` |
 | `product/` | Produto | `data-access`, `data-source`, `domain` |
-| `lead/` | Lead | `data-access`, `data-source`, `domain`, `feature-*` |
+| `order/` | Pedido | `data-access`, `data-source`, `domain`, `feature-*` |
 
 **Estrutura padrão:**
 ```
@@ -555,9 +555,9 @@ import { UserFacade } from '@project/user/data-access';
 │  ├──────────────┤  ├──────────────┤  ├──────────────┤           │
 │  │ admin/       │  │ user/        │  │ shared/      │           │
 │  │ public/      │  │ tenant/      │  │ backend/     │           │
-│  │ client/      │  │ proposal/    │  │ web/         │           │
-│  │ simulator/   │  │ product/     │  │              │           │
-│  │              │  │ lead/        │  │              │           │
+│  │ client/      │  │ order/       │  │ web/         │           │
+│  │ onboarding/  │  │ product/     │  │              │           │
+│  │              │  │ notification/│  │              │           │
 │  │              │  │ rbac/        │  │              │           │
 │  └──────────────┘  └──────────────┘  └──────────────┘           │
 │                                                                  │

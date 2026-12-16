@@ -125,7 +125,6 @@ function duration(job) {
 
 function runner(job) {
   if (!job?.runner_name) return '—';
-  if (job.labels?.some((label) => label.toLowerCase() === 'ci-pc')) return 'PC';
   if (job.labels?.some((label) => label.toLowerCase() === 'self-hosted'))
     return 'Self-hosted';
   return 'GitHub';

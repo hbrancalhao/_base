@@ -23,7 +23,7 @@ Use quando o tema tem fluxo, camadas ou comparação que markdown não mostra be
 3. Por que importa neste projeto
 4. Explicação principal com ≥ 1 SVG (fluxo ou camadas)
 5. Código mínimo comentado, com `arquivo:linha`
-6. Armadilhas observadas no nosso código
+6. Armadilhas observadas no código do projeto
 7. Quando aplicar / quando NÃO aplicar
 8. Próximos passos (`.agent/System/*.md` relevantes)
 9. Quiz opcional (2–3 perguntas com resposta revelável)
@@ -31,5 +31,5 @@ Use quando o tema tem fluxo, camadas ou comparação que markdown não mostra be
 Escolha 3–5 blocos visuais: fluxo SVG, diagrama de camadas, antes/depois, tabs (TS/template/teste), accordion, glossário em tooltip, quiz.
 
 ## Exemplos de pedido
-- Pós-bug: "issue #126: webhook paused → 500" · intermediário · bug-investigation → timeline, hipóteses, evidência, fix, teste de regressão.
+- Pós-bug: "issue #<n>: webhook com status não previsto → 500" · intermediário · bug-investigation → timeline, hipóteses, evidência, fix, teste de regressão.
 - Arquitetura: "Facade vs Service no Angular" · avançado → lado a lado, quando usar cada um, exemplos reais do repo.
