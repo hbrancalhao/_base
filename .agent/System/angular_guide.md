@@ -100,7 +100,7 @@ Como atualizar no passo 3 (workspace Nx):
 2. Instale as dependências com o gerenciador do projeto.
 3. `npx nx migrate --run-migrations` roda as migrações do Nx e as do `@angular/core` listadas abaixo. Depois apague o `migrations.json`.
 
-**Angular 22 exige Nx 23 ou mais novo**: o `@nx/angular` 22.3.3 e o 23.0.x declaram `@angular/build`, `@schematics/angular` e `@angular-devkit/*` em `<22.0.0`; a partir do 23.1.0 o intervalo é `>=20.0.0 <23.0.0`. Versão do Nx por versão do Angular (matriz oficial do Nx): 22.0 pede Nx `>=23.1.0`, 22.1 pede `>=23.2.0` e 22.2 pede `>=24.0.0`. Fontes: [Nx e Angular](https://nx.dev/docs/kb/angular-nx-version-matrix) e [Automate Updating Dependencies](https://nx.dev/docs/features/automate-updating-dependencies).
+**Angular 22 exige Nx 23.1 ou mais novo**: o `@nx/angular` 22.3.3 e o 23.0.x declaram `@angular/build`, `@schematics/angular` e `@angular-devkit/*` em `<22.0.0`; a partir do 23.1.0 o intervalo é `>=20.0.0 <23.0.0`. Versão do Nx por versão do Angular (matriz oficial do Nx): 22.0 pede Nx `>=23.1.0`, 22.1 pede `>=23.2.0` e 22.2 pede `>=24.0.0`. Fontes: [Nx e Angular](https://nx.dev/docs/kb/angular-nx-version-matrix) e [Automate Updating Dependencies](https://nx.dev/docs/features/automate-updating-dependencies).
 
 Outras migrações do `@angular/core` 22 que o `nx migrate --run-migrations` executa e que mudam o projeto:
 
