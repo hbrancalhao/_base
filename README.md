@@ -291,6 +291,8 @@ Mantenha o `--prefix ~/.npm` nos servidores iniciados com `npx`: sem ele, o npm 
 
 A pasta `~/.npm` precisa existir: se o cache do npm fica em outro lugar, crie-a com `mkdir -p ~/.npm`. Com essa opção, esses servidores ignoram o `.npmrc` do projeto; registry privado vai no `~/.npmrc`.
 
+O `angular-cli` fica fixado em `@angular/cli@21`, que aceita o Node 20.19+ e entrega o comando à versão instalada no projeto: com o `--prefix`, o `npx` deixa de partir da cópia do projeto e, sem a fixação, a major usada para iniciar mudaria conforme o Node e o registry.
+
 ### 3. Documentação do Stack
 
 Em `.agent/System/`, mantenha apenas docs relevantes:

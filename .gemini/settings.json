@@ -49,7 +49,7 @@
         "--prefix",
         "~/.npm",
         "-y",
-        "@angular/cli",
+        "@angular/cli@21",
         "mcp"
       ],
       "env": {}
