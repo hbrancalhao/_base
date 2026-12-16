@@ -11,16 +11,6 @@
         "CONTEXT7_API_KEY": "api-key"
       }
     },
-    "gemini-cli": {
-      "enabled": false,
-      "type": "stdio",
-      "command": "npx",
-      "args": [
-        "-y",
-        "gemini-mcp-tool"
-      ],
-      "env": {}
-    },
     "linear-server": {
       "enabled": false,
       "type": "http",
@@ -46,19 +36,6 @@
         "chrome-devtools-mcp@latest"
       ],
       "env": {}
-    },
-    "nx-mcp": {
-      "enabled": false,
-      "type": "stdio",
-      "command": "npx",
-      "args": [
-        "nx-mcp"
-      ]
-    },
-    "figma": {
-      "enabled": false,
-      "type": "http",
-      "url": "https://mcp.figma.com/mcp"
     },
     "angular-cli": {
       "enabled": false,

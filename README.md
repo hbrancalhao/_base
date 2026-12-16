@@ -19,15 +19,12 @@ Arquitetura de libs documentada com:
 
 | MCP | Propósito |
 |-----|-----------|
-| `nx-mcp` | Entende o workspace Nx |
 | `context7` | Docs atualizadas de qualquer lib |
 | `chrome-devtools` | Testes E2E direto no browser |
-| `figma` | Contexto do design |
 | `linear` | Integração com tasks |
 | `firecrawl` | Web scraping |
 | `angular-cli` | Operações Angular CLI |
 | `primeng` | Docs PrimeNG |
-| `openaiDeveloperDocs` | Documentação oficial atual de Codex e OpenAI |
 
 ### Workflows compartilhados
 
