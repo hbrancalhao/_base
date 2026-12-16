@@ -79,10 +79,10 @@ nx g @nx/angular:component [name] \
 ## Workspace Analysis
 
 ```bash
-nx graph                          # Full graph
-nx graph --focus=[project]        # Focus project
-nx affected:graph --base=main     # Affected only
-nx show projects                  # List projects
+nx graph --print                            # Full graph
+nx graph --focus=[project] --print          # Focus project
+nx show projects --affected --base=main     # Affected only
+nx show projects                            # List projects
 ```
 
 ## Tag Configuration

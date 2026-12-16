@@ -19,6 +19,7 @@ Consulte o `DESIGN.md` da aplicação e, se ausente, o do `_base`. Use `.agent/P
 
 ## Regras que valem para todas as etapas
 - **Consulte a documentação sob demanda** (MCP PrimeNG, `angular-cli` `search_documentation`) em vez de supor API ou colar docs no contexto.
+- **Figma:** se vier só o link, peça um screenshot da tela antes de começar.
 - **PrimeNG:** prefira componentes — `p-button`, input de texto via diretiva `pInputText` (não existe `p-inputtext`), textarea via `pTextarea`, `p-select` (não `p-dropdown`), `p-date-picker` (não `p-calendar`), `p-table`, `p-dialog`, `p-drawer`. Templates `#header/#body/#footer`, nunca `pTemplate`. Ícone em input: `p-iconfield` + `p-inputicon`. `styleClass` só em `p-button`; no resto, `class`.
 - **Cores:** só tokens — `bg-surface-0 dark:bg-surface-950`, `text-surface-900 dark:text-surface-0`, `border-surface-200 dark:border-surface-700`, `text-primary-600 dark:text-primary-400`. Proibido `gray/zinc/slate`, `bg-[#...]`, inline style, `[style.backgroundColor]`.
 - **Angular:** standalone, `signal/computed`, `input()/output()` (`input.required` quando obrigatório), `@if/@for/@switch`, `inject()`, typed forms.

@@ -97,11 +97,11 @@ libs/[scope]/[lib-type]/
 # Check module boundaries (Nx lint rule)
 nx lint [project] --fix=false
 
-# Visualize dependencies
-nx graph --focus=[project]
+# Project dependencies as JSON
+nx graph --focus=[project] --print
 
 # Check affected projects
-nx affected:graph --base=main
+nx show projects --affected --base=main
 ```
 
 ---

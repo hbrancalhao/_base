@@ -102,7 +102,7 @@ nx g @nx/js:library domain \
 
 **Command:**
 ```bash
-nx affected:graph --base=main
+nx show projects --affected --base=main
 ```
 
 ---
@@ -181,13 +181,13 @@ nx g @nx/angular:component [name] \
 ### View Project Graph
 ```bash
 # Full graph
-nx graph
+nx graph --print
 
 # Focus on specific project
-nx graph --focus=[project-name]
+nx graph --focus=[project-name] --print
 
 # Affected projects only
-nx affected:graph --base=main
+nx show projects --affected --base=main
 ```
 
 ### List Projects

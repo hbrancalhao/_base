@@ -217,15 +217,15 @@ mcpl call primeng search_components '{"query": "input"}'
 
 ### Nx Workspace
 
-Use the Nx CLI directly:
+Use the Nx CLI through the repository's package manager (for example, `pnpm nx`, `npx nx` or `bunx nx`):
 
 ```bash
-pnpm nx show projects                     # List projects
-pnpm nx show project [project] --json     # Project config and targets
-pnpm nx list @nx/angular                  # Generators of a plugin
-pnpm nx g @nx/angular:library --help      # Generator options
-pnpm nx graph --print                     # Dependency graph as JSON
-pnpm nx affected -t test                  # Run a target on affected projects
+nx show projects                     # List projects
+nx show project [project] --json     # Project config and targets
+nx list @nx/angular                  # Generators of a plugin
+nx g @nx/angular:library --help      # Generator options
+nx graph --print                     # Dependency graph as JSON
+nx affected -t test                  # Run a target on affected projects
 ```
 
 ### Linear Issues
