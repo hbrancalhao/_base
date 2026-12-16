@@ -174,7 +174,7 @@ pnpm nx affected:test --base=main
 pnpm nx affected:build --base=main
 
 # Generate libs
-pnpm nx g @nx/angular:lib [name] --directory=[scope] --standalone
+pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --tags=type:feature,scope:[scope]
 ```
 
 ---

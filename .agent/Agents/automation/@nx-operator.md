@@ -26,8 +26,10 @@ Use the Nx CLI through the repository's package manager (for example, `pnpm nx`,
 | `nx list` | Installed plugins |
 | `nx list [plugin]` | Generators and executors of a plugin |
 | `nx g [generator] --help` | Generator options |
-| `nx graph --print` | Dependency graph as JSON (without `--print`, opens in the browser) |
+| `nx graph --print` | Dependency graph as JSON; filter it with `jq` as shown in Workspace Analysis (without `--print`, opens in the browser) |
 | `nx affected -t [target]` | Run a target on affected projects |
+
+For Nx documentation, use the `context7` MCP server.
 
 ---
 
@@ -58,9 +60,10 @@ Use the Nx CLI through the repository's package manager (for example, `pnpm nx`,
 
 **Command:**
 ```bash
-nx g @nx/angular:library feature-profile \
-  --directory=libs/user \
-  --standalone \
+nx g @nx/angular:library \
+  --directory=libs/user/feature-profile \
+  --name=user-feature-profile \
+  --unitTestRunner=jest \
   --tags="type:feature,scope:user" \
   --style=scss
 ```
@@ -81,8 +84,9 @@ nx g @nx/angular:library feature-profile \
 
 **Command:**
 ```bash
-nx g @nx/js:library domain \
-  --directory=libs/payment \
+nx g @nx/js:library \
+  --directory=libs/payment/domain \
+  --name=payment-domain \
   --bundler=none \
   --minimal \
   --tags="type:domain,scope:payment"
@@ -111,25 +115,28 @@ nx show projects --affected --base=main
 
 ### Feature Library
 ```bash
-nx g @nx/angular:library feature-[name] \
-  --directory=libs/[scope] \
-  --standalone \
+nx g @nx/angular:library \
+  --directory=libs/[scope]/feature-[name] \
+  --name=[scope]-feature-[name] \
+  --unitTestRunner=jest \
   --tags="type:feature,scope:[scope]" \
   --style=scss
 ```
 
 ### Data-Access Library
 ```bash
-nx g @nx/angular:library data-access \
-  --directory=libs/[scope] \
-  --standalone \
+nx g @nx/angular:library \
+  --directory=libs/[scope]/data-access \
+  --name=[scope]-data-access \
+  --unitTestRunner=jest \
   --tags="type:data-access,scope:[scope]"
 ```
 
 ### Domain Library
 ```bash
-nx g @nx/js:library domain \
-  --directory=libs/[scope] \
+nx g @nx/js:library \
+  --directory=libs/[scope]/domain \
+  --name=[scope]-domain \
   --bundler=none \
   --minimal \
   --tags="type:domain,scope:[scope]"
@@ -137,17 +144,19 @@ nx g @nx/js:library domain \
 
 ### UI Library
 ```bash
-nx g @nx/angular:library ui-[name] \
-  --directory=libs/shared \
-  --standalone \
+nx g @nx/angular:library \
+  --directory=libs/shared/ui-[name] \
+  --name=shared-ui-[name] \
+  --unitTestRunner=jest \
   --tags="type:ui,scope:shared" \
   --style=scss
 ```
 
 ### Util Library
 ```bash
-nx g @nx/js:library utils \
-  --directory=libs/[scope] \
+nx g @nx/js:library \
+  --directory=libs/[scope]/utils \
+  --name=[scope]-utils \
   --bundler=none \
   --minimal \
   --tags="type:util,scope:[scope]"
@@ -159,17 +168,13 @@ nx g @nx/js:library utils \
 
 ### Inside Feature Lib
 ```bash
-nx g @nx/angular:component [name] \
-  --project=[scope]-feature-[name] \
-  --standalone \
+nx g @nx/angular:component libs/[scope]/feature-[feature]/src/lib/[name]/[name] \
   --style=scss
 ```
 
 ### Inside UI Lib
 ```bash
-nx g @nx/angular:component [name] \
-  --project=shared-ui-[name] \
-  --standalone \
+nx g @nx/angular:component libs/shared/ui-[lib]/src/lib/[name]/[name] \
   --export \
   --style=scss
 ```
@@ -180,15 +185,17 @@ nx g @nx/angular:component [name] \
 
 ### View Project Graph
 ```bash
-# Full graph
-nx graph --print
+# Dependencies of every project
+nx graph --print | jq -c '.graph.dependencies | map_values(map(.target))'
 
 # Focus on specific project
-nx graph --focus=[project-name] --print
+nx graph --focus=[project] --print | jq -c '.graph.dependencies | map_values(map(.target))'
 
 # Affected projects only
 nx show projects --affected --base=main
 ```
+
+Keep the `jq` filter: in a large repository the raw JSON is too long and gets cut. If the package manager prints a header before the JSON, use its silent mode (for example, `pnpm -s nx`). If `jq` reports a parse error, run the command without the filter to read the Nx message.
 
 ### List Projects
 ```bash

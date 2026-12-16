@@ -599,8 +599,8 @@ Cada lib deve ter tags em seu `project.json`:
 ### 8.1 Nova Feature
 
 ```bash
-# nx g @nx/angular:library feature-[name] --directory=libs/[escopo]
-nx g @nx/js:library --directory=libs/[entidade]/feature-[name] --bundler=none --linter=eslint --name=[name] --unitTestRunner=jest --minimal=true --tags=type:feature,scope:[escopo]
+# nx g @nx/angular:library --directory=libs/[escopo]/feature-[name] --name=[escopo]-feature-[name] --unitTestRunner=jest --tags=type:feature,scope:[escopo]
+nx g @nx/js:library --directory=libs/[escopo]/feature-[name] --bundler=none --linter=eslint --name=[escopo]-feature-[name] --unitTestRunner=jest --minimal=true --tags=type:feature,scope:[escopo]
 ```
 
 - [ ] Adicionar tags: `scope:[escopo]`, `type:feature`
@@ -613,11 +613,11 @@ nx g @nx/js:library --directory=libs/[entidade]/feature-[name] --bundler=none --
 ```bash
 # Criar as 3 libs padrão
 
-nx g @nx/js:library --directory=libs/[entidade]/data-access --bundler=none --linter=eslint --name=utils --unitTestRunner=jest --minimal=true --tags=type:data-access,scope:[entidade]
+nx g @nx/js:library --directory=libs/[entidade]/data-access --bundler=none --linter=eslint --name=[entidade]-data-access --unitTestRunner=jest --minimal=true --tags=type:data-access,scope:[entidade]
 
-nx g @nx/js:library --directory=libs/[entidade]/domain --bundler=none --linter=eslint --name=domain --unitTestRunner=jest --minimal=true --tags=type:domain,scope:[entidade]
+nx g @nx/js:library --directory=libs/[entidade]/domain --bundler=none --linter=eslint --name=[entidade]-domain --unitTestRunner=jest --minimal=true --tags=type:domain,scope:[entidade]
 
-nx g @nx/js:library --directory=libs/[entidade]/data-source --bundler=none --linter=eslint --name=data-source --unitTestRunner=jest --minimal=true --tags=type:data-source,scope:[entidade]
+nx g @nx/js:library --directory=libs/[entidade]/data-source --bundler=none --linter=eslint --name=[entidade]-data-source --unitTestRunner=jest --minimal=true --tags=type:data-source,scope:[entidade]
 ```
 
 - [ ] Criar DTOs e interfaces em domain
@@ -628,7 +628,7 @@ nx g @nx/js:library --directory=libs/[entidade]/data-source --bundler=none --lin
 ### 8.3 Nova UI Lib
 
 ```bash
-nx g @nx/angular:library [name] --directory=libs/shared/ui-[name]
+nx g @nx/angular:library --directory=libs/shared/ui-[name] --name=shared-ui-[name] --unitTestRunner=jest --tags=type:ui,scope:shared
 ```
 
 - [ ] Adicionar tags: `scope:shared`, `type:ui`

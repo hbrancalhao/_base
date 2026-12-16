@@ -97,8 +97,8 @@ libs/[scope]/[lib-type]/
 # Check module boundaries (Nx lint rule)
 nx lint [project] --fix=false
 
-# Project dependencies as JSON
-nx graph --focus=[project] --print
+# The project, its dependencies and its dependents
+nx graph --focus=[project] --print | jq -c '.graph.dependencies | map_values(map(.target))'
 
 # Check affected projects
 nx show projects --affected --base=main
