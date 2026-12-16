@@ -39,7 +39,7 @@ Extract scope, mode, and checks from $ARGUMENTS.
 ### 3. Report/Fix
 
 - Report mode: Show violations with file:line references and suggested fixes
-- Fix mode: Apply fixes, then run `nx affected:lint` to validate
+- Fix mode: Apply fixes, then run `npx nx affected -t lint` to validate
 
 ## Import Order Reference
 

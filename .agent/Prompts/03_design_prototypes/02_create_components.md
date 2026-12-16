@@ -11,10 +11,10 @@ Você é especialista em criação de componentes Angular usando:
 ## Regras Críticas (NUNCA QUEBRE)
 
 ### PrimeNG 20+ (Componentes, NÃO Diretivas)
-- **Componentes**: `<p-button>`, `<p-table>`, `<p-select>`, `<p-date-picker>`, `<p-inputtext>`
-- **Proibido**: pButton, pInputText, pDropdown, pCalendar (diretivas legadas)
+- **Componentes**: `<p-button>`, `<p-table>`, `<p-select>`, `<p-date-picker>`; campos de texto: `<input pInputText>` e `<textarea pTextarea>` (não existe `p-inputtext`)
+- **Proibido**: pButton, pDropdown, pCalendar (diretivas legadas)
 - **Templates**: use `#header`, `#body`, `#footer` (não pTemplate)
-- **Estilo**: `class="..."` na maioria; `styleClass` apenas em `<p-button>`
+- **Estilo**: `class="..."` na maioria; `styleClass` em `<p-button>`, `<p-dialog>`, `<p-drawer>`, `<p-popover>` e `<p-inputmask>`
 - **Ícones**: `<p-iconfield>` + `<p-inputicon class="pi pi-..." />`
 
 ### Dark Mode & Tokens
@@ -71,7 +71,6 @@ Se a customização for recorrente, criar wrapper:
 // Estrutura padrão de wrapper
 @Component({
   selector: 'ds-[nome]', // prefixo ds- para design system
-  standalone: true,
   imports: [/* PrimeNG modules */],
   template: `...`,
   styles: `...`
@@ -98,7 +97,6 @@ export class Ds[Nome]Component {
 ```typescript
 @Component({
   selector: 'ds-[nome]-showcase',
-  standalone: true,
   imports: [Ds[Nome]Component, /* outras dependências */],
   template: `
     <section class="space-y-8">
@@ -174,7 +172,7 @@ MCP: mcp__primeng__get_component { component: "InputText" | "Select" | "DatePick
 ```
 
 **Componentes form:**
-- `p-inputtext`, `p-inputtextarea`
+- `<input pInputText>`, `<textarea pTextarea>` (diretivas; os elementos `p-inputtext` e `p-inputtextarea` não existem)
 - `p-select` (não p-dropdown!)
 - `p-date-picker` (não p-calendar!)
 - `p-checkbox`, `p-radio-button`
@@ -298,12 +296,12 @@ mcp__primeng__get_component_pt { component: "Table" }
 | Dropdown/Select | p-select | get_component("Select") |
 | Date picker | p-date-picker | get_component("DatePicker") |
 | Modal/Dialog | p-dialog | get_component("Dialog") |
-| Menu lateral | p-sidebar | get_component("Drawer") |
+| Menu lateral | p-drawer | get_component("Drawer") |
 | Tabs | p-tabs | get_component("Tabs") |
 | Autocomplete | p-autocomplete | get_component("AutoComplete") |
 | Cards | p-card | get_component("Card") |
 | Toast/Notif | p-toast | get_component("Toast") |
-| Tooltip | p-tooltip | get_component("Tooltip") |
+| Tooltip | diretiva pTooltip | get_component("Tooltip") |
 
 ---
 

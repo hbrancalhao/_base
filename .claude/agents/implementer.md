@@ -67,9 +67,7 @@ After all actions are done, write tests following the spec's "Testes Obrigatorio
 Run the validation commands from the spec:
 
 ```bash
-npx nx affected:lint --base=HEAD~1
-npx nx affected:test --base=HEAD~1
-npx nx affected:build --base=HEAD~1
+npx nx affected -t lint test build --base=<base do frontmatter da spec>
 ```
 
 If ANY fails:

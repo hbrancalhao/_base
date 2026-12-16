@@ -20,9 +20,10 @@
 - `inject()` (NO constructor injection)
 
 ### PrimeNG
-- Componentes: `p-button`, `p-select`, `p-inputtext`, `p-date-picker`, `p-table`
+- Componentes: `p-button`, `p-select`, `p-date-picker`, `p-table`
+- Campos de texto são diretivas sobre o elemento nativo: `<input pInputText>` e `<textarea pTextarea>` (não existem `p-inputtext`, `p-inputtextarea` nem `p-textarea`)
 - Templates: `#header`, `#body` (NO `pTemplate=`)
-- NUNCA: `pButton`, `pDropdown`, `pCalendar` (diretivas)
+- NUNCA: `pButton`, `pDropdown`, `pCalendar` (diretivas); `pTemplate` e `styleClass` em componente de host (use `#nome` e `class`)
 
 ### Styling
 - Surface tokens: `surface-0`..`surface-950`

@@ -54,6 +54,5 @@ For simple cases only:
 
 After fixes:
 ```bash
-npx nx affected:lint --base=HEAD~1
-npx nx affected:test --base=HEAD~1
+npx nx affected -t lint test --base=HEAD~1
 ```

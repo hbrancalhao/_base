@@ -1,5 +1,9 @@
 # Frontend Patterns (Padroes de Frontend)
 
+> **Aplica-se a:** Angular 21 e 22. Nos exemplos, a linha `changeDetection: ChangeDetectionStrategy.OnPush` vale para a v21; na v22 `OnPush` é o padrão e a linha sai.
+> **Conferido em:** 2026-12-16.
+> **Fontes:** [best-practices.md (angular.dev)](https://angular.dev/assets/context/best-practices.md) · [angular_best_practices.md](../angular_best_practices.md)
+
 ## Conceito
 
 Os padroes de frontend combinam **standalone components**, **OnPush change detection**, **signal-based reactivity**, **facade state management** e **lazy-loaded feature routing** para criar uma aplicacao modular, performatica e testavel.
@@ -14,7 +18,6 @@ O Container orquestra dados e logica. Ele injeta facades, subscreve a observable
 
 ```typescript
 @Component({
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [provideUserPhoto()],
   imports: [ReactiveFormsModule, UserComponent, ProfileComponent, MatTabsModule],
@@ -63,7 +66,6 @@ O Presentational apenas recebe dados e exibe. Zero logica de negocio.
 
 ```typescript
 @Component({
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatCardModule, MatListModule, IconComponent, DatePipe, RouterLink],
   selector: 'app-album-card-list',
@@ -89,11 +91,10 @@ export class AlbumCardListComponent {
 
 ## 2. Standalone Components
 
-Todos os componentes sao standalone - sem NgModules:
+Todos os componentes são standalone, sem NgModules. O padrão é standalone desde a v19: não escreva `standalone: true`:
 
 ```typescript
 @Component({
-  standalone: true,                        // Sem NgModule
   imports: [MatButtonModule, RouterLink],  // Imports explicitos
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-my-component',
@@ -111,9 +112,13 @@ export class MyComponent {}
 
 ## 3. OnPush Change Detection
 
-**TODOS** os componentes usam `ChangeDetectionStrategy.OnPush`:
+**TODOS** os componentes usam `OnPush`:
+
+- **v21:** declare `changeDetection: ChangeDetectionStrategy.OnPush` no `@Component`.
+- **v22:** `OnPush` é o padrão. Não declare; `ChangeDetectionStrategy.Eager` restaura o comportamento antigo.
 
 ```typescript
+// v21
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -380,7 +385,7 @@ export const appConfig: ApplicationConfig = {
 ## Como Aplicar em Qualquer Projeto
 
 1. **Standalone components** - sem NgModules
-2. **OnPush em TUDO** - performance e previsibilidade
+2. **OnPush em TUDO** - declarado na v21, padrão na v22
 3. **Container/Presentational** - separe logica de apresentacao
 4. **Feature Shell** - cada dominio tem seu routing raiz
 5. **Route-level providers** - DI escopado por feature

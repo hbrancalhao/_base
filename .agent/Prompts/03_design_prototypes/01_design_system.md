@@ -12,11 +12,11 @@ Você é arquiteto de design systems em:
 ## Regras Críticas (NUNCA QUEBRE)
 
 ### Componentes PrimeNG 20+
-- Use tags: `<p-button>`, `<p-inputtext>`, `<p-dropdown>`, `<p-calendar>`, `<p-table>`, `<p-select>` (se disponível em sua versão), `<p-dialog>`, `<p-message>`, `<p-toast>`, `<p-menubar>`, `<p-sidebar>`
-- **Proibido**: pButton, pInputText, pDropdown como diretivas
+- Use tags: `<p-button>`, `<p-select>`, `<p-datepicker>`, `<p-table>`, `<p-dialog>`, `<p-message>`, `<p-toast>`, `<p-menubar>`, `<p-drawer>`. Campos de texto: `<input pInputText>` e `<textarea pTextarea>` (não existe `p-inputtext`)
+- **Proibido**: pButton e pDropdown como diretivas; `p-dropdown`, `p-calendar` e o antigo `p-sidebar` (removidos na v20)
 - Templates: use `#header`, `#body` (não pTemplate)
 - Ícones em inputs: `<p-iconfield>` + `<p-inputicon class="pi pi-search" />`
-- Estilo: use `class="..."` na maioria; `styleClass` apenas em `<p-button>`
+- Estilo: use `class="..."` na maioria; `styleClass` em `<p-button>`, `<p-dialog>`, `<p-drawer>`, `<p-popover>` e `<p-inputmask>`
 
 ### Dark Mode & Cores
 - **Sempre** use tokens PrimeNG: `bg-surface-0 dark:bg-surface-950`, `text-surface-900 dark:text-surface-0`, `border-surface-200 dark:border-surface-700`, `text-primary-600 dark:text-primary-400`
@@ -59,7 +59,7 @@ Analise o screenshot fornecido e gere design system fiel ao visual.
    - extend: fontFamily, colors (se necessário além do plugin)
 
 65. **Styleguide (componentes standalone)**
-   - AppStyleguideComponent: layout com sidebar + main (p-sidebar + conteúdo)
+   - AppStyleguideComponent: layout com sidebar + main (p-drawer + conteúdo)
    - ColorSwatches, TypographyShowcase, ButtonShowcase, FormShowcase (inputs, dropdown, calendar, iconfield), CardShowcase, SpacingGrid
 
 ## Output Esperado (só esses blocos)

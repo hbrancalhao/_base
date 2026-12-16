@@ -60,12 +60,11 @@ For Nx documentation, use the `context7` MCP server.
 
 **Command:**
 ```bash
-nx g @nx/angular:library \
+pnpm nx g @nx/angular:library \
   --directory=libs/user/feature-profile \
   --name=user-feature-profile \
   --unitTestRunner=jest \
-  --tags="type:feature,scope:user" \
-  --style=scss
+  --tags="type:feature,scope:user"
 ```
 
 ---
@@ -84,7 +83,7 @@ nx g @nx/angular:library \
 
 **Command:**
 ```bash
-nx g @nx/js:library \
+pnpm nx g @nx/js:library \
   --directory=libs/payment/domain \
   --name=payment-domain \
   --bundler=none \
@@ -106,7 +105,7 @@ nx g @nx/js:library \
 
 **Command:**
 ```bash
-nx show projects --affected --base=main
+pnpm nx show projects --affected --base=main
 ```
 
 ---
@@ -115,28 +114,30 @@ nx show projects --affected --base=main
 
 ### Feature Library
 ```bash
-nx g @nx/angular:library \
+pnpm nx g @nx/angular:library \
   --directory=libs/[scope]/feature-[name] \
   --name=[scope]-feature-[name] \
+  --importPath=@project/[scope]/feature-[name] \
   --unitTestRunner=jest \
-  --tags="type:feature,scope:[scope]" \
-  --style=scss
+  --tags="type:feature,scope:[scope]"
 ```
 
 ### Data-Access Library
 ```bash
-nx g @nx/angular:library \
+pnpm nx g @nx/angular:library \
   --directory=libs/[scope]/data-access \
   --name=[scope]-data-access \
+  --importPath=@project/[scope]/data-access \
   --unitTestRunner=jest \
   --tags="type:data-access,scope:[scope]"
 ```
 
 ### Domain Library
 ```bash
-nx g @nx/js:library \
+pnpm nx g @nx/js:library \
   --directory=libs/[scope]/domain \
   --name=[scope]-domain \
+  --importPath=@project/[scope]/domain \
   --bundler=none \
   --minimal \
   --tags="type:domain,scope:[scope]"
@@ -144,19 +145,20 @@ nx g @nx/js:library \
 
 ### UI Library
 ```bash
-nx g @nx/angular:library \
+pnpm nx g @nx/angular:library \
   --directory=libs/shared/ui-[name] \
   --name=shared-ui-[name] \
+  --importPath=@project/shared/ui-[name] \
   --unitTestRunner=jest \
-  --tags="type:ui,scope:shared" \
-  --style=scss
+  --tags="type:ui,scope:shared"
 ```
 
 ### Util Library
 ```bash
-nx g @nx/js:library \
+pnpm nx g @nx/js:library \
   --directory=libs/[scope]/utils \
   --name=[scope]-utils \
+  --importPath=@project/[scope]/utils \
   --bundler=none \
   --minimal \
   --tags="type:util,scope:[scope]"
@@ -168,13 +170,15 @@ nx g @nx/js:library \
 
 ### Inside Feature Lib
 ```bash
-nx g @nx/angular:component libs/[scope]/feature-[feature]/src/lib/[name]/[name] \
+pnpm nx g @nx/angular:component libs/[scope]/feature-[feature]/src/lib/[name]/[name] \
+  --type=component \
   --style=scss
 ```
 
 ### Inside UI Lib
 ```bash
-nx g @nx/angular:component libs/shared/ui-[lib]/src/lib/[name]/[name] \
+pnpm nx g @nx/angular:component libs/shared/ui-[lib]/src/lib/[name]/[name] \
+  --type=component \
   --export \
   --style=scss
 ```
@@ -186,13 +190,13 @@ nx g @nx/angular:component libs/shared/ui-[lib]/src/lib/[name]/[name] \
 ### View Project Graph
 ```bash
 # Dependencies of every project
-nx graph --print | jq -c '.graph.dependencies | map_values(map(.target))'
+pnpm nx graph --print | jq -c '.graph.dependencies | map_values(map(.target))'
 
 # Focus on specific project
-nx graph --focus=[project] --print | jq -c '.graph.dependencies | map_values(map(.target))'
+pnpm nx graph --focus=[project] --print | jq -c '.graph.dependencies | map_values(map(.target))'
 
 # Affected projects only
-nx show projects --affected --base=main
+pnpm nx show projects --affected --base=main
 ```
 
 Keep the `jq` filter: in a large repository the raw JSON is too long and gets cut. If the package manager prints a header before the JSON, use its silent mode (for example, `pnpm -s nx`). If `jq` reports a parse error, run the command without the filter to read the Nx message.
@@ -200,15 +204,15 @@ Keep the `jq` filter: in a large repository the raw JSON is too long and gets cu
 ### List Projects
 ```bash
 # All projects
-nx show projects
+pnpm nx show projects
 
 # By tag
-nx show projects --projects=tag:type:feature
+pnpm nx show projects --projects=tag:type:feature
 ```
 
 ### Project Details
 ```bash
-nx show project [project-name] --json
+pnpm nx show project [project-name] --json
 ```
 
 ---

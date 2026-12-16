@@ -51,17 +51,15 @@ Generate migration report showing:
 When `--mode=fix`:
 1. Create a working branch: `migration/[type]-[date]`
 2. Apply migrations file by file
-3. Run `nx affected:lint` after each batch
-4. Run `nx affected:test` after all changes
-5. Run `nx affected:build` for final validation
+3. Run `npx nx affected -t lint` after each batch
+4. Run `npx nx affected -t test` after all changes
+5. Run `npx nx affected -t build` for final validation
 6. Report results
 
 ### 5. Post-Migration Validation
 
 ```bash
-npx nx affected:lint --base=HEAD~1
-npx nx affected:test --base=HEAD~1
-npx nx affected:build --base=HEAD~1
+npx nx affected -t lint test build --base=HEAD~1
 ```
 
 ## Migration Order (when using `all`)

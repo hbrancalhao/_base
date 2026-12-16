@@ -1,7 +1,7 @@
 # Princípios de Context Engineering
 
-> Baseado em [Anthropic — Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents).
-> Resumo aplicado ao monorepo `@base/source`.
+> Baseado em [Anthropic — Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) e em [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices).
+> Resumo aplicado ao monorepo `@base/source`. Conferido em 2026-12-16 contra as páginas de prompting de [Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5), [Sonnet 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5), [Haiku 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5) e [Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2).
 
 ---
 
@@ -55,7 +55,7 @@ Boas tools são:
 
 ## Examples (Few-shot Curado)
 
-- Use **exemplos canônicos diversos** que mostram o comportamento esperado
+- Use de **3 a 5 exemplos canônicos e variados** que mostram o comportamento esperado, cada um em `<example>` (o conjunto em `<examples>`)
 - Não liste edge cases exaustivamente
 - "Uma imagem vale mais que mil palavras" — vale para LLM também
 
@@ -77,6 +77,20 @@ Boas tools são:
 - Use grep dinâmico em vez de carregar arquivos preemptivamente
 
 **Híbrido:** pré-computar para velocidade + exploração autônoma para adaptabilidade.
+
+---
+
+## Como Escrever Instruções
+
+- **Diga o porquê.** Motivo e resultado esperado ajudam o modelo a generalizar; regra solta vira lista de proibições frágil.
+- **Escopo explícito.** O Sonnet 5.5 tende a acrescentar testes, documentação e arquivos de apoio mesmo sem pedido. Quando só o pedido interessa, diga o que fica fora e que, terminado e conferido, deve parar e relatar.
+- **Quando parar e quando seguir.** Em esforço `low` e `medium` o modelo para mais vezes para confirmar. Diga que o trabalho segue até o fim e liste o que exige parada.
+- **Verificação com evidência.** Critério de aceite verificável (comando e resultado esperado); o relato cita a saída. Caminhos e assinaturas vêm de arquivo aberto, com `caminho:linha`.
+- **Estrutura.** Documento longo no começo, pedido no fim; marcações XML quando o prompt mistura instrução, contexto e entrada.
+- **Instrução positiva**, sem maiúsculas de ênfase.
+- **Menos passo a passo** onde o modelo decide melhor; numere só quando a ordem importa.
+- **Não exija raciocínio escrito na resposta.** O pedido pode ser recusado (categoria `reasoning_extraction`).
+- **Subagentes só em trabalho paralelo ou que precise de contexto isolado.**
 
 ---
 

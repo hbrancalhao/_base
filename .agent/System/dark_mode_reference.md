@@ -1,5 +1,9 @@
 # Dark Mode - Referência Rápida
 
+> **Aplica-se a:** Tailwind CSS 4 com `tailwindcss-primeui` e PrimeNG 21 e 22 (as duas majors usam o mesmo mecanismo de `darkModeSelector`). Preset do tema vem de `@primeuix/themes`; `@primeng/themes` está depreciado na v21 e removido na v22 ([primeng_best_practices.md](./primeng_best_practices.md)).
+> **Conferido em:** 2026-12-16, contra a página oficial de integração com Tailwind do PrimeNG.
+> **Fontes:** [PrimeNG: Tailwind CSS](https://primeng.dev/tailwind) · [Tailwind: dark mode](https://tailwindcss.com/docs/dark-mode) · [PrimeNG: Theming](https://primeng.dev/theming/styled)
+
 ## 📋 Visão Geral
 
 Este projeto utiliza **PrimeNG com preset Aura** e **Tailwind CSS 4**.

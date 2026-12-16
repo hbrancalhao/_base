@@ -9,29 +9,27 @@ Argumento: **$ARGUMENTS** (lint | test | build | all | graph)
 
 ### lint
 ```bash
-npx nx affected:lint --base=HEAD~1
+npx nx affected -t lint --base=HEAD~1
 ```
 
 ### test
 ```bash
-npx nx affected:test --base=HEAD~1
+npx nx affected -t test --base=HEAD~1
 ```
 
 ### build
 ```bash
-npx nx affected:build --base=HEAD~1
+npx nx affected -t build --base=HEAD~1
 ```
 
 ### all
 ```bash
-npx nx affected:lint --base=HEAD~1
-npx nx affected:test --base=HEAD~1
-npx nx affected:build --base=HEAD~1
+npx nx affected -t lint test build --base=HEAD~1
 ```
 
 ### graph
 ```bash
-npx nx graph --affected
+npx nx graph --affected --print
 ```
 
 ## Processo
@@ -41,4 +39,4 @@ npx nx graph --affected
 4. Se houver falhas, liste os projetos e arquivos problemáticos
 
 ## Se nenhum argumento for passado
-Execute `npx nx affected --base=HEAD~1` para listar projetos afetados.
+Execute `npx nx show projects --affected --base=HEAD~1` para listar projetos afetados (`nx affected` sem `-t` falha).

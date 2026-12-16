@@ -14,9 +14,7 @@ Execute full quality validation pipeline: lint, test, and build.
 
 ```bash
 # Affected projects (recommended before commit)
-nx affected:lint --base=main
-nx affected:test --base=main
-nx affected:build --base=main
+pnpm nx affected -t lint test build --base=main
 
 # Specific project
 nx lint [project-name]
@@ -27,7 +25,7 @@ nx build [project-name]
 nx run-many -t lint test build --parallel=3
 
 # Fix lint issues
-nx affected:lint --base=main --fix
+pnpm nx affected -t lint --base=main --fix
 ```
 
 ## Invocation Pattern
@@ -63,6 +61,6 @@ nx affected:lint --base=main --fix
 
 ## Pre-Commit Checklist
 
-- `nx affected:lint --base=main` passes
-- `nx affected:test --base=main` passes
-- `nx affected:build --base=main` passes
+- `pnpm nx affected -t lint --base=main` passes
+- `pnpm nx affected -t test --base=main` passes
+- `pnpm nx affected -t build --base=main` passes

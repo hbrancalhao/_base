@@ -19,7 +19,7 @@
 
 Before coding, read:
 - `.agent/System/typescript_clean_code.md`
-- `.agent/System/angular_full.md`
+- `.agent/System/angular_best_practices.md`
 - `.agent/System/libs_architecture_pattern.md`
 - `.agent/System/primeng_best_practices.md`
 
@@ -114,7 +114,6 @@ import { UserFacade } from '@project/user/data-access';
 
 @Component({
   selector: 'app-user-profile',
-  standalone: true,
   imports: [ButtonModule, CardModule, SkeletonModule],
   template: `
     @if (facade.loading()) {

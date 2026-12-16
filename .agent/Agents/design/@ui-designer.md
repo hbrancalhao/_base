@@ -21,7 +21,7 @@ Before designing, read:
 - `.agent/System/primeng_best_practices.md`
 - `.agent/System/responsive_design_guide.md`
 - `.agent/System/dark_mode_reference.md`
-- `.agent/System/angular_full.md`
+- `.agent/System/angular_best_practices.md`
 
 ---
 
@@ -61,10 +61,9 @@ import { ChartModule } from 'primeng/chart';
 
 @Component({
   selector: 'app-analytics-card',
-  standalone: true,
   imports: [CardModule, SkeletonModule, ChartModule],
   template: `
-    <p-card styleClass="h-full">
+    <p-card class="h-full">
       <ng-template #header>
         <div class="flex items-center justify-between p-4 pb-0">
           <span class="text-surface-600 dark:text-surface-300 text-sm font-medium">
@@ -228,7 +227,7 @@ template: `
 
 ```html
 @if (error(); as err) {
-  <p-message severity="error" [text]="err" styleClass="w-full" />
+  <p-message severity="error" [text]="err" class="w-full" />
 }
 ```
 
