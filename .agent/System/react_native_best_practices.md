@@ -1,8 +1,8 @@
 # React Native Best Practices -  Mobile App
 
-**Last update**: 2025-12-08
-**Version**: 1.0.0
-**Project**:  Mobile
+> **Aplica-se a:** React Native 0.79 com Nx 22 (`@nx/react-native`). O `package.json` do projeto decide.
+> **Conferido em:** 2026-12-16. Os geradores da seção 11.1 foram conferidos nos esquemas de `@nx/react-native` 22.3.3 (pacote npm); não foram executados com `--dry-run` porque o plugin não está instalado no `_base`. O restante do guia não foi reconferido nesta atualização.
+> **Fontes:** [Nx: plugin React Native](https://nx.dev/docs/technologies/react/react-native/introduction) · [React Native](https://reactnative.dev/docs/getting-started)
 
 ---
 
@@ -1004,31 +1004,31 @@ export const validateLogin = (data: unknown) => {
 ### 11.1 Comandos Essenciais
 
 ```bash
-# Gerar novo app React Native
-nx g @nx/react-native:app mobile --directory=apps/mobile
+# Gerar novo app React Native (o diretório é o argumento posicional; use --name para o nome do projeto)
+pnpm nx g @nx/react-native:app --directory=apps/mobile --name=mobile
 
 # Gerar biblioteca mobile
-nx g @nx/react-native:lib domain --directory=libs/mobile
+pnpm nx g @nx/react-native:lib --directory=libs/mobile/domain --name=mobile-domain --importPath=@project/mobile/domain
 
-# Gerar componente
-nx g @nx/react-native:component button --project=mobile-ui
+# Gerar componente (o caminho do arquivo é o argumento posicional; não existe --project)
+pnpm nx g @nx/react-native:component libs/mobile/ui/src/lib/button/button
 
 # Executar no iOS
-nx run-ios mobile
+pnpm nx run-ios mobile
 
 # Executar no Android
-nx run-android mobile
+pnpm nx run-android mobile
 
 # Build para produção
-nx build-android mobile --configuration=production
-nx build-ios mobile --configuration=production
+pnpm nx build-android mobile --configuration=production
+pnpm nx build-ios mobile --configuration=production
 
 # Testes
-nx test mobile-feature-auth
-nx test mobile-ui --coverage
+pnpm nx test mobile-feature-auth
+pnpm nx test mobile-ui --coverage
 
 # Lint
-nx lint mobile
+pnpm nx lint mobile
 ```
 
 ### 11.2 Scripts package.json
@@ -1102,6 +1102,6 @@ nx lint mobile
 
 ---
 
-**Last update**: 2025-12-08
-**Version**: 1.0.0
-**Project**:  Mobile
+> **Aplica-se a:** React Native 0.79 com Nx 22 (`@nx/react-native`). O `package.json` do projeto decide.
+> **Conferido em:** 2026-12-16. Os geradores da seção 11.1 foram conferidos nos esquemas de `@nx/react-native` 22.3.3 (pacote npm); não foram executados com `--dry-run` porque o plugin não está instalado no `_base`. O restante do guia não foi reconferido nesta atualização.
+> **Fontes:** [Nx: plugin React Native](https://nx.dev/docs/technologies/react/react-native/introduction) · [React Native](https://reactnative.dev/docs/getting-started)

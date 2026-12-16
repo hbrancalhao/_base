@@ -19,7 +19,7 @@
 
 Before reviewing, reference:
 - `.agent/System/typescript_clean_code.md`
-- `.agent/System/angular_full.md`
+- `.agent/System/angular_best_practices.md`
 - `.agent/System/primeng_best_practices.md`
 - `.agent/System/libs_architecture_pattern.md`
 
@@ -88,7 +88,7 @@ Before reviewing, reference:
 ```markdown
 - [ ] Uses p-button (not pButton directive)
 - [ ] Uses p-select (not p-dropdown)
-- [ ] Uses p-inputtext (not pInputText directive)
+- [ ] Uses `<input pInputText>` and `<textarea pTextarea>` for text inputs (there is no p-inputtext element)
 - [ ] Uses #templateName (not pTemplate directive)
 - [ ] Surface colors for theming
 ```

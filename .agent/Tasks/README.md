@@ -1,6 +1,6 @@
 # Tasks - Product Requirements Documents (PRDs)
 
-This folder contains all Product Requirements Documents (PRDs) and implementation plans for the Guia Monorepo project.
+This folder contains all Product Requirements Documents (PRDs) and implementation plans for this project.
 
 ---
 
@@ -22,7 +22,7 @@ project_context:
   package_manager: pnpm
 
 key_docs:
-  - ".agent/System/angular_full.md"           # Angular patterns
+  - ".agent/System/angular_best_practices.md" # Angular patterns
   - ".agent/System/nx_architecture_rules.md"  # Lib dependencies
   - ".agent/System/libs_architecture_pattern.md" # Scope/Lib structure
   - ".agent/System/primeng_best_practices.md" # UI components
@@ -318,7 +318,6 @@ nx_impact:
       options:
         directory: "[scope]"
         tags: "type:feature,scope:[scope]"
-        standalone: true
         flat: false
       tags: ["type:feature", "scope:[scope]"]
       
@@ -385,34 +384,34 @@ tsconfig_paths:
 commands:
   # Step 1: Generate libraries
   generate:
-    - cmd: "nx g @nx/angular:lib feature-[name] --directory=[scope] --standalone --tags=type:feature,scope:[scope]"
+    - cmd: "pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@project/[scope]/feature-[name] --tags=type:feature,scope:[scope]"
       description: "Create feature library"
-    - cmd: "nx g @nx/angular:lib data-access --directory=[scope] --standalone --tags=type:data-access,scope:[scope]"
+    - cmd: "pnpm nx g @nx/js:library --directory=libs/[scope]/data-access --name=[scope]-data-access --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@project/[scope]/data-access --tags=type:data-access,scope:[scope]"
       description: "Create data-access library"
-    - cmd: "nx g @nx/js:lib domain --directory=[scope] --tags=type:domain,scope:[scope]"
+    - cmd: "pnpm nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@project/[scope]/domain --tags=type:domain,scope:[scope]"
       description: "Create domain library"
   
   # Step 2: Generate components/services
   scaffold:
-    - cmd: "nx g @nx/angular:component [name]-page --project=[scope]-feature-[name] --standalone --path=libs/[scope]/feature-[name]/src/lib/pages"
+    - cmd: "pnpm nx g @nx/angular:component libs/[scope]/feature-[name]/src/lib/pages/[name]-page/[name]-page --type=component"
       description: "Create main page component"
-    - cmd: "nx g @nx/angular:service [name] --project=[scope]-data-access --path=libs/[scope]/data-access/src/lib/services"
+    - cmd: "pnpm nx g @nx/angular:service [name] --project=[scope]-data-access --path=libs/[scope]/data-access/src/lib/services"
       description: "Create service"
   
   # Step 3: Build & Test
   verify:
-    - cmd: "nx affected:lint --base=main"
+    - cmd: "pnpm nx affected -t lint --base=main"
       description: "Lint affected projects"
-    - cmd: "nx affected:test --base=main"
+    - cmd: "pnpm nx affected -t test --base=main"
       description: "Test affected projects"
-    - cmd: "nx affected:build --base=main"
+    - cmd: "pnpm nx affected -t build --base=main"
       description: "Build affected projects"
   
   # Step 4: Run locally
   serve:
-    - cmd: "nx serve web"
+    - cmd: "pnpm nx serve web"
       description: "Start frontend"
-    - cmd: "nx serve api"
+    - cmd: "pnpm nx serve api"
       description: "Start backend"
 
 # ============================================
@@ -489,7 +488,7 @@ code_patterns:
     inject: "inject()"  # NOT constructor injection
     
   primeng:
-    use_components: true  # p-button, p-select, p-inputtext
+    use_components: true  # p-button, p-select; text inputs: pInputText and pTextarea directives
     avoid_directives: true  # NOT pButton, pDropdown
     templates: "#name"  # NOT pTemplate="name"
     
@@ -847,7 +846,6 @@ import { TableModule } from 'primeng/table';
 
 @Component({
   selector: 'app-[name]-page',
-  standalone: true,
   imports: [
     CommonModule,
     ButtonModule,
@@ -1045,14 +1043,14 @@ describe('[Name]PageComponent', () => {
 **Test Commands**:
 ​```bash
 # Run tests for affected projects only
-nx affected:test --base=main
+pnpm nx affected -t test --base=main
 
 # Run specific lib tests with coverage
-nx test [scope]-feature-[name] --coverage
-nx test [scope]-data-access --coverage
+pnpm nx test [scope]-feature-[name] --coverage
+pnpm nx test [scope]-data-access --coverage
 
 # Run all tests in CI mode
-nx run-many --target=test --configuration=ci
+pnpm nx run-many --target=test --configuration=ci
 ​```
 
 ### Manual Test Checklist
@@ -1090,7 +1088,7 @@ nx run-many --target=test --configuration=ci
 | Design changes during dev | Medium | Medium | Get sign-off before Phase 3 |
 | Cross-feature dependency needed | Low | High | Escalate to Tech Lead, may need refactor |
 | Performance issues with large data | Medium | Medium | Implement pagination early |
-| Breaking existing functionality | Low | High | Run `nx affected:test` before every commit |
+| Breaking existing functionality | Low | High | Run `pnpm nx affected -t test` before every commit |
 
 ### Dependencies & Blockers
 - [ ] **External**: API endpoint `/api/v1/[resource]` deployed
@@ -1113,8 +1111,8 @@ nx run-many --target=test --configuration=ci
 
 ### Testing
 - [ ] Unit test coverage > 80%
-- [ ] All tests pass: `nx affected:test --base=main`
-- [ ] No lint errors: `nx affected:lint --base=main`
+- [ ] All tests pass: `pnpm nx affected -t test --base=main`
+- [ ] No lint errors: `pnpm nx affected -t lint --base=main`
 
 ### Documentation
 - [ ] Public API exported in `index.ts`
@@ -1123,7 +1121,7 @@ nx run-many --target=test --configuration=ci
 - [ ] Affected docs in `.agent/` and their indexes updated (if applicable)
 
 ### Deployment
-- [ ] Builds successfully: `nx affected:build --base=main`
+- [ ] Builds successfully: `pnpm nx affected -t build --base=main`
 - [ ] Deployed to staging environment
 - [ ] Acceptance testing passed
 - [ ] Deployed to production
@@ -1189,8 +1187,8 @@ _(No PRDs planned)_
    • Update PRD as you progress
    ↓
 6. Testing + Code Review
-   • nx affected:test
-   • nx affected:lint
+   • pnpm nx affected -t test
+   • pnpm nx affected -t lint
    • Coverage > 80%
    ↓
 7. Deploy to Staging
@@ -1231,21 +1229,19 @@ _(No PRDs planned)_
 
 ```bash
 # Generate new scope structure
-nx g @nx/angular:lib data-access --directory=[scope] --standalone --tags=type:data-access,scope:[scope]
-nx g @nx/angular:lib feature-[name] --directory=[scope] --standalone --tags=type:feature,scope:[scope]
-nx g @nx/js:lib domain --directory=[scope] --tags=type:domain,scope:[scope]
+pnpm nx g @nx/js:library --directory=libs/[scope]/data-access --name=[scope]-data-access --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@project/[scope]/data-access --tags=type:data-access,scope:[scope]
+pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@project/[scope]/feature-[name] --tags=type:feature,scope:[scope]
+pnpm nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@project/[scope]/domain --tags=type:domain,scope:[scope]
 
-# Generate components/services
-nx g @nx/angular:component [name] --project=[scope]-feature-[name] --standalone
-nx g @nx/angular:service [name] --project=[scope]-data-access
+# Generate components/services (add --dry-run to preview). Without --type the service file is named [name].ts; --type=service for the .service.ts suffix was not tested
+pnpm nx g @nx/angular:component libs/[scope]/feature-[name]/src/lib/[name]/[name] --type=component
+pnpm nx g @nx/angular:service [name] --project=[scope]-data-access --path=libs/[scope]/data-access/src/lib/services
 
 # Verify changes
-nx affected:lint --base=main
-nx affected:test --base=main
-nx affected:build --base=main
+pnpm nx affected -t lint test build --base=main
 
 # Serve applications
-nx serve web
-nx serve api
+pnpm nx serve web
+pnpm nx serve api
 pnpm start  # Both simultaneously
 ```

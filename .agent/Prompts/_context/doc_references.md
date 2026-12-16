@@ -10,7 +10,7 @@
 | TypeScript clean code | `.agent/System/typescript_clean_code.md` |
 | Estrutura de libs Nx | `.agent/System/libs_architecture_pattern.md` |
 | Boundaries entre libs | `.agent/System/nx_architecture_rules.md` |
-| Padrões Angular (API, guias) | MCP `context7` ou `angular-cli` — busca sob demanda. **Não** abrir `.agent/System/angular_full.md` (748 KB) |
+| Padrões Angular (regras por versão) | `.agent/System/angular_best_practices.md`; para API e guias, MCP `context7` ou `angular-cli` sob demanda ou angular.dev |
 | PrimeNG | `.agent/System/primeng_best_practices.md` |
 | Testes unitários | `.agent/System/angular_unit_testing_guide.md` |
 | Dark mode | `.agent/System/dark_mode_reference.md` |

@@ -12,7 +12,7 @@ Write and refactor code following patterns and architecture rules.
 ## Required Reading
 
 - `.agent/System/typescript_clean_code.md`
-- `.agent/System/angular_full.md`
+- `.agent/System/angular_best_practices.md`
 - `.agent/System/libs_architecture_pattern.md`
 - `.agent/System/primeng_best_practices.md`
 - `.agent/System/architecture-knowledge/03-USE-CASE-PATTERN.md` (execute() pattern)

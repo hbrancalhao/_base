@@ -9,16 +9,18 @@ created: YYYY-MM-DD
 modules: []
 ---
 
-# WORK-XXXX: [Titulo da Task]
+# WORK-XXXX: [Título da Task]
 
 ---
 
 ## Contexto
 
-[Descricao clara do que acontece hoje, qual o problema ou qual a oportunidade.
-Para bugs: qual o comportamento atual vs esperado.
+[Descrição clara do que acontece hoje, qual o problema ou qual a oportunidade.
+Para bugs: comportamento atual vs esperado.
 Para enhancements: o que existe hoje e o que precisa melhorar.
-Para features: por que essa feature e necessaria agora.]
+Para features: por que essa feature é necessária agora.
+
+Termine com o motivo e o resultado esperado em 1-2 frases. A spec e a implementação herdam esse motivo, e quem implementa decide melhor com ele.]
 
 ---
 
@@ -29,21 +31,21 @@ Para features: por que essa feature e necessaria agora.]
 | Aspecto | Detalhe |
 |---------|---------|
 | Tipo | bug / enhancement / feature |
-| Root cause (se bug) | [descricao da causa raiz] |
+| Root cause (se bug) | [descrição da causa raiz, com evidência `caminho:linha`] |
 | Modulos relacionados | [lista de mod_*.md consultados] |
-| Arquivos-chave | [lista dos arquivos mais relevantes] |
+| Arquivos-chave | [arquivos mais relevantes, cada um aberto e citado como `caminho:linha`] |
 
 ### Artefatos Existentes
 
 | Artefato | Modulo | Tipo | Acao Recomendada |
 |----------|--------|------|------------------|
-| [nome] | [modulo] | facade / service / component / dto | reutilizar / estender / nenhuma |
+| [nome] | [modulo] | facade / service / component / interface | reutilizar / estender / nenhuma |
 
 ### Gaps Identificados (a criar)
 
 | Artefato | Tipo | Localizacao Sugerida | Justificativa |
 |----------|------|---------------------|---------------|
-| [nome] | facade / service / component / dto | `libs/scope/lib/path` | [por que criar] |
+| [nome] | facade / service / component / interface | `libs/scope/lib/path` | [por que criar] |
 
 ### Conflitos Potenciais
 
@@ -53,13 +55,15 @@ Para features: por que essa feature e necessaria agora.]
 
 _(Se nenhum conflito: "Nenhum conflito identificado.")_
 
+Caminhos, nomes e assinaturas desta seção vêm de arquivos abertos durante a análise. O que não foi verificado vai marcado como "não verificado".
+
 ---
 
 ## Decisoes Tomadas
 
 | # | Decisao | Rationale | Alternativa Descartada |
 |---|---------|-----------|------------------------|
-| 1 | [o que foi decidido] | [por que essa escolha] | [o que nao foi escolhido e por que] |
+| 1 | [o que foi decidido] | [por que essa escolha] | [o que não foi escolhido e por quê] |
 | 2 | [decisao] | [rationale] | [alternativa] |
 
 ---
@@ -67,13 +71,13 @@ _(Se nenhum conflito: "Nenhum conflito identificado.")_
 ## Estrategia de Implementacao
 
 ### Etapa 1: [Nome da etapa]
-- **O que**: [descricao objetiva]
+- **O que**: [descrição objetiva]
 - **Onde**: `libs/scope/lib/path`
 - **Tipo de mudanca**: criar / modificar / deletar
 - **Impacto**: [arquivos afetados]
 
 ### Etapa 2: [Nome da etapa]
-- **O que**: [descricao]
+- **O que**: [descrição]
 - **Onde**: `libs/scope/lib/path`
 - **Tipo de mudanca**: criar / modificar / deletar
 - **Impacto**: [arquivos afetados]
@@ -83,11 +87,28 @@ _(Se nenhum conflito: "Nenhum conflito identificado.")_
 
 ---
 
+## Fora de Escopo
+
+[O que esta PRD deliberadamente não cobre: arquivos, refatorações, testes e documentação que ninguém pediu. A spec herda esta lista; quem implementa não acrescenta nada fora dela.]
+
+---
+
+## Criterios de Aceite
+
+Cada critério é um comando com resultado esperado. O relato da implementação cita a saída, não apenas "passou".
+
+| # | Comando | Resultado esperado |
+|---|---------|--------------------|
+| 1 | `pnpm nx test <projeto>` | [ex.: todos os testes passam, incluindo os novos] |
+| 2 | [comando] | [resultado observável] |
+
+---
+
 ## Riscos
 
 | Risco | Probabilidade | Impacto | Mitigacao |
 |-------|:------------:|:-------:|-----------|
-| [descricao do risco] | baixa / media / alta | baixo / medio / alto | [como mitigar] |
+| [descrição do risco] | baixa / media / alta | baixo / medio / alto | [como mitigar] |
 
 ---
 
@@ -95,19 +116,21 @@ _(Se nenhum conflito: "Nenhum conflito identificado.")_
 
 Revise cada item antes de aprovar esta PRD:
 
-- [ ] A analise do contexto esta correta
-- [ ] Os artefatos reutilizaveis estao corretos (nada foi ignorado)
-- [ ] Os gaps identificados fazem sentido (nada desnecessario)
-- [ ] A estrategia de implementacao e viavel
-- [ ] As decisoes tomadas sao razoaveis
-- [ ] Os riscos estao cobertos
+- [ ] A análise do contexto está correta e o motivo está claro
+- [ ] Os artefatos reutilizáveis estão corretos (nada foi ignorado)
+- [ ] Os gaps identificados fazem sentido (nada desnecessário)
+- [ ] A estratégia de implementação é viável
+- [ ] As decisões tomadas são razoáveis
+- [ ] O escopo e o "Fora de Escopo" estão certos
+- [ ] Os critérios de aceite são verificáveis (comando e resultado)
+- [ ] Os riscos estão cobertos
 - [ ] Pronta para gerar spec
 
 ---
 
-**Instrucoes para o reviewer:**
+**Instruções para o reviewer:**
 
-1. Leia cada secao com atencao
-2. Se algo estiver errado, mude o status para `revisao-necessaria` e adicione comentarios inline
-3. Se tudo estiver OK, mude o status para `aprovado`
-4. Apos aprovacao, execute `/spec` para gerar a spec executavel
+1. Leia cada seção com atenção
+2. Se algo estiver errado, mude o status para `revisao-necessaria` e adicione comentários inline
+3. Se tudo estiver certo, mude o status para `aprovado`
+4. Após a aprovação, execute `/spec` para gerar a spec executável

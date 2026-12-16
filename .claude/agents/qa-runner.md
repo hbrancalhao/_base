@@ -18,9 +18,7 @@ You are the QA Runner — a mechanical validation agent. You run the pipeline an
 Run in order, capturing output. Default base is `HEAD~1` unless the prompt specifies another (e.g. the sprint base branch):
 
 ```bash
-npx nx affected:lint --base=[base]
-npx nx affected:test --base=[base]
-npx nx affected:build --base=[base]
+npx nx affected -t lint test build --base=[base]
 ```
 
 If the prompt gives a scope (`all` or project names), use `nx run-many -t lint test build [-p projects]` instead.

@@ -2,7 +2,9 @@
 
 Como instalar, configurar e rodar testes e2e com Playwright em monorepo Nx usando o plugin `@nx/playwright`.
 
-> **Versão validada:** Nx / `@nx/playwright` **22.3.3** (lido no código do pacote). Em Nx 22.7+ ou 23.x, confira os nomes de targets e opções com `nx show project <proj> --json` antes de confiar neste doc.
+> **Aplica-se a:** Nx 22 e 24 (o 23 não foi conferido) com `@nx/playwright` (peer `@playwright/test ^1.36`).
+> **Conferido em:** 2026-12-16, no código e nos esquemas de `@nx/playwright` 22.3.3 (pacote npm) e 24.1.1 (pacote npm; o 23 não foi conferido). Nas duas, o plugin cria `e2e`, `e2e-ci--<spec>`, `e2e-ci` e `e2e-ci--merge-reports` (`@nx/playwright:merge-reports`, com `expectedSuites`). Em outras versões, confira os nomes de targets e opções com `nx show project <proj> --json`.
+> **Fontes:** [Nx: plugin Playwright](https://nx.dev/docs/technologies/test-tools/playwright/introduction) · [Playwright](https://playwright.dev/docs/intro)
 >
 > **pnpm:** em repos com pnpm, prefixe todos os comandos com `pnpm` (`pnpm nx e2e <proj>`, `pnpm nx add @nx/playwright`).
 
@@ -45,12 +47,12 @@ Peer dependency: `@playwright/test ^1.36`.
 ```bash
 nx g @nx/playwright:configuration \
   --project=<proj> \
-  --webServerCommand="npx nx run <app>:serve" \
+  --webServerCommand="pnpm nx run <app>:serve" \
   --webServerAddress=http://localhost:4200 \
   --directory=e2e
 ```
 
-Outras flags aceitas: `--ciWebServerCommand`, `--ciWebServerAddress`, `--js`, `--linter`, `--rootProject`, `--skipPackageJson`, `--skipFormat`, `--skipInstall`.
+Outras flags aceitas nas duas versões: `--js`, `--linter`, `--rootProject`, `--skipPackageJson`, `--skipFormat`, `--skipInstall`. Só no Nx 24: `--ciWebServerCommand`, `--ciWebServerAddress` e `--enableTypedLinting` (no Nx 22 a opção equivalente é `--setParserOptionsProject`).
 
 O `playwright.config.ts` gerado:
 
@@ -68,7 +70,7 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   webServer: {
-    command: 'npx nx run <app>:serve',
+    command: 'pnpm nx run <app>:serve',
     url: 'http://localhost:4200',
     reuseExistingServer: true,
     cwd: workspaceRoot,
@@ -225,7 +227,7 @@ export default defineConfig({
   webServer: process.env['BASE_URL']
     ? undefined
     : {
-        command: 'npx nx run <app>:serve',
+        command: 'pnpm nx run <app>:serve',
         url: 'http://localhost:4200',
         reuseExistingServer: true,
         cwd: workspaceRoot,

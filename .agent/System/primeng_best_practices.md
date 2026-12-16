@@ -1,593 +1,202 @@
-# PrimeNG Best Practices - Monorepo
+# PrimeNG: boas práticas
 
-**Last update**: 2026-01-03
-**Version**: 1.2.0
-**PrimeNG Version**: 21
+> **Aplica-se a:** PrimeNG 21 e 22. O `package.json` do projeto decide qual seção vale; sem declaração em contrário, valem as regras comuns e a seção da major instalada.
+> **Conferido em:** 2026-12-16, nos tipos instalados de `primeng` 21.1.10 e 22.1.6 (`types/*.d.ts`) e nas páginas de migração.
+> **Fontes:** [Migração v20](https://primeng.dev/migration/v20) · [Migração v21](https://primeng.dev/migration/v21) · [Migração v22](https://primeng.dev/migration/v22) · [Button](https://primeng.dev/button) · [InputText](https://primeng.dev/inputtext) · [Textarea](https://primeng.dev/textarea)
 
----
-
-## 📌 Overview
-
-This document outlines the best practices and conventions for using PrimeNG v20 in the Monorepo project. PrimeNG v20 has deprecated directive-based usage in favor of component-based usage.
+Os exemplos usam componentes standalone (padrão do Angular desde a v19, sem `standalone: true`) e `ChangeDetectionStrategy` conforme [angular_best_practices.md](./angular_best_practices.md).
 
 ---
 
-## Core Rules
+## 1. Regras comuns (v21 e v22)
 
-### ✅ Use `class` Attribute (NOT `styleClass`)
+### 1.1 Campos de texto são diretivas, não componentes
 
-PrimeNG v20 deprecated the `styleClass` attribute in favor of the standard HTML `class` attribute for most components.
+Não existem os elementos `p-inputtext`, `p-inputtextarea` nem `p-textarea`. O PrimeNG expõe diretivas sobre o elemento nativo:
 
-#### ❌ OLD (styleClass - DO NOT USE)
+| Uso | Forma correta | Seletor nos tipos |
+| --- | --- | --- |
+| Texto | `<input pInputText />` | `[pInputText]` |
+| Textarea | `<textarea pTextarea></textarea>` | `[pTextarea]` (`[pInputTextarea]` é alias legado) |
 
 ```html
-<!-- DON'T use styleClass on most components -->
-<p-inputtext styleClass="w-full" />
-<p-select styleClass="w-full" />
-<p-date-picker styleClass="w-full" />
-<p-table styleClass="w-full" />
+<input pInputText formControlName="name" class="w-full" />
+<textarea pTextarea formControlName="notes" class="w-full"></textarea>
 ```
 
-#### ✅ NEW (class - CORRECT)
+A proibição de diretiva da seção 1.2 vale só onde existe componente equivalente e não depreciado. `pInputText` e `pTextarea` são a forma oficial e não contam como violação.
+
+### 1.2 Componente no lugar de diretiva ou componente removido
+
+Regra do repositório: `p-button` em vez de `pButton`.
+
+| Antes (removido ou legado) | Agora | Desde |
+| --- | --- | --- |
+| `p-dropdown`, `pDropdown` | `<p-select>` | v20 |
+| `p-calendar`, `pCalendar` | `<p-datepicker>` (ou `<p-date-picker>`) | v20 |
+| `p-inputswitch` | `<p-toggleswitch>` | v20 |
+| `p-overlaypanel` | `<p-popover>` | v20 |
+| `p-sidebar` (antigo, overlay) | `<p-drawer>` | v20 |
+| `p-chips` | `<p-autocomplete [multiple]="true">` (sem typeahead) | v20 |
+| `p-tabview`, `p-tabmenu` | `<p-tabs>` | v20 |
+| `pTemplate="header"` | `<ng-template #header>` | v20 (removido na v22) |
+| `p-input-icon-left` (classe CSS) | `<p-iconfield>` + `<p-inputicon>` | v20 |
+
+> Na v22 existe um componente novo chamado `p-sidebar` (layout lateral composto). Ele não substitui o antigo overlay; para painel que desliza use `p-drawer`.
+
+### 1.3 Seletores conferidos nos tipos
+
+Todos os seletores abaixo existem em `primeng` 21.1.10 e 22.1.6. Use sempre a forma kebab ou minúscula; os seletores camelCase (`p-datePicker`, `p-radioButton`) saíram na v22.
+
+| Uso | Seletor | Import |
+| --- | --- | --- |
+| Botão | `p-button` | `ButtonModule` (`primeng/button`) |
+| Texto | `[pInputText]` | `InputTextModule` (`primeng/inputtext`) |
+| Textarea | `[pTextarea]` | `TextareaModule` (`primeng/textarea`) |
+| Select | `p-select` | `SelectModule` (`primeng/select`) |
+| Data | `p-datepicker`, `p-date-picker` | `DatePickerModule` (`primeng/datepicker`) |
+| Número | `p-inputnumber`, `p-input-number` | `InputNumberModule` |
+| Checkbox | `p-checkbox` | `CheckboxModule` |
+| Radio | `p-radiobutton`, `p-radio-button` | `RadioButtonModule` |
+| Switch | `p-toggleswitch`, `p-toggle-switch` | `ToggleSwitchModule` |
+| Tabela | `p-table` | `TableModule` |
+| Ícone em input | `p-iconfield`, `p-inputicon` | `IconFieldModule`, `InputIconModule` |
+| Diálogo | `p-dialog` | `DialogModule` |
+| Painel lateral | `p-drawer` | `DrawerModule` |
+| Popover | `p-popover` | `PopoverModule` |
+| Mensagem | `p-message` | `MessageModule` |
+| Toast | `p-toast` | `ToastModule` |
+| Tag | `p-tag` | `TagModule` |
+| Badge | `p-badge`, `p-overlaybadge` | `BadgeModule`, `OverlayBadgeModule` |
+| Abas | `p-tabs`, `p-tab` | `TabsModule` |
+
+### 1.4 `class` no lugar de `styleClass`
+
+Nos componentes que usam o elemento host como contêiner, a `class` nativa substitui `styleClass`: select, datepicker, table, tag, checkbox, toggleswitch, iconfield, inputicon, inputnumber, card, toast, multiselect, autocomplete (lista não exaustiva; vale a marcação `@deprecated` nos tipos). Em `p-message` a v21 não marca depreciação, mas a v22 não tem `styleClass`: use `class`. A v21 marca `styleClass` como `@deprecated` nesses componentes; a v22 removeu a propriedade.
 
 ```html
-<!-- DO use class attribute -->
-<p-inputtext class="w-full" />
-<p-select class="w-full" />
-<p-date-picker class="w-full" />
-<p-table class="w-full" />
+<p-select [options]="items" class="w-full" />
+<p-iconfield class="w-full"><p-inputicon class="pi pi-search" /></p-iconfield>
 ```
 
-#### ⚠️ Exception: `p-button` Still Uses `styleClass`
+Exceções (sem depreciação nos tipos 21.1.10 e 22.1.6): `p-dialog`, `p-drawer`, `p-popover` e `p-inputmask` mantêm `styleClass`. Em `p-button` use `styleClass` ou a propriedade `fluid`:
 
 ```html
-<!-- ✅ p-button STILL uses styleClass in v20 -->
-<p-button styleClass="w-full" label="Save" />
-
-<!-- ❌ Don't use class on p-button -->
-<p-button class="w-full" label="Save" />
+<p-button label="Salvar" [fluid]="true" />
+<p-button label="Salvar" styleClass="w-full" />
 ```
 
-**Migration Tool**: Use `tools/scripts/migrate-styleclass.js` to automatically migrate `styleClass` to `class` across the codebase (preserves `p-button`).
+### 1.5 Templates por referência
 
----
-
-### ✅ Use Components (NOT Directives)
-
-PrimeNG v20 strongly encourages using component-based API instead of directive-based API.
-
-#### ❌ OLD (Directive-based - DO NOT USE)
+`pTemplate` está depreciado desde a v20 e removido na v22. Use `<ng-template #nome>`:
 
 ```html
-<!-- DON'T use directives -->
-<button pButton label="Click me"></button>
-<input pInputText [(ngModel)]="value" />
-<p-dropdown [options]="items"></p-dropdown>
-<p-calendar [(ngModel)]="date"></p-calendar>
-<table pTable [value]="data"></table>
-```
-
-#### ✅ NEW (Component-based - CORRECT)
-
-```html
-<!-- DO use components -->
-<p-button label="Click me" />
-<p-inputtext [(ngModel)]="value" />
-<p-select [options]="items" />
-<p-date-picker [(ngModel)]="date" />
-<p-table [value]="data"></p-table>
-```
-
----
-
-## Component Migration Guide
-
-### Buttons
-
-**❌ Don't use `pButton` directive**:
-```html
-<button pButton type="button" label="Save"></button>
-```
-
-**✅ Use `p-button` component**:
-```html
-<p-button type="button" label="Save" />
-```
-
----
-
-### Text Inputs
-
-**❌ Don't use `pInputText` directive**:
-```html
-<input type="text" pInputText [(ngModel)]="value" />
-```
-
-**✅ Use `p-inputtext` component**:
-```html
-<p-inputtext [(ngModel)]="value" />
-```
-
----
-
-### Textareas
-
-**❌ Don't use `pInputTextarea` directive**:
-```html
-<textarea pInputTextarea [(ngModel)]="value"></textarea>
-```
-
-**✅ Use `p-inputtextarea` component**:
-```html
-<p-inputtextarea [(ngModel)]="value" />
-```
-
----
-
-### Dropdowns / Selects
-
-**❌ Don't use `p-dropdown` (deprecated in v20)**:
-```html
-<p-dropdown [options]="items" [(ngModel)]="selectedItem"></p-dropdown>
-```
-
-**❌ Don't use `pDropdown` directive**:
-```html
-<select pDropdown [options]="items"></select>
-```
-
-**✅ Use `p-select` component (IMPORTANT!)**:
-```html
-<p-select [options]="items" [(ngModel)]="selectedItem" />
-```
-
-**Why?** PrimeNG v20 renamed `p-dropdown` to `p-select` for better semantic clarity.
-
----
-
-### Date Pickers
-
-**❌ Don't use `pCalendar` directive**:
-```html
-<input pCalendar [(ngModel)]="date" />
-```
-
-**✅ Use `p-date-picker` component**:
-```html
-<p-date-picker [(ngModel)]="date" />
-```
-
----
-
-### Tables
-
-**❌ Don't use `pTable` directive**:
-```html
-<table pTable [value]="data"></table>
-```
-
-**✅ Use `p-table` component**:
-```html
-<p-table [value]="data">
-  <ng-template #header>
-    <tr>
-      <th>Name</th>
-      <th>Email</th>
-    </tr>
-  </ng-template>
-  <ng-template #body let-item>
-    <tr>
-      <td>{{ item.name }}</td>
-      <td>{{ item.email }}</td>
-    </tr>
-  </ng-template>
+<p-table [value]="users()">
+  <ng-template #header><tr><th>Nome</th></tr></ng-template>
+  <ng-template #body let-user><tr><td>{{ user.name }}</td></tr></ng-template>
 </p-table>
 ```
 
----
+### 1.6 Campo de busca com ícone
 
-### Templates
-
-**❌ Don't use `pTemplate` directive**:
-```html
-<ng-template pTemplate="header">
-  <th>Name</th>
-</ng-template>
-```
-
-**✅ Use `#template` reference**:
-```html
-<ng-template #header>
-  <th>Name</th>
-</ng-template>
-```
-
----
-
-## Complete Component Reference
-
-### Form Components
-
-| Old (Directive/Deprecated) | New (Component) | Purpose |
-|----------------------------|-----------------|---------|
-| `pInputText` | `p-inputtext` | Text input |
-| `pInputTextarea` | `p-inputtextarea` | Textarea input |
-| `pDropdown` / `p-dropdown` | `p-select` | Dropdown select |
-| `pCalendar` | `p-date-picker` | Date picker |
-| `pCheckbox` | `p-checkbox` | Checkbox |
-| `pRadioButton` | `p-radio-button` | Radio button |
-| `pInputNumber` | `p-inputnumber` | Number input |
-| `pInputMask` | `p-inputmask` | Masked input |
-| `pPassword` | `p-password` | Password input |
-
-### Button Components
-
-| Old (Directive) | New (Component) | Purpose |
-|----------------|-----------------|---------|
-| `pButton` | `p-button` | Standard button |
-| `pToggleButton` | `p-togglebutton` | Toggle button |
-| `pSplitButton` | `p-splitbutton` | Split button |
-
-### Data Components
-
-| Old (Directive) | New (Component) | Purpose |
-|----------------|-----------------|---------|
-| `pTable` | `p-table` | Data table |
-| `pDataView` | `p-dataview` | Data view |
-| `pTree` | `p-tree` | Tree structure |
-| `pPickList` | `p-picklist` | Pick list |
-| `pOrderList` | `p-orderlist` | Order list |
-
----
-
-## Import Statements
-
-When using PrimeNG components, import them in your standalone component:
-
-```typescript
-import { Component } from '@angular/core';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
-import { SelectModule } from 'primeng/select';
-import { DatePickerModule } from 'primeng/datepicker';
-import { TableModule } from 'primeng/table';
-
-@Component({
-  selector: 'app-my-component',
-  standalone: true,
-  imports: [
-    ButtonModule,
-    InputTextModule,
-    SelectModule,
-    DatePickerModule,
-    TableModule
-  ],
-  template: `
-    <p-button label="Save" />
-    <p-inputtext [(ngModel)]="name" />
-    <p-select [options]="items" />
-    <p-date-picker [(ngModel)]="date" />
-    <p-table [value]="data"></p-table>
-  `
-})
-export class MyComponent {
-  // Component logic
-}
-```
-
----
-
-## Common Patterns
-
-### Form with PrimeNG Components
-
-```typescript
-@Component({
-  selector: 'app-user-form',
-  standalone: true,
-  imports: [ReactiveFormsModule, InputTextModule, SelectModule, ButtonModule],
-  template: `
-    <form [formGroup]="form" (ngSubmit)="onSubmit()">
-      <div class="field">
-        <label for="name">Name</label>
-        <p-inputtext
-          id="name"
-          formControlName="name"
-          placeholder="Enter name"
-        />
-      </div>
-
-      <div class="field">
-        <label for="role">Role</label>
-        <p-select
-          id="role"
-          formControlName="role"
-          [options]="roles"
-          placeholder="Select role"
-        />
-      </div>
-
-      <p-button type="submit" label="Save" [disabled]="form.invalid" />
-    </form>
-  `
-})
-export class UserFormComponent {
-  form = new FormGroup({
-    name: new FormControl('', Validators.required),
-    role: new FormControl('', Validators.required)
-  });
-
-  roles = [
-    { label: 'Admin', value: 'admin' },
-    { label: 'User', value: 'user' }
-  ];
-
-  onSubmit() {
-    if (this.form.valid) {
-      console.log(this.form.value);
-    }
-  }
-}
-```
-
----
-
-### Data Table with Template References
-
-```typescript
-@Component({
-  selector: 'app-user-list',
-  standalone: true,
-  imports: [TableModule, ButtonModule],
-  template: `
-    <p-table [value]="users">
-      <ng-template #header>
-        <tr>
-          <th>Name</th>
-          <th>Email</th>
-          <th>Actions</th>
-        </tr>
-      </ng-template>
-
-      <ng-template #body let-user>
-        <tr>
-          <td>{{ user.name }}</td>
-          <td>{{ user.email }}</td>
-          <td>
-            <p-button
-              icon="pi pi-pencil"
-              [text]="true"
-              (onClick)="edit(user)"
-            />
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
-  `
-})
-export class UserListComponent {
-  users = [
-    { name: 'John Doe', email: 'john@example.com' },
-    { name: 'Jane Smith', email: 'jane@example.com' }
-  ];
-
-  edit(user: any) {
-    console.log('Edit', user);
-  }
-}
-```
-
----
-
-## Dark Mode Support
-
-PrimeNG v20 has built-in dark mode support via surface colors. Use PrimeNG surface classes instead of Tailwind colors.
-
-**See**: `.agent/System/dark_mode_reference.md` for complete dark mode guidelines.
-
-### Quick Reference
-
-```html
-<!-- ✅ Correct: PrimeNG surface colors -->
-<div class="surface-0 dark:surface-950">
-  <p class="text-color">Content</p>
-</div>
-
-<!-- ❌ Wrong: Tailwind colors -->
-<div class="bg-white dark:bg-gray-900">
-  <p class="text-gray-900 dark:text-white">Content</p>
-</div>
-```
-
----
-
-## Testing PrimeNG Components
-
-When testing components that use PrimeNG, use schemas to avoid errors:
-
-```typescript
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { MyComponent } from './my.component';
-
-describe('MyComponent', () => {
-  let component: MyComponent;
-  let fixture: ComponentFixture<MyComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [MyComponent],
-      schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA]
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(MyComponent);
-    component = fixture.componentInstance;
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-});
-```
-
-**See**: `.agent/System/angular_unit_testing_guide.md` for complete testing guide.
-
----
-
-## Migration Checklist
-
-When migrating old code to PrimeNG v20:
-
-- [ ] Replace `styleClass` with `class` on all components EXCEPT `p-button` (**IMPORTANT**)
-- [ ] Keep `styleClass` on `<p-button>` components (exception in v20)
-- [ ] Replace `pButton` directive with `<p-button>` component
-- [ ] Replace `pInputText` directive with `<p-inputtext>` component
-- [ ] Replace `pInputTextarea` directive with `<p-inputtextarea>` component
-- [ ] Replace `p-dropdown` with `<p-select>` component (**IMPORTANT**)
-- [ ] Replace `pCalendar` directive with `<p-date-picker>` component
-- [ ] Replace `pTable` directive with `<p-table>` component
-- [ ] Replace `pTemplate` directive with `#template` reference
-- [ ] Replace `p-input-icon-left` with `p-iconfield` + `p-inputicon` (**IMPORTANT**)
-- [ ] Update imports to use new component modules
-- [ ] Add `IconFieldModule` and `InputIconModule` for search inputs
-- [ ] Test all forms and data tables
-- [ ] Verify dark mode styling with surface colors
-- [ ] Run `node tools/scripts/migrate-styleclass.js` for automated migration
-
----
-
-## Search Input Pattern
-
-### Correct Search Input Pattern (p-iconfield)
-
-PrimeNG v20 deprecated `p-input-icon-left` and `p-input-icon-right` in favor of `p-iconfield` + `p-inputicon`.
-
-**Required Imports:**
-```typescript
-import { IconFieldModule } from 'primeng/iconfield';
-import { InputIconModule } from 'primeng/inputicon';
-import { InputTextModule } from 'primeng/inputtext';
-```
-
-**Correct Pattern:**
 ```html
 <p-iconfield class="w-full">
-  <p-inputicon styleClass="pi pi-search" />
+  <p-inputicon class="pi pi-search" />
   <input pInputText type="text" class="w-full" placeholder="Pesquisar..." />
 </p-iconfield>
 ```
 
-**With Clear Button:**
-```html
-<p-iconfield class="w-full">
-  <p-inputicon styleClass="pi pi-search" />
-  <input
-    pInputText
-    type="text"
-    class="w-full"
-    placeholder="Pesquisar..."
-    [ngModel]="searchValue()"
-    (ngModelChange)="onSearch($event)"
-  />
-  @if (searchValue()) {
-    <p-inputicon
-      styleClass="pi pi-times cursor-pointer"
-      (click)="clearSearch()"
-    />
-  }
-</p-iconfield>
-```
+Não use `span.p-input-icon-left`: a classe não existe mais.
 
-### Anti-Pattern Warning
+### 1.7 Tema e cores
 
-**DO NOT USE (Obsolete):**
-```html
-<!-- BROKEN - p-input-icon-left is obsolete -->
-<span class="p-input-icon-left">
-  <i class="pi pi-search"></i>
-  <input pInputText type="text" placeholder="Search...">
-</span>
-```
-
-This pattern causes visual issues - icons don't display correctly and inputs are misaligned.
-
+Tokens e superfícies vêm do preset do tema. Detalhes de modo escuro em [dark_mode_reference.md](./dark_mode_reference.md); testes de componentes que usam PrimeNG em [angular_unit_testing_guide.md](./angular_unit_testing_guide.md).
 
 ---
 
-## Common Errors and Solutions
+## 2. PrimeNG 21
 
-### Error: "styleClass is deprecated" or styling not applying
-
-**Cause**: Using deprecated `styleClass` attribute instead of standard `class`
-
-**Solution**: Use `class` attribute (except on `p-button`)
-
-```html
-<!-- ❌ Old -->
-<p-inputtext styleClass="w-full" />
-<p-select styleClass="w-full" />
-
-<!-- ✅ New -->
-<p-inputtext class="w-full" />
-<p-select class="w-full" />
-
-<!-- ✅ Exception: p-button still uses styleClass -->
-<p-button styleClass="w-full" label="Save" />
-```
-
-**Migration**: Run `node tools/scripts/migrate-styleclass.js` to automatically fix all files
+- **Tema:** `@primeng/themes` está depreciado; use `@primeuix/themes` 2.0.2 ou maior (o mesmo vale para `@primeuix/styles`).
+- **Animações:** passaram a CSS nativo. `showTransitionOptions` e `hideTransitionOptions` ainda existem, mas não têm efeito. `provideAnimationsAsync` pode sair.
+- **Botão:** `pButtonIcon` e `pButtonLabel` substituem `icon`, `label`, `iconPos` e `loadingIcon` quando se usa a diretiva `[pButton]`. No componente `<p-button>`, `label` e `icon` continuam válidos.
+- **Passthrough de diretiva:** o sufixo `PT` vem no fim (`pInputTextPT`); `ptInputText` está depreciado.
+- **Menu de contexto:** `contextMenuSelectionMode="joint"` está depreciado (Tree, TreeTable, Table).
+- **Compatibilidade:** a v21 é substituição direta da v20, exceto pelas opções de transição acima.
 
 ---
 
-### Error: "Can't bind to 'pButton' since it isn't a known property"
+## 3. PrimeNG 22
 
-**Cause**: Using directive-based API in PrimeNG v20
+### 3.1 Pré-requisito: licença
 
-**Solution**: Use component-based API
+A v22 é a primeira release sob o guarda-chuva PrimeUI e usa licença dupla (Community ou Commercial) com chave verificada offline. A edição Community exige, simultaneamente, menos de US$ 1 milhão de receita anual, menos de 5 desenvolvedores, menos de 10 funcionários e menos de US$ 3 milhões de investimento. Confirme o enquadramento e registre a chave no perfil do projeto antes de subir a major. Nunca grave a chave em documento versionado.
 
-```html
-<!-- ❌ Old -->
-<button pButton label="Click me"></button>
+### 3.2 Removido (quebra a build)
 
-<!-- ✅ New -->
-<p-button label="Click me" />
-```
+| API | Substituição |
+| --- | --- |
+| `@primeng/themes` | `@primeuix/themes` |
+| `pTemplate` | `<ng-template #nome>` (a classe `PrimeTemplate` ainda é exportada pelo pacote 22.1.6; trate como removida) |
+| `styleClass` nos componentes de host | `class` |
+| Seletores camelCase | kebab ou minúsculo |
+| `pBadge` (diretiva) | `<p-overlaybadge>` |
+| `pButton` com `icon`, `label`, `iconPos`, `loadingIcon`, `buttonProps`; `badgeClass` | `pButtonIcon` e `pButtonLabel` (ou conteúdo direto) e `badgeSeverity` |
+| `showTransitionOptions`, `hideTransitionOptions` | CSS nativo |
+| `inputStyle` global | `inputVariant` |
+| `contextMenuSelectionMode="joint"` | `"separate"` |
+| `AutoComplete.minLength` | `minQueryLength` |
+| `Table.responsiveLayout` | sem substituto (o padrão é `scroll`) |
+
+### 3.3 Depreciado (remoção prevista para a v24)
+
+Fonte: tabela de depreciações da [página de migração v22](https://primeng.dev/migration/v22). Parte dessas marcações ainda não aparece como `@deprecated` nos tipos 22.1.6 (por exemplo `InputMask`).
+
+| API | Substituição |
+| --- | --- |
+| `MultiSelect` | `p-select` com `multiple` |
+| `PanelMenu` | `p-menu` |
+| `pButtonIcon`, `pButtonLabel` | conteúdo direto no `[pButton]`; `iconOnly` para só ícone |
+| `Password` (componente) | `pInputPassword` |
+| `InputMask` (componente) | diretiva `pInputMask` |
+| `ColorPicker` | `p-inputcolor` |
+| `Galleria`, `Image` | `p-gallery` |
+| `Chart`, `Editor` | PrimeUI PRO |
+| `AutoComplete` com `multiple` | `p-inputtags` |
+| `ScrollPanel` | `p-scrollarea` |
+| `Carousel` por modelo | API composta (`p-carousel-content`, `p-carousel-item`, `p-carousel-indicators`) |
+| Pacote `primeng/icons` | SVG via PrimeIcons |
+
+### 3.4 `p-button` nos tipos da v22
+
+Nos tipos de `primeng` 22.1.6 a classe `Button` (`<p-button>`) traz `@deprecated Use the [pButton] directive instead`, e a página oficial do Button demonstra `<button pButton>`. A regra do repositório continua sendo `p-button`: o componente existe e funciona na 22.1.6. Não migre para `pButton` por conta própria; a decisão é do dono do repositório.
+
+### 3.5 Tamanho de fonte base
+
+A v22 assume raiz de 16px (a v21 assumia 14px). Projeto com raiz de 14px precisa do preset com variante `compat`.
 
 ---
 
-### Error: "p-dropdown is deprecated"
+## 4. Erros comuns
 
-**Cause**: Using old `p-dropdown` component
-
-**Solution**: Use `p-select` instead
-
-```html
-<!-- ❌ Old -->
-<p-dropdown [options]="items" />
-
-<!-- ✅ New -->
-<p-select [options]="items" />
-```
+| Mensagem ou sintoma | Causa | Correção |
+| --- | --- | --- |
+| `'p-inputtext' is not a known element` | O elemento não existe | `<input pInputText />` |
+| `'p-textarea' is not a known element` | O elemento não existe | `<textarea pTextarea></textarea>` |
+| `'p-dropdown' is not a known element` | Removido na v20 | `<p-select>` |
+| `styleClass` sem efeito na v22 | Removido nos componentes de host | `class` |
+| `pTemplate` sem efeito na v22 | Removido | `<ng-template #nome>` |
+| Animação de overlay ignora `showTransitionOptions` | CSS nativo desde a v21 | Configurar a animação pelo guia de animações |
+| Layout maior após subir para a v22 | Base de 16px | Preset `compat` |
 
 ---
 
-## 📚 References
+## 5. Checklist de migração v21 para v22
 
-### Official Documentation
-
-- **PrimeNG**: https://primeng.org
-- **PrimeNG Theming**: https://primeng.org/theming
-- **Migration Guide**: https://primeng.org/migration
-
-### Internal Documentation
-
-- **[dark_mode_reference.md](./dark_mode_reference.md)**: Dark mode with PrimeNG surface colors
-- **[12-FRONTEND-PATTERNS.md](./architecture-knowledge/12-FRONTEND-PATTERNS.md)**: Angular coding standards
-- **[angular_unit_testing_guide.md](./angular_unit_testing_guide.md)**: Testing guide
-
----
-
-**Last update**: 2026-01-03
-**Version**: 1.2.0
-**PrimeNG Version**: 21
-**Changes**: Added `styleClass` vs `class` migration guide with `p-button` exception
+- [ ] Licença PrimeUI definida e chave fora do repositório.
+- [ ] `@primeuix/themes` no lugar de `@primeng/themes`.
+- [ ] `styleClass` trocado por `class` nos componentes de host.
+- [ ] `pTemplate` trocado por `#nome`; sem camelCase nos seletores.
+- [ ] `pBadge` trocado por `p-overlaybadge`.
+- [ ] Sem `showTransitionOptions` nem `hideTransitionOptions`.
+- [ ] Conferir o preset de fonte (16px ou `compat`).
+- [ ] `pnpm nx run-many -t lint test build` verde.

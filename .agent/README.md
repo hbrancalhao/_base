@@ -12,9 +12,9 @@ type: Nx Monorepo
 package_manager: pnpm
 
 stack:
-  frontend: Angular 21+ (Standalone, Signals)
-  backend: NestJS 11+
-  ui: PrimeNG 21+
+  frontend: Angular 21 or 22 (Standalone, Signals)
+  backend: NestJS 11 or 12
+  ui: PrimeNG 21 or 22   # the project's package.json decides which major applies
   css: Tailwind 4+
   test: Jest 30+
 ```
@@ -65,7 +65,7 @@ stack:
 
 | Document | Purpose |
 |----------|---------|
-| [Angular Full Guide](./System/angular_full.md) | Angular 21+ patterns |
+| [Angular Best Practices](./System/angular_best_practices.md) | Angular 21 and 22 patterns |
 | [PrimeNG Best Practices](./System/primeng_best_practices.md) | UI components |
 | [Barrel Best Practices](./System/barrel_best_practices.md) | Export rules |
 
@@ -114,7 +114,7 @@ stack:
 - **inject()** (NO constructor injection)
 
 ### PrimeNG
-- **p-button, p-select, p-inputtext** (components)
+- **p-button, p-select, p-date-picker** (components); text inputs use the `pInputText` and `pTextarea` directives (there is no `p-inputtext` element)
 - **#templateName** for templates
 - NO pButton, pDropdown, pTemplate directives
 
@@ -149,7 +149,7 @@ stack:
 1. Read relevant System/ docs
 2. Check/Create PRD in Tasks/
 3. Implement following patterns
-4. Verify: nx affected:lint && nx affected:test
+4. Verify: pnpm nx affected -t lint && pnpm nx affected -t test
 5. Commit following SOPs/git_commit_instructions.md
 ```
 
@@ -169,12 +169,10 @@ stack:
 pnpm start                          # Serve web + api
 
 # Verification (run before commit)
-pnpm nx affected:lint --base=main
-pnpm nx affected:test --base=main
-pnpm nx affected:build --base=main
+pnpm nx affected -t lint test build --base=main
 
 # Generate libs
-pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --tags=type:feature,scope:[scope]
+pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@project/[scope]/feature-[name] --tags=type:feature,scope:[scope]
 ```
 
 ---

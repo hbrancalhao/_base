@@ -1,6 +1,23 @@
 # NestJS
 
-NestJS — A progressive Node.js framework for building efficient and scalable server-side applications 🚀
+> **Aplica-se a:** NestJS 11 e 12. O `package.json` do projeto decide qual seção vale; a seção 12 só vale depois da migração.
+> **Conferido em:** 2026-12-16, contra o guia oficial de migração da v11 para a v12.
+> **Fontes:** [Migration guide](https://docs.nestjs.com/migration-guide) · [Documentação](https://docs.nestjs.com/) · [Validação](https://docs.nestjs.com/application/validation) · [Configuração](https://docs.nestjs.com/application/configuration) · [Health checks (Terminus)](https://docs.nestjs.com/reliability/terminus)
+
+NestJS: framework Node.js progressivo para aplicações de servidor eficientes e escaláveis.
+
+## NestJS 12 (diferenças em relação à 11)
+
+- **Node.js:** rodar uma aplicação Nest 12 exige Node 20.19+ ou 22.12+ (linha 22.x). `nest new`, `nest generate` e `nest upgrade` exigem Node 22.22.3+, 24.15+ ou 26+. A linha 21.x não é suportada.
+- **ESM:** os pacotes do núcleo passam a ser ESM. Aplicação CommonJS continua funcionando via `require(esm)`; migrar o próprio código para ESM é opcional.
+- **TypeScript:** `@nestjs/schematics` 12 exige TypeScript 6 como peer dependency.
+- **Atualização:** `nest upgrade` (com `--dry-run` para só ver o relatório) sobe os pacotes `@nestjs/*` juntos.
+- **CLI:** `nest new` pergunta entre layout CommonJS e ESM. Projetos ESM gerados usam Vitest; CommonJS segue com Jest. Jest carrega os pacotes ESM-only da v12 só no Node 24.9+ (antes disso falha com `ERR_REQUIRE_ASYNC_MODULE`).
+- **Validação:** `ValidationPipe` com `class-validator` continua suportado. Há também `StandardSchemaValidationPipe` e `StandardSchemaSerializerInterceptor` para bibliotecas compatíveis com Standard Schema (Zod, Valibot, ArkType). `ClassSerializerInterceptor` segue válido para `class-transformer`.
+- **Configuração:** `@nestjs/config` valida com qualquer schema Standard Schema. Joi continua, mas exige Joi 18 ou maior, e as opções específicas da biblioteca vão em `validationOptions.libraryOptions`.
+- **Ordem dos lifecycle hooks:** passam a ser chamados por nível da hierarquia de componentes. Revise `onModuleInit`, `onApplicationBootstrap` e os hooks de desligamento se um provider depende da ordem de outro.
+- **`@Optional()`:** uma subclasse que declara o próprio construtor não herda os marcadores do pai; redeclare `@Optional()`. Na 12.1 a subclasse sem construtor próprio volta a herdar.
+- **Terminus:** a API antiga de health indicator foi removida; indicadores customizados migram para `HealthIndicatorService`.
 
 ## Table of Contents
 
@@ -75,21 +92,21 @@ NestJS — A progressive Node.js framework for building efficient and scalable s
 - [Interceptors](https://docs.nestjs.com/interceptors)
 - [Custom decorators](https://docs.nestjs.com/custom-decorators)
 
-## Techniques
+## Application, data and HTTP
 
-- [Configuration](https://docs.nestjs.com/techniques/configuration)
-- [Database (TypeORM)](https://docs.nestjs.com/techniques/database)
-- [Mongo](https://docs.nestjs.com/techniques/mongodb)
-- [Validation](https://docs.nestjs.com/techniques/validation)
-- [Caching](https://docs.nestjs.com/techniques/caching)
-- [Serialization](https://docs.nestjs.com/techniques/serialization)
-- [Task scheduling](https://docs.nestjs.com/techniques/task-scheduling)
-- [Queues](https://docs.nestjs.com/techniques/queues)
-- [Logging](https://docs.nestjs.com/techniques/logger)
-- [File upload](https://docs.nestjs.com/techniques/file-upload)
-- [HTTP module](https://docs.nestjs.com/techniques/http-module)
-- [Events](https://docs.nestjs.com/techniques/events)
-- [Compression](https://docs.nestjs.com/techniques/compression)
+- [Configuration](https://docs.nestjs.com/application/configuration)
+- [Database (TypeORM)](https://docs.nestjs.com/data/typeorm)
+- [Mongo](https://docs.nestjs.com/data/mongodb)
+- [Validation](https://docs.nestjs.com/application/validation)
+- [Caching](https://docs.nestjs.com/data/caching)
+- [Serialization](https://docs.nestjs.com/application/serialization)
+- [Task scheduling](https://docs.nestjs.com/application/task-scheduling)
+- [Queues](https://docs.nestjs.com/application/queues)
+- [Logging](https://docs.nestjs.com/application/logger)
+- [File upload](https://docs.nestjs.com/http/file-upload)
+- [HTTP client](https://docs.nestjs.com/application/http-client)
+- [Events](https://docs.nestjs.com/application/events)
+- [Compression](https://docs.nestjs.com/http/compression)
 - [Security](https://docs.nestjs.com/security/authentication)
 
 ## Security
@@ -182,14 +199,12 @@ NestJS — A progressive Node.js framework for building efficient and scalable s
 
 - [CRUD generator](https://docs.nestjs.com/recipes/crud-generator)
 - [SWC (Speedy Web Compiler)](https://docs.nestjs.com/recipes/swc)
-- [Prisma](https://docs.nestjs.com/recipes/prisma)
-- [Health checks (Terminus)](https://docs.nestjs.com/recipes/terminus)
-- [Documentation (Compodoc)](https://docs.nestjs.com/recipes/documentation)
+- [Prisma](https://docs.nestjs.com/data/prisma)
+- [Health checks (Terminus)](https://docs.nestjs.com/reliability/terminus)
 - [REPL](https://docs.nestjs.com/recipes/repl)
 - [Serve static](https://docs.nestjs.com/recipes/serve-static)
 - [Hot reload](https://docs.nestjs.com/recipes/hot-reload)
-- [MikroORM](https://docs.nestjs.com/recipes/mikroorm)
-- [Automock](https://docs.nestjs.com/recipes/automock)
+- [MikroORM](https://docs.nestjs.com/data/mikroorm)
 
 ## Architecture Patterns
 

@@ -82,7 +82,6 @@ page-[name]/
 // page-[name].component.ts
 @Component({
   selector: 'app-page-[name]',
-  standalone: true,
   imports: [
     // PrimeNG components
     // Design system components (ds-*)
@@ -126,7 +125,6 @@ Para cada seção identificada, criar componente presentational:
 // components/[name]-header/[name]-header.component.ts
 @Component({
   selector: 'app-[name]-header',
-  standalone: true,
   imports: [/* PrimeNG, DS components */],
   template: `
     <header class="flex items-center justify-between p-4 border-b border-surface-200 dark:border-surface-700">
@@ -262,7 +260,7 @@ export class [Name]Facade {
 3. ...
 
 **Componentes PrimeNG sugeridos**:
-- p-sidebar / p-drawer para navegação lateral
+- p-drawer para navegação lateral
 - p-table para listagem de dados
 - p-dialog para modais
 - ...

@@ -71,9 +71,9 @@ git commit -m "type(scope): description"
 
 ## Pre-Commit Validation
 
-- `nx affected:lint --base=main` passes
-- `nx affected:test --base=main` passes
-- `nx affected:build --base=main` passes
+- `pnpm nx affected -t lint --base=main` passes
+- `pnpm nx affected -t test --base=main` passes
+- `pnpm nx affected -t build --base=main` passes
 - Message follows convention
 
 ## Branch Naming

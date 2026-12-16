@@ -1,5 +1,9 @@
 # Guidelines de Testes Angular - Guia Completo
 
+> **Aplica-se a:** Angular 21 e 22 com Jest. Os exemplos não declaram `standalone: true` nem `changeDetection` (veja [angular_best_practices.md](./angular_best_practices.md)).
+> **Conferido em:** 2026-12-16 (`@angular/common` 21.0.9: `HttpClientTestingModule` está `@deprecated`, use `provideHttpClientTesting()`).
+> **Fontes:** [Testing overview](https://angular.dev/guide/testing) · [Testing HttpClient](https://angular.dev/guide/http/testing) · [Component harnesses](https://angular.dev/guide/testing/component-harnesses-overview) · [jest_reference.md](./jest_reference.md)
+
 ## 🎯 Princípios Fundamentais
 
 ### Regra de Ouro: Nunca usar componentInstance diretamente
@@ -82,7 +86,7 @@ describe('ParentComponent', () => {
 ```
 'app-child-component' is not a known element
 'mat-button' is not a known element
-'p-multiSelect' is not a known element
+'p-multiselect' is not a known element
 ```
 
 ## 3. Preferir data-testid e debugElement
@@ -123,7 +127,7 @@ it('should display user name', () => {
 #### Propriedades Angular `[property]` → debugElement.properties
 
 ```typescript
-// Template: <p-multiSelect [options]="items" [showClear]="true">
+// Template: <p-multiselect [options]="items" [showClear]="true">
 const multiSelect = fixture.debugElement.query(By.css('[data-testid="multi-select"]'));
 expect(multiSelect.properties['options']).toEqual(mockOptions); // ✅ Propriedade Angular
 expect(multiSelect.properties['showClear']).toBe(true);
@@ -132,7 +136,7 @@ expect(multiSelect.properties['showClear']).toBe(true);
 #### Atributos HTML `attribute` → debugElement.attributes
 
 ```typescript
-// Template: <p-multiSelect optionLabel="name" data-testid="multi-select">
+// Template: <p-multiselect optionLabel="name" data-testid="multi-select">
 const multiSelect = fixture.debugElement.query(By.css('[data-testid="multi-select"]'));
 expect(multiSelect.attributes['optionLabel']).toBe('name'); // ✅ Atributo HTML
 expect(multiSelect.attributes['data-testid']).toBe('multi-select');
@@ -149,8 +153,7 @@ expect(multiSelect.attributes['data-testid']).toBe('multi-select');
 ```typescript
 @Component({
   selector: 'app-user-profile',
-  standalone: true,
-  imports: [CommonModule, MatButtonModule, TranslatePipe],
+  imports: [MatButtonModule, TranslatePipe],
   providers: [UserService],
   template: '<button mat-button>{{ "SAVE" | translate }}</button>'
 })
@@ -773,7 +776,8 @@ Testar serviços é crucial para garantir que a lógica de negócio, o acesso a 
 
 ```typescript
 import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { UserService } from './user.service';
 
 describe('UserService (HttpClient) - CORRETO', () => {
@@ -783,8 +787,7 @@ describe('UserService (HttpClient) - CORRETO', () => {
 
  beforeEach(() => {
 	 TestBed.configureTestingModule({
-		 imports: [HttpClientTestingModule],
-		 providers: [UserService]
+		 providers: [provideHttpClient(), provideHttpClientTesting(), UserService]
 	});
 
 	service = TestBed.inject(UserService);
@@ -851,9 +854,9 @@ describe('UserService (HttpClient) - INCORRETO', () => {
 	let httpClient: HttpClient;
 
 	beforeEach(() => {
-		// ❌ Não usa HttpClientTestingModule
+		// ❌ Não usa provideHttpClientTesting()
 		TestBed.configureTestingModule({
-			imports: [HttpClientModule], // ❌ Módulo real, não de teste
+			imports: [HttpClientModule], // ❌ Módulo real e depreciado, não de teste
 			providers: [UserService]
 		});
 
@@ -1740,7 +1743,7 @@ it('should debounce input', fakeAsync(() => {
 - WebSockets
 - Operações de I/O reais
 
-**Solução:** Use mocks (como `HttpClientTestingModule`) ou `async/await` para esses casos.
+**Solução:** Use mocks (como `provideHttpClientTesting()`) ou `async/await` para esses casos.
 
 ---
 

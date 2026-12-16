@@ -41,7 +41,7 @@ PRD → @ux-researcher → @ui-designer → [@frontend-developer] → @backend-a
 ## Required Knowledge
 
 Before implementing, read:
-- `.agent/System/angular_full.md`
+- `.agent/System/angular_best_practices.md`
 - `.agent/System/primeng_best_practices.md`
 - `.agent/System/typescript_clean_code.md`
 - `.agent/System/libs_architecture_pattern.md`
@@ -169,7 +169,6 @@ import { [Name]CardComponent } from './components/[name]-card.component';
 
 @Component({
   selector: 'app-[name]',
-  standalone: true,
   imports: [
     CardModule,
     SkeletonModule,
@@ -189,7 +188,7 @@ import { [Name]CardComponent } from './components/[name]-card.component';
           }
         </div>
       } @else if (facade.hasError()) {
-        <p-message severity="error" [text]="facade.error()!" styleClass="w-full" />
+        <p-message severity="error" [text]="facade.error()!" class="w-full" />
       } @else if (facade.isEmpty()) {
         <div class="text-center py-12">
           <i class="pi pi-inbox text-4xl text-surface-400 mb-4"></i>
@@ -274,7 +273,6 @@ import { [Name]Dto } from '@project/[scope]/domain/dtos/[name].dto';
 
 @Component({
   selector: 'app-[name]-card',
-  standalone: true,
   imports: [CardModule, ButtonModule],
   template: `
     <p-card>
@@ -326,7 +324,6 @@ import { Create[Name]Dto } from '@project/[scope]/domain/dtos/[name].dto';
 
 @Component({
   selector: 'app-[name]-form',
-  standalone: true,
   imports: [ReactiveFormsModule, InputTextModule, ButtonModule],
   template: `
     <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">

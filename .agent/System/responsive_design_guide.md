@@ -1,9 +1,10 @@
 # Responsive Design Guide
 
-**Last update**: 2025-01-19
-**Version**: 1.0.0
-**Tailwind CSS Version**: 4.0
-**PrimeNG Version**: 21
+> **Aplica-se a:** Tailwind CSS 4 e PrimeNG 21 e 22 (os exemplos de PrimeNG valem nas duas majors; veja [primeng_best_practices.md](./primeng_best_practices.md)).
+> **Conferido em:** 2026-12-16. Breakpoints e utilitários `max-w-*` conferidos na documentação do Tailwind 4; `p-drawer` e `breakpoints` do `DynamicDialogConfig` conferidos nos tipos do `primeng` 21.1.10 e 22.1.6.
+> **Fontes:** [Tailwind: responsive design](https://tailwindcss.com/docs/responsive-design) · [Tailwind: max-width](https://tailwindcss.com/docs/max-width) · [PrimeNG: Drawer](https://primeng.dev/drawer) · [PrimeNG: Dialog](https://primeng.dev/dialog)
+
+Em v22 a base de fonte do PrimeNG é 16px; projeto com raiz de 14px usa o preset `compat`.
 
 ---
 
@@ -172,11 +173,11 @@ This document outlines responsive design best practices and conventions for proj
   ">
     <div class="flex-1">
       <label>First Name</label>
-      <p-inputtext class="w-full" />
+      <input pInputText class="w-full" />
     </div>
     <div class="flex-1">
       <label>Last Name</label>
-      <p-inputtext class="w-full" />
+      <input pInputText class="w-full" />
     </div>
   </div>
 </form>
@@ -200,9 +201,9 @@ This document outlines responsive design best practices and conventions for proj
 <!-- Max width container -->
 <div class="
   w-full
-  max-w-screen-sm      <!-- Max 640px -->
-  md:max-w-screen-md   <!-- Max 768px on tablet -->
-  lg:max-w-screen-lg   <!-- Max 1024px on desktop -->
+  max-w-xl             <!-- Max 36rem (576px) -->
+  md:max-w-3xl         <!-- Max 48rem (768px) on tablet -->
+  lg:max-w-5xl         <!-- Max 64rem (1024px) on desktop -->
   mx-auto
   px-4
 ">
@@ -221,7 +222,6 @@ import { DataViewModule } from 'primeng/dataview';
 
 @Component({
   selector: 'app-product-list',
-  standalone: true,
   imports: [DataViewModule],
   template: `
     <p-dataview [value]="products" [layout]="layout">
@@ -341,7 +341,6 @@ import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 
 @Component({
   selector: 'app-parent',
-  standalone: true,
   imports: [DialogService]
 })
 export class ParentComponent {
@@ -373,15 +372,14 @@ export class ParentComponent {
 ### Responsive Menu / Sidebar
 
 ```typescript
-import { SidebarModule } from 'primeng/sidebar';
+import { DrawerModule } from 'primeng/drawer';
 
 @Component({
   selector: 'app-layout',
-  standalone: true,
-  imports: [SidebarModule],
+  imports: [DrawerModule],
   template: `
-    <!-- Mobile sidebar (overlay) -->
-    <p-sidebar
+    <!-- Mobile drawer (overlay) -->
+    <p-drawer
       [(visible)]="sidebarVisible"
       [baseZIndex]="10000"
       styleClass="lg:hidden"
@@ -389,7 +387,7 @@ import { SidebarModule } from 'primeng/sidebar';
       <nav>
         <!-- Mobile menu items -->
       </nav>
-    </p-sidebar>
+    </p-drawer>
 
     <!-- Desktop sidebar (static) -->
     <aside class="hidden lg:block w-64 bg-surface-0 dark:bg-surface-900">
@@ -475,19 +473,19 @@ export class LayoutComponent {
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
     <div class="flex flex-col gap-2">
       <label class="font-medium">First Name</label>
-      <p-inputtext class="w-full" />
+      <input pInputText class="w-full" />
     </div>
 
     <div class="flex flex-col gap-2">
       <label class="font-medium">Last Name</label>
-      <p-inputtext class="w-full" />
+      <input pInputText class="w-full" />
     </div>
   </div>
 
   <!-- Full width field -->
   <div class="flex flex-col gap-2 mt-4">
     <label class="font-medium">Email</label>
-    <p-inputtext type="email" class="w-full" />
+    <input pInputText type="email" class="w-full" />
   </div>
 
   <!-- Button group: stack on mobile, row on tablet+ -->
@@ -659,7 +657,6 @@ import { NgOptimizedImage } from '@angular/common';
 
 @Component({
   selector: 'app-image-card',
-  standalone: true,
   imports: [NgOptimizedImage],
   template: `
     <!-- ✅ CORRECT: Responsive optimized image -->
@@ -881,7 +878,6 @@ import { NgOptimizedImage } from '@angular/common';
 
 @Component({
   selector: 'app-gallery',
-  standalone: true,
   imports: [NgOptimizedImage],
   template: `
     <!-- Above the fold: priority -->
@@ -920,7 +916,6 @@ import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-adaptive',
-  standalone: true,
   template: `
     @if (isMobile()) {
       <app-mobile-view />
@@ -1010,10 +1005,3 @@ When making components responsive:
 - [ ] Verify dark mode on all screen sizes
 - [ ] Test keyboard navigation
 - [ ] Run accessibility audit (WCAG AA)
-
----
-
-**Last update**: 2025-01-19
-**Version**: 1.0.0
-**Tailwind CSS Version**: 4.0
-**PrimeNG Version**: 21
