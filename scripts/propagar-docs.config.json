@@ -25,7 +25,13 @@
       ".agent/Agents/development/@coder.md",
       ".agent/Agents/development/@test-writer.md",
       ".agent/skills/coder/**",
-      ".agent/skills/test-writer/**"
+      ".agent/skills/test-writer/**",
+      ".agent/Agents/quality/@code-reviewer.md",
+      ".agent/Agents/quality/@performance-auditor.md",
+      ".agent/skills/code-reviewer/**",
+      ".agent/skills/performance-auditor/**",
+      ".agent/skills/arch-doctor/**",
+      ".agent/skills/architecture-reviewer/**"
     ],
     "nest": [
       ".agent/System/nestjs_reference.md",

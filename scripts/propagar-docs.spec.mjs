@@ -92,6 +92,7 @@ function buildBase(root) {
       [`${A}extra.md`]: doc(),
       [`${A}angular_guia.md`]: doc(),
       [`${A}deriva.md`]: doc(),
+      [`${A}tres.md`]: doc(),
       [`${A}binario.md`]: BINARY_V1,
       [`${A}apagado-antigo.md`]: doc({ 2: 'conteúdo antigo' }),
       [`${A}apagado-modificado.md`]: doc({ 2: 'conteúdo antigo' }),
@@ -103,6 +104,7 @@ function buildBase(root) {
     },
     'v1',
   );
+  commit(base, { [`${A}tres.md`]: doc({ 2: 'b2' }) }, 'v1b');
   commit(
     base,
     {
@@ -111,6 +113,7 @@ function buildBase(root) {
       [`${A}modificado.md`]: doc({ 2: 'linha 2 nova no _base' }),
       [`${A}conflito.md`]: doc({ 3: 'linha 3 do _base' }),
       [`${A}deriva.md`]: doc({ 2: 'a2', 3: 'a3', 10: 'a10' }),
+      [`${A}tres.md`]: doc({ 2: 'c2' }),
       [`${A}binario.md`]: BINARY_V1.replace('linha 3 ', 'linha 3 novo '),
       [`${A}apagado-antigo.md`]: null,
       [`${A}apagado-modificado.md`]: null,
@@ -142,6 +145,7 @@ function buildProject(root) {
       ).join('\n'),
       [`${A}angular_guia.md`]: doc({ 1: 'cópia fora do grupo' }),
       [`${A}deriva.md`]: doc({ 2: 'a2', 3: 'a3', 18: 'p18' }),
+      [`${A}tres.md`]: doc({ 2: 'b2', 18: 'p18' }),
       [`${A}binario.md`]: BINARY_V1.replace('linha 4 ', 'linha 4 do projeto '),
       [`${A}apagado-antigo.md`]: doc({ 2: 'conteúdo antigo' }),
       [`${A}apagado-modificado.md`]: doc({ 2: 'conteúdo do projeto' }),
@@ -344,7 +348,7 @@ describe('propagar-docs', () => {
       'foraDoGrupo',
     ].reduce((acc, key) => acc + contagens[key], 0);
     assert.equal(sum, total);
-    assert.equal(total, 15);
+    assert.equal(total, 16);
   });
 
   test('recusa --aplicar sem --projeto e --destino', () => {
@@ -493,6 +497,7 @@ describe('propagar-docs', () => {
       doc({ 2: 'a2', 3: 'a3', 10: 'a10', 18: 'p18' }),
     );
     assert.equal(existsSync(join(worktree, `${A}apagado-formatado.md`)), false);
+    assert.equal(read('tres.md'), doc({ 2: 'c2', 18: 'p18' }));
     assert.equal(read('conflito.md'), doc({ 3: 'linha 3 do projeto' }));
     assert.equal(read('origem.md').startsWith('outro assunto'), true);
     assert.equal(
@@ -597,7 +602,11 @@ describe('proteção e histórico', () => {
     const path = '.agent/System/primeng_best_practices.md';
     let previous;
     try {
-      previous = sh(repo, 'rev-parse', `1576f07^:${path}`).trim();
+      previous = sh(
+        repo,
+        'rev-parse',
+        `1576f0706de778e632da6e952ab1bef28560988a^:${path}`,
+      ).trim();
     } catch {
       return t.skip('histórico do _base indisponível (clone raso)');
     }
