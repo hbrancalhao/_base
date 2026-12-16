@@ -287,6 +287,10 @@ export FIRECRAWL_API_KEY=...
 
 Remova do arquivo os servidores que o projeto não usa.
 
+Mantenha o `--prefix ~/.npm` nos servidores iniciados com `npx`: sem ele, o npm lê todo o `node_modules` do projeto antes de abrir o servidor e, em projeto grande, pode passar do limite de 30 s do Claude Code. Não troque por `/tmp`, onde qualquer usuário da máquina pode gravar um `.npmrc` ou `node_modules`.
+
+A pasta `~/.npm` precisa existir: se o cache do npm fica em outro lugar, crie-a com `mkdir -p ~/.npm`. Com essa opção, esses servidores ignoram o `.npmrc` do projeto; registry privado vai no `~/.npmrc`.
+
 ### 3. Documentação do Stack
 
 Em `.agent/System/`, mantenha apenas docs relevantes:
