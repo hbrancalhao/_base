@@ -314,6 +314,8 @@ export FIRECRAWL_API_KEY=...
 
 Edite o arquivo só para incluir ou remover servidores. Chave nova entra como `"${NOME_DA_VARIAVEL}"`.
 
+Servidor iniciado com `npx` leva `--prefix ~/.npm` antes dos demais argumentos: sem ele, o npm lê todo o `node_modules` do projeto antes de abrir o servidor e pode passar do limite de 30 s do Claude Code. A pasta `~/.npm` precisa existir, e registry privado vai no `~/.npmrc`, porque o `.npmrc` do projeto deixa de ser lido.
+
 ### 3. Documentação do Stack
 
 Em `.agent/System/`, mantenha apenas docs relevantes:
