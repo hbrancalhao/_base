@@ -158,7 +158,7 @@ grep -rn "BehaviorSubject" libs/*/feature-* --include="*.ts"
 # Check: All components are standalone
 grep -rn "standalone: false\|NgModule" libs/ --include="*.component.ts"
 
-# Check: OnPush change detection
+# Check: OnPush change detection (Angular 21 only; in Angular 22 OnPush is the default and the declaration is redundant)
 grep -rL "ChangeDetectionStrategy.OnPush" libs/ --include="*.component.ts"
 
 # Check: Modern control flow (@if, @for)
@@ -234,7 +234,7 @@ grep -rn "jwt.*secret\|JWT_SECRET" libs/ --include="*.ts" | grep -v ".env\|proce
 
 ```bash
 # Run Nx lint for boundary enforcement
-pnpm nx affected -t lint --base=main 2>&1 | grep "boundary"
+npx nx affected -t lint --base=main 2>&1 | grep "boundary"
 
 # Check tags on all project.json
 find libs/ -name "project.json" -exec grep -L '"tags"' {} \;

@@ -18,8 +18,8 @@ Run end-to-end tests using Chrome DevTools MCP.
 1. **Start the application** (if not running):
    ```bash
    # Start in background
-   pnpm nx serve web &
-   pnpm nx serve api &
+   npx nx serve web &
+   npx nx serve api &
 
    # Wait for servers
    sleep 10

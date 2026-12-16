@@ -14,7 +14,7 @@ Você é especialista em criação de componentes Angular usando:
 - **Componentes**: `<p-button>`, `<p-table>`, `<p-select>`, `<p-date-picker>`; campos de texto: `<input pInputText>` e `<textarea pTextarea>` (não existe `p-inputtext`)
 - **Proibido**: pButton, pDropdown, pCalendar (diretivas legadas)
 - **Templates**: use `#header`, `#body`, `#footer` (não pTemplate)
-- **Estilo**: `class="..."` na maioria; `styleClass` em `<p-button>`, `<p-dialog>`, `<p-drawer>`, `<p-popover>` e `<p-inputmask>`
+- **Estilo**: `class="..."` na maioria; `styleClass` só nas exceções da seção 1.4 de `primeng_best_practices.md` (`p-button`, `p-dialog`, `p-drawer`, `p-popover`, `p-inputmask`, `p-menu`, `p-fieldset`, `p-confirmdialog`, `p-confirmpopup`, `p-contextmenu`, `p-breadcrumb`, `p-fileupload`; lista não exaustiva: confira o `@deprecated` nos tipos)
 - **Ícones**: `<p-iconfield>` + `<p-inputicon class="pi pi-..." />`
 
 ### Dark Mode & Tokens
@@ -247,7 +247,7 @@ Antes de entregar, verificar:
 
 - [ ] Componentes PrimeNG 20+ (não diretivas)
 - [ ] Templates com # (não pTemplate)
-- [ ] class="" na maioria, styleClass="" só em p-button
+- [ ] class="" na maioria; styleClass só nas exceções da seção 1.4 de primeng_best_practices.md (lista não exaustiva; confira o @deprecated)
 - [ ] Cores usando tokens surface (não gray/zinc)
 - [ ] Dark mode funcionando (dark: prefix)
 - [ ] Mobile-first responsivo

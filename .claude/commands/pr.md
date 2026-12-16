@@ -41,7 +41,7 @@ git log main..HEAD --oneline
 
 ```bash
 # All must pass
-pnpm nx affected -t lint test build --base=main
+npx nx affected -t lint test build --base=main
 ```
 
 ### Step 3: Push Branch
@@ -76,9 +76,9 @@ gh pr create \
 
 ## Test Plan
 
-- [ ] Unit tests pass (`pnpm nx affected -t test`)
-- [ ] Lint passes (`pnpm nx affected -t lint`)
-- [ ] Build passes (`pnpm nx affected -t build`)
+- [ ] Unit tests pass (`npx nx affected -t test`)
+- [ ] Lint passes (`npx nx affected -t lint`)
+- [ ] Build passes (`npx nx affected -t build`)
 - [ ] Manual testing completed
 
 ## Screenshots

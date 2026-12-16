@@ -29,8 +29,11 @@ npx nx affected -t lint test build --base=HEAD~1
 
 ### graph
 ```bash
-npx nx graph --affected --print
+npx nx show projects --affected --base=HEAD~1
+npx nx graph --focus=[projeto] --print   # uma vez para cada projeto da lista
 ```
+
+O `nx graph` com `--affected` imprime o grafo inteiro do workspace, não só os afetados; por isso a lista vem de `nx show projects --affected` e o grafo é focado projeto a projeto.
 
 ## Processo
 1. Identifique a ação solicitada ($ARGUMENTS)

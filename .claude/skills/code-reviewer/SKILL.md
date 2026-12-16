@@ -14,7 +14,7 @@ Review code for standards compliance, patterns, and best practices.
 ## Required Reading
 
 - `.agent/System/typescript_clean_code.md`
-- `.agent/System/angular_best_practices.md`
+- `.agent/System/angular_guide.md`
 - `.agent/System/primeng_best_practices.md`
 - `.agent/System/libs_architecture_pattern.md`
 - `.agent/System/architecture-knowledge/09-TYPE-SAFETY-PATTERNS.md` (type safety audit)
@@ -86,7 +86,7 @@ Review code for standards compliance, patterns, and best practices.
 - Frontend 401/403 handler
 
 ### Performance
-- OnPush change detection on all components
+- OnPush change detection on all components: declared in Angular 21, the default in Angular 22 (do not require the declaration there; `ChangeDetectionStrategy.Eager` is the exception to review)
 - `track` expression in `@for` loops
 - Lazy loading boundaries on feature routes
 

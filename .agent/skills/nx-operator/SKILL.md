@@ -11,7 +11,7 @@ Manage Nx workspace: generators, affected analysis, project graph.
 
 ## Tools
 
-Use the Nx CLI through the repository's package manager (for example, `pnpm nx`, `npx nx` or `bunx nx`).
+Use the Nx CLI through the repository's package manager (for example, `pnpm`, `npx` or `bunx`); the commands in this file use `npx nx`, the form that `.claude/settings.json` allows.
 
 | Command | Purpose |
 |---------|---------|
@@ -36,32 +36,34 @@ For Nx documentation, use the `context7` MCP server.
 
 ## Generator Commands
 
+`@[projeto]` is a placeholder: copy the prefix of the aliases in the project's `tsconfig.base.json`.
+
 ### Feature Library
 ```bash
-pnpm nx g @nx/angular:library \
+npx nx g @nx/angular:library \
   --directory=libs/[scope]/feature-[name] \
   --name=[scope]-feature-[name] \
-  --importPath=@project/[scope]/feature-[name] \
+  --importPath=@[projeto]/[scope]/feature-[name] \
   --unitTestRunner=jest \
   --tags="type:feature,scope:[scope]"
 ```
 
 ### Data-Access Library
 ```bash
-pnpm nx g @nx/angular:library \
+npx nx g @nx/angular:library \
   --directory=libs/[scope]/data-access \
   --name=[scope]-data-access \
-  --importPath=@project/[scope]/data-access \
+  --importPath=@[projeto]/[scope]/data-access \
   --unitTestRunner=jest \
   --tags="type:data-access,scope:[scope]"
 ```
 
 ### Domain Library
 ```bash
-pnpm nx g @nx/js:library \
+npx nx g @nx/js:library \
   --directory=libs/[scope]/domain \
   --name=[scope]-domain \
-  --importPath=@project/[scope]/domain \
+  --importPath=@[projeto]/[scope]/domain \
   --bundler=none \
   --minimal \
   --tags="type:domain,scope:[scope]"
@@ -69,17 +71,17 @@ pnpm nx g @nx/js:library \
 
 ### UI Library
 ```bash
-pnpm nx g @nx/angular:library \
+npx nx g @nx/angular:library \
   --directory=libs/shared/ui-[name] \
   --name=shared-ui-[name] \
-  --importPath=@project/shared/ui-[name] \
+  --importPath=@[projeto]/shared/ui-[name] \
   --unitTestRunner=jest \
   --tags="type:ui,scope:shared"
 ```
 
 ### Component
 ```bash
-pnpm nx g @nx/angular:component libs/[scope]/[lib]/src/lib/[name]/[name] \
+npx nx g @nx/angular:component libs/[scope]/[lib]/src/lib/[name]/[name] \
   --type=component
 ```
 
@@ -87,13 +89,13 @@ pnpm nx g @nx/angular:component libs/[scope]/[lib]/src/lib/[name]/[name] \
 
 ```bash
 # Dependencies of every project
-pnpm nx graph --print | jq -c '.graph.dependencies | map_values(map(.target))'
+npx nx graph --print | jq -c '.graph.dependencies | map_values(map(.target))'
 
 # Focus on specific project
-pnpm nx graph --focus=[project] --print | jq -c '.graph.dependencies | map_values(map(.target))'
+npx nx graph --focus=[project] --print | jq -c '.graph.dependencies | map_values(map(.target))'
 
-pnpm nx show projects --affected --base=main     # Affected only
-pnpm nx show projects                            # List projects
+npx nx show projects --affected --base=main     # Affected only
+npx nx show projects                            # List projects
 ```
 
 Keep the `jq` filter: in a large repository the raw JSON is too long and gets cut. If the package manager prints a header before the JSON, use its silent mode (for example, `pnpm -s nx`). If `jq` reports a parse error, run the command without the filter to read the Nx message.

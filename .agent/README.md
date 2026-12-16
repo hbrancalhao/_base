@@ -65,7 +65,7 @@ stack:
 
 | Document | Purpose |
 |----------|---------|
-| [Angular Best Practices](./System/angular_best_practices.md) | Angular 21 and 22 patterns |
+| [Angular Guide](./System/angular_guide.md) | Angular 21 and 22 patterns |
 | [PrimeNG Best Practices](./System/primeng_best_practices.md) | UI components |
 | [Barrel Best Practices](./System/barrel_best_practices.md) | Export rules |
 
@@ -171,8 +171,8 @@ pnpm start                          # Serve web + api
 # Verification (run before commit)
 pnpm nx affected -t lint test build --base=main
 
-# Generate libs
-pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@project/[scope]/feature-[name] --tags=type:feature,scope:[scope]
+# Generate libs (@[projeto]: copie o prefixo dos aliases do tsconfig.base.json do projeto)
+pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[scope]/feature-[name] --tags=type:feature,scope:[scope]
 ```
 
 ---

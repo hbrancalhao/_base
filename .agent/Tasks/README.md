@@ -22,7 +22,7 @@ project_context:
   package_manager: pnpm
 
 key_docs:
-  - ".agent/System/angular_best_practices.md" # Angular patterns
+  - ".agent/System/angular_guide.md" # Angular patterns
   - ".agent/System/nx_architecture_rules.md"  # Lib dependencies
   - ".agent/System/libs_architecture_pattern.md" # Scope/Lib structure
   - ".agent/System/primeng_best_practices.md" # UI components
@@ -310,7 +310,7 @@ nx_impact:
       type: util
       changes: ["Add helper function"]
 
-  # New libs to be created
+  # New libs to be created (@[projeto]: copie o prefixo dos aliases do tsconfig.base.json do projeto)
   libs_to_create:
     - path: "libs/[scope]/feature-[name]"
       type: feature
@@ -318,17 +318,17 @@ nx_impact:
       options:
         directory: "libs/[scope]/feature-[name]"
         name: "[scope]-feature-[name]"
-        importPath: "@project/[scope]/feature-[name]"
+        importPath: "@[projeto]/[scope]/feature-[name]"
         tags: "type:feature,scope:[scope]"
       tags: ["type:feature", "scope:[scope]"]
 
     - path: "libs/[scope]/data-access"
       type: data-access
-      generator: "@nx/js:library"
+      generator: "@nx/angular:library"
       options:
         directory: "libs/[scope]/data-access"
         name: "[scope]-data-access"
-        importPath: "@project/[scope]/data-access"
+        importPath: "@[projeto]/[scope]/data-access"
         tags: "type:data-access,scope:[scope]"
       tags: ["type:data-access", "scope:[scope]"]
 
@@ -338,7 +338,7 @@ nx_impact:
       options:
         directory: "libs/[scope]/domain"
         name: "[scope]-domain"
-        importPath: "@project/[scope]/domain"
+        importPath: "@[projeto]/[scope]/domain"
         tags: "type:domain,scope:[scope]"
       tags: ["type:domain", "scope:[scope]"]
 
@@ -376,11 +376,11 @@ dependency_graph:
 # TSCONFIG PATH ALIASES TO ADD
 # ============================================
 tsconfig_paths:
-  - alias: "@[scope]/feature-[name]"
+  - alias: "@[projeto]/[scope]/feature-[name]"
     path: "libs/[scope]/feature-[name]/src/index.ts"
-  - alias: "@[scope]/data-access"
+  - alias: "@[projeto]/[scope]/data-access"
     path: "libs/[scope]/data-access/src/index.ts"
-  - alias: "@[scope]/domain"
+  - alias: "@[projeto]/[scope]/domain"
     path: "libs/[scope]/domain/src/index.ts"
 
 # ============================================
@@ -389,11 +389,11 @@ tsconfig_paths:
 commands:
   # Step 1: Generate libraries
   generate:
-    - cmd: "pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@project/[scope]/feature-[name] --tags=type:feature,scope:[scope]"
+    - cmd: "pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[scope]/feature-[name] --tags=type:feature,scope:[scope]"
       description: "Create feature library"
-    - cmd: "pnpm nx g @nx/js:library --directory=libs/[scope]/data-access --name=[scope]-data-access --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@project/[scope]/data-access --tags=type:data-access,scope:[scope]"
+    - cmd: "pnpm nx g @nx/angular:library --directory=libs/[scope]/data-access --name=[scope]-data-access --unitTestRunner=jest --importPath=@[projeto]/[scope]/data-access --tags=type:data-access,scope:[scope]"
       description: "Create data-access library"
-    - cmd: "pnpm nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@project/[scope]/domain --tags=type:domain,scope:[scope]"
+    - cmd: "pnpm nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@[projeto]/[scope]/domain --tags=type:domain,scope:[scope]"
       description: "Create domain library"
   
   # Step 2: Generate components/services
@@ -547,8 +547,6 @@ imports:
   angular:
     - from: "@angular/core"
       items: [Component, inject, signal, computed, input, output]
-    - from: "@angular/common"
-      items: [CommonModule]
     - from: "@angular/router"
       items: [RouterModule, Routes]
     - from: "@angular/forms"
@@ -565,9 +563,9 @@ imports:
       items: [TableModule]
       
   internal:
-    - from: "@[scope]/domain"
+    - from: "@[projeto]/[scope]/domain"
       items: ["[Name]Interface", "[Name]Enum"]
-    - from: "@[scope]/data-access"
+    - from: "@[projeto]/[scope]/data-access"
       items: ["[Name]Facade", "[Name]Service"]
     - from: "@shared/utils"
       items: [SITE_URL]
@@ -796,7 +794,7 @@ export interface Update[Name]Dto {
 ​```typescript
 // libs/[scope]/data-access/src/lib/facades/[name].facade.ts
 import { Injectable, inject, signal, computed } from '@angular/core';
-import { [Name] } from '@[scope]/domain';
+import { [Name] } from '@[projeto]/[scope]/domain';
 import { [Name]Service } from '../services/[name].service';
 
 @Injectable({ providedIn: 'root' })
@@ -841,8 +839,7 @@ export class [Name]Facade {
 ​```typescript
 // libs/[scope]/feature-[name]/src/lib/pages/[name]-page/[name]-page.component.ts
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { [Name]Facade } from '@[scope]/data-access';
+import { [Name]Facade } from '@[projeto]/[scope]/data-access';
 
 // PrimeNG imports (using components, NOT directives)
 import { ButtonModule } from 'primeng/button';
@@ -852,7 +849,6 @@ import { TableModule } from 'primeng/table';
 @Component({
   selector: 'app-[name]-page',
   imports: [
-    CommonModule,
     ButtonModule,
     CardModule,
     TableModule,
@@ -927,7 +923,7 @@ export const [NAME]_ROUTES: Routes = [
 // libs/[scope]/feature-[name]/src/lib/pages/[name]-page/[name]-page.component.spec.ts
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { [Name]PageComponent } from './[name]-page.component';
-import { [Name]Facade } from '@[scope]/data-access';
+import { [Name]Facade } from '@[projeto]/[scope]/data-access';
 import { signal } from '@angular/core';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 
@@ -1233,10 +1229,10 @@ _(No PRDs planned)_
 ## 🔑 Quick Commands Reference
 
 ```bash
-# Generate new scope structure
-pnpm nx g @nx/js:library --directory=libs/[scope]/data-access --name=[scope]-data-access --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@project/[scope]/data-access --tags=type:data-access,scope:[scope]
-pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@project/[scope]/feature-[name] --tags=type:feature,scope:[scope]
-pnpm nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@project/[scope]/domain --tags=type:domain,scope:[scope]
+# Generate new scope structure (@[projeto]: copie o prefixo dos aliases do tsconfig.base.json do projeto)
+pnpm nx g @nx/angular:library --directory=libs/[scope]/data-access --name=[scope]-data-access --unitTestRunner=jest --importPath=@[projeto]/[scope]/data-access --tags=type:data-access,scope:[scope]
+pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[scope]/feature-[name] --tags=type:feature,scope:[scope]
+pnpm nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@[projeto]/[scope]/domain --tags=type:domain,scope:[scope]
 
 # Generate components/services (add --dry-run to preview)
 pnpm nx g @nx/angular:component libs/[scope]/feature-[name]/src/lib/[name]/[name] --type=component

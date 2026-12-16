@@ -19,7 +19,7 @@
 
 Before reviewing, reference:
 - `.agent/System/typescript_clean_code.md`
-- `.agent/System/angular_best_practices.md`
+- `.agent/System/angular_guide.md`
 - `.agent/System/primeng_best_practices.md`
 - `.agent/System/libs_architecture_pattern.md`
 

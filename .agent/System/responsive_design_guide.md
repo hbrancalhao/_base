@@ -341,11 +341,11 @@ import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 
 @Component({
   selector: 'app-parent',
-  imports: [DialogService]
+  providers: [DialogService]
 })
 export class ParentComponent {
   #dialogService = inject(DialogService);
-  ref: DynamicDialogRef | undefined;
+  ref: DynamicDialogRef<EditFormComponent> | null = null;
 
   openDialog() {
     this.ref = this.#dialogService.open(EditFormComponent, {
@@ -978,8 +978,8 @@ export class AdaptiveComponent {
 ### Official Documentation
 
 - **Tailwind CSS Responsive Design**: https://tailwindcss.com/docs/responsive-design
-- **PrimeNG Responsive**: https://primeng.org/layout
-- **Angular CDK Layout**: https://material.angular.io/cdk/layout/overview
+- **PrimeNG com Tailwind (breakpoints e utilitários)**: https://primeng.dev/tailwind
+- **Angular CDK Layout**: https://material.angular.dev/cdk/layout/overview
 
 ### Internal Documentation
 

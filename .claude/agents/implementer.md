@@ -67,7 +67,7 @@ After all actions are done, write tests following the spec's "Testes Obrigatorio
 Run the validation commands from the spec:
 
 ```bash
-npx nx affected -t lint test build --base=<base do frontmatter da spec>
+npx nx affected -t lint test build --base=[base]
 ```
 
 If ANY fails:
@@ -101,7 +101,7 @@ When validation passes:
 
 If you encounter an issue you cannot resolve:
 
-1. Use `TaskUpdate` to set your task status to `in_progress` with metadata describing the block
+1. Set the spec frontmatter to `status: blocked` and use `TaskUpdate` with metadata describing the block
 2. Send a message to the team lead:
    ```
    SendMessage:

@@ -216,9 +216,9 @@ test(scope): add tests for [feature]
 Before creating commit, verify:
 
 ```markdown
-- [ ] `pnpm nx affected -t lint --base=main` passes
-- [ ] `pnpm nx affected -t test --base=main` passes
-- [ ] `pnpm nx affected -t build --base=main` passes
+- [ ] `npx nx affected -t lint --base=main` passes
+- [ ] `npx nx affected -t test --base=main` passes
+- [ ] `npx nx affected -t build --base=main` passes
 - [ ] No sensitive data in staged files
 - [ ] Message follows convention
 - [ ] Scope matches changed files

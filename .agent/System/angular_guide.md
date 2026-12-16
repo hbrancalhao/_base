@@ -1,7 +1,7 @@
 # Angular: boas práticas
 
 > **Aplica-se a:** Angular 21 e 22 (e TypeScript 5.9 e 6.0). O `package.json` do projeto decide qual seção vale.
-> **Conferido em:** 2026-12-16, nos tipos instalados de `@angular/core`, `@angular/forms`, `@angular/common` e `@angular/router` 21.0.9 e 22.2.1 e nos arquivos `best-practices.md` do `@angular/cli` 21.0.6 e 22.2.5.
+> **Conferido em:** 2026-12-16, nos tipos instalados de `@angular/core`, `@angular/forms`, `@angular/common` e `@angular/router` 21.0.9 e 22.2.1, nos arquivos `best-practices.md` do `@angular/cli` 21.0.6 e 22.2.5, nas migrações do `@angular/core` 22.2.1 (`migrations.json` e o código de `change-detection-eager`) e, para o que mudou na 21.2, em `@angular/core` e `@angular/compiler-cli` 21.2.27.
 > **Fontes:** [best-practices.md (angular.dev)](https://angular.dev/assets/context/best-practices.md) · [Atualização de versão](https://angular.dev/update-guide) · [Signal Forms](https://angular.dev/guide/forms/signals/overview) · [Animações CSS nativas](https://angular.dev/guide/animations/css) · [Migração das animações](https://angular.dev/guide/animations/migration) · [Componentes](https://angular.dev/guide/components) · [Referências do repositório](./angular_references.md)
 
 Este guia é curto de propósito. Para API e exemplos, consulte angular.dev (ou o MCP `angular-cli`, com `get_best_practices` e `search_documentation`) em vez de colar documentação no repositório.
@@ -30,11 +30,12 @@ Arquitetura (facade, componente apresentacional): [12-FRONTEND-PATTERNS.md](./ar
 
 ## 2. Angular 21
 
-- **Requisitos:** TypeScript `>=5.9 <6.0`; Node `^20.19.0 || ^22.12.0 || >=24.0.0`.
+- **Requisitos (21.0):** TypeScript `>=5.9 <6.0`; Node `^20.19.0 || ^22.12.0 || >=24.0.0`. A 21.2 aceita TypeScript `>=5.9 <6.1` (peer do `@angular/compiler-cli` 21.2.27) e mantém o mesmo Node; confira o `package.json` do projeto.
 - **Detecção de mudanças:** declare `changeDetection: ChangeDetectionStrategy.OnPush` em todo `@Component`.
 - **Formulários:** Signal Forms (`@angular/forms/signals`) são experimentais (`@experimental 21.0.0` nos tipos). Formulário novo usa Reactive Forms.
 - **Serviços:** `@Injectable({ providedIn: 'root' })` para singleton.
-- **Template:** funções de seta não são suportadas em template.
+- **Template:** na 21.0, funções de seta não são suportadas em template. O pacote 21.2.27 já traz a instrução de runtime `ɵɵarrowFunction`, ou seja, a 21.2 passa a compilá-las (confirmado só pelo código do pacote; confira a documentação da versão instalada antes de usar).
+- **Estratégia explícita:** a 21.2 já exporta `ChangeDetectionStrategy.Eager` (com `Default` depreciado); declarar `OnPush` continua sendo a regra da v21.
 
 ```typescript
 @Component({
@@ -44,7 +45,7 @@ Arquitetura (facade, componente apresentacional): [12-FRONTEND-PATTERNS.md](./ar
   template: `<h3>{{ user().name }}</h3>`,
 })
 export class UserCardComponent {
-  readonly user = input.required<UserDto>();
+  readonly user = input.required<IUser>();
 }
 ```
 
@@ -58,6 +59,7 @@ export class UserCardComponent {
 - **Serviços:** `@Service()` em vez de `@Injectable({ providedIn: 'root' })` em singleton novo. Serviço existente não precisa migrar.
 - **HTTP:** `withFetch()` está depreciado (`FetchBackend` é o padrão). Progresso de upload exige `withXhr()`.
 - **Roteador:** `paramsInheritanceStrategy` passou a `'always'`; `'emptyOnly'` restaura o comportamento antigo.
+- **HTTP, opção de progresso:** `reportProgress` está depreciado desde a 22.0; use `reportUploadProgress` e `reportDownloadProgress` (`@deprecated 22.0` nos tipos de `@angular/common` 22.2.1).
 - **Removidos:** `ComponentFactoryResolver`, `provideRoutes`, `HammerModule` e `HAMMER_GESTURE_CONFIG`; `ChangeDetectorRef.checkNoChanges()`.
 
 ```typescript
@@ -67,7 +69,7 @@ export class UserCardComponent {
   template: `<h3>{{ user().name }}</h3>`,
 })
 export class UserCardComponent {
-  readonly user = input.required<UserDto>();
+  readonly user = input.required<IUser>();
 }
 
 @Service()
@@ -80,12 +82,21 @@ export class UserStore {
 
 ## 4. Migração v21 para v22 (resumo)
 
-| Item | Ação |
-| --- | --- |
-| TypeScript e Node | Subir para as versões da seção 3 |
-| `changeDetection: OnPush` | Remover a linha dos componentes: o padrão cobre |
-| `withFetch()` | Remover; adicionar `withXhr()` onde houver progresso de upload |
-| Rotas com parâmetros herdados | Conferir `paramsInheritanceStrategy` |
-| `ComponentFactoryResolver`, `provideRoutes`, Hammer, `checkNoChanges()` | Substituir antes de subir |
+A ordem importa. A migração `change-detection-eager` do `ng update` (`@angular/core` 22.2.1) insere `changeDetection: ChangeDetectionStrategy.Eager` em todo componente que **não** declara estratégia e troca `ChangeDetectionStrategy.Default` por `Eager`; `OnPush` fica como está. Por isso o `ng update` roda primeiro: se você remover o `OnPush` antes, todo componente vira `Eager` e perde o desempenho que tinha.
 
-Rode `ng update @angular/core @angular/cli` e confira o [guia oficial de atualização](https://angular.dev/update-guide).
+| Passo | Ação |
+| --- | --- |
+| 1 | Se o projeto está numa 21.x anterior à 21.2, subir antes para a última 21.x: a 21.0 só aceita TypeScript `<6.0` e a 21.2.27 aceita `>=5.9 <6.1` (a 21.1 não foi conferida) |
+| 2 | Substituir o que a v22 removeu: `ComponentFactoryResolver`, `provideRoutes`, Hammer e `checkNoChanges()`; com o projeto ainda compilando na v21 |
+| 3 | Conferir `Node` e `TypeScript` das versões da seção 3 e rodar `ng update @angular/core @angular/cli` (confira o [guia oficial de atualização](https://angular.dev/update-guide)); suba o TypeScript para 6.0 junto com o `@angular/core` 22, na mesma instalação |
+| 4 | Remover `changeDetection: ChangeDetectionStrategy.OnPush` dos componentes: o padrão da v22 cobre |
+| 5 | Revisar cada `ChangeDetectionStrategy.Eager` que a migração inseriu; remova onde o componente já funciona com `OnPush` (sem mutação direta de campo no template) e mantenha só onde ainda depende da estratégia antiga |
+| 6 | `withFetch()`: remover; adicionar `withXhr()` onde houver progresso de upload. `reportProgress` nas requisições: trocar por `reportUploadProgress` e `reportDownloadProgress` |
+| 7 | Rotas com parâmetros herdados: conferir `paramsInheritanceStrategy` |
+
+Outras migrações do `@angular/core` 22 que o `ng update` executa e que mudam o projeto:
+
+- `strict-templates-default`: acrescenta `strictTemplates: false` no `tsconfig.json` quando o campo não existe, para manter o comportamento anterior. Em projeto que já usa `strictTemplates: true`, nada muda; revise se `false` não rebaixou a checagem de templates.
+- `safe-optional-chaining`: envolve expressões com encadeamento opcional de templates em `$safeNavigationMigration()`, marcador que faz o compilador manter o comportamento antigo de devolver `null` (código da migração, `@angular/core` 22.2.1). Revise e remova o invólucro onde o comportamento novo serve.
+- `can-match-snapshot-required`: acrescenta o terceiro argumento, agora obrigatório, nas chamadas de `canMatch`.
+- `http-xhr-backend`, `incremental-hydration`, `strict-safe-navigation-narrow` e `model-output`: tratam, respectivamente, `withXhr()`, a hidratação incremental, os diagnósticos estendidos de navegação segura e outputs duplicados.

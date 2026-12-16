@@ -326,7 +326,7 @@ Antes de entregar, verificar:
 ### PrimeNG 20+
 - [ ] Componentes (não diretivas): `p-button`, `p-table`, `p-select`
 - [ ] Templates com `#`: `#header`, `#body`, `#footer`
-- [ ] `class=""` na maioria, `styleClass=""` só em `p-button`
+- [ ] `class=""` na maioria; `styleClass` só nas exceções da seção 1.4 de `primeng_best_practices.md` (lista não exaustiva; confira o `@deprecated`)
 
 ### Angular 20+
 - [ ] Standalone components

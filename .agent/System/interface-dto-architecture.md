@@ -116,6 +116,19 @@ Se aparecer match → migrar imediatamente para a interface antes de fazer revie
 
 ---
 
+## Onde fica o DTO em código novo
+
+Duas formas existem nos projetos:
+
+| Forma | Caminho |
+|---|---|
+| `data-source` | `libs/[scope]/data-source/src/lib/dtos/` |
+| `domain` | `libs/[scope]/domain/src/lib/dtos/` |
+
+Vale a registrada em "Local dos DTOs com class-validator" do `.agent/System/project_profile.md`; sem registro, a que predomina no código do projeto. Arquivo existente não é movido. Nas duas formas, o DTO faz `implements` da interface do domain e só o backend o importa; o frontend consome interfaces. A estrutura abaixo e o resumo do fim do arquivo mostram a forma `domain`.
+
+---
+
 ## Standard Domain Module Structure
 
 ```
@@ -364,7 +377,7 @@ ls libs/*/domain/src/lib/interfaces/
 | Type | Location | Decorators | Use Case |
 |------|----------|------------|----------|
 | Interface | `interfaces/` | None | Pure contracts, response shapes |
-| DTO | `dtos/` | class-validator, swagger | API validation |
+| DTO | `dtos/` (em `domain` ou `data-source`, conforme o perfil) | class-validator, swagger | API validation |
 | Enum | `enums/` | None | Fixed value sets |
 | Type | `types/` | None | Type aliases, unions |
 

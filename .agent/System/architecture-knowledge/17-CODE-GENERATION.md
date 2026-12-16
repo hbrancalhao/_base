@@ -266,21 +266,21 @@ function buildBarrelPaths(scope: string, fileName: string) {
 ## 8. Execucao do Generator
 
 ```bash
-# Gerar nova entidade
-nx generate @project/dx-dev:entity blog-post
+# Gerar nova entidade (@[projeto]: copie o prefixo dos aliases do tsconfig.base.json do projeto)
+nx generate @[projeto]/dx-dev:entity blog-post
 
 # Gerar use cases para um scope existente
-nx generate @project/dx-dev:use-cases blog-post --scope=blog
+nx generate @[projeto]/dx-dev:use-cases blog-post --scope=blog
 
 # Dry run (preview sem gerar)
-nx generate @project/dx-dev:entity blog-post --dry-run
+nx generate @[projeto]/dx-dev:entity blog-post --dry-run
 ```
 
 ---
 
 ## 9. O que um Generator Cria
 
-Para `nx generate @project/dx-dev:entity blog-post`:
+Para `nx generate @[projeto]/dx-dev:entity blog-post`:
 
 ```
 packages/blog-post/

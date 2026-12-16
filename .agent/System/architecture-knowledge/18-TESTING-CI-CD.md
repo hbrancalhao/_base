@@ -113,10 +113,10 @@ pnpm exec nx run-many -t lint --fix
 
 ```bash
 # .husky/pre-commit
-pnpm nx affected -t lint test --parallel=10
+pnpm exec lint-staged
 ```
 
-Antes de cada commit, lint e test rodam nos pacotes afetados.
+O hook do Git roda o `lint-staged` (`.lintstagedrc.cjs`: Prettier nos arquivos staged e ESLint nos de código). Lint, test e build dos projetos afetados rodam em outro ponto: no gate do Claude Code (`.claude/hooks/pre-commit-gate.sh`, antes de um `git commit` feito pelo agente), que executa `npx nx affected -t lint test build --base=HEAD~1`, e no CI. Para validar à mão com a base da branch: `pnpm nx affected -t lint test build --base=[base]`.
 
 ---
 

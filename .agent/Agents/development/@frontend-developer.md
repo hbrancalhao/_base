@@ -41,7 +41,7 @@ PRD → @ux-researcher → @ui-designer → [@frontend-developer] → @backend-a
 ## Required Knowledge
 
 Before implementing, read:
-- `.agent/System/angular_best_practices.md`
+- `.agent/System/angular_guide.md`
 - `.agent/System/primeng_best_practices.md`
 - `.agent/System/typescript_clean_code.md`
 - `.agent/System/libs_architecture_pattern.md`
@@ -117,14 +117,14 @@ libs/[scope]/feature-[name]/
 import { Injectable, inject, signal, computed } from '@angular/core';
 
 import { [Name]Repository } from '../infrastructure/[name].repository';
-import { [Name]Dto } from '@project/[scope]/domain/dtos/[name].dto';
+import { I[Name] } from '@project/[scope]/domain/interfaces/[name].interface';
 
 @Injectable({ providedIn: 'root' })
 export class [Name]Facade {
   private readonly repository = inject([Name]Repository);
 
   // State signals
-  private readonly _data = signal<[Name]Dto[]>([]);
+  private readonly _data = signal<I[Name][]>([]);
   private readonly _loading = signal(false);
   private readonly _error = signal<string | null>(null);
 
@@ -188,7 +188,7 @@ import { [Name]CardComponent } from './components/[name]-card.component';
           }
         </div>
       } @else if (facade.hasError()) {
-        <p-message severity="error" [text]="facade.error()!" class="w-full" />
+        <p-message severity="error" class="w-full">{{ facade.error() }}</p-message>
       } @else if (facade.isEmpty()) {
         <div class="text-center py-12">
           <i class="pi pi-inbox text-4xl text-surface-400 mb-4"></i>
@@ -221,24 +221,24 @@ export class [Name]Component implements OnInit {
 ### Endpoints Needed
 
 #### GET /api/[resource]
-- Returns: [Name]Dto[]
+- Returns: I[Name][]
 - Query params: page, limit, filter
 - Auth: Required
 
 #### GET /api/[resource]/:id
-- Returns: [Name]Dto
+- Returns: I[Name]
 - Auth: Required
 
 #### POST /api/[resource]
-- Body: Create[Name]Dto
-- Returns: [Name]Dto
+- Body: ICreate[Name]
+- Returns: I[Name]
 - Auth: Required
 
 ### DTO Contracts
 
 ```typescript
-// Shared in libs/[scope]/domain/dtos/
-interface [Name]Dto {
+// Shared in libs/[scope]/domain/src/lib/interfaces/
+interface I[Name] {
   id: string;
   name: string;
   // ... fields based on UI needs
@@ -246,7 +246,7 @@ interface [Name]Dto {
   updatedAt: string;
 }
 
-interface Create[Name]Dto {
+interface ICreate[Name] {
   name: string;
   // ... required fields
 }
@@ -269,7 +269,7 @@ import { Component, input, output } from '@angular/core';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 
-import { [Name]Dto } from '@project/[scope]/domain/dtos/[name].dto';
+import { I[Name] } from '@project/[scope]/domain/interfaces/[name].interface';
 
 @Component({
   selector: 'app-[name]-card',
@@ -304,10 +304,10 @@ import { [Name]Dto } from '@project/[scope]/domain/dtos/[name].dto';
   `,
 })
 export class [Name]CardComponent {
-  readonly data = input.required<[Name]Dto>();
+  readonly data = input.required<I[Name]>();
 
-  readonly edit = output<[Name]Dto>();
-  readonly delete = output<[Name]Dto>();
+  readonly edit = output<I[Name]>();
+  readonly delete = output<I[Name]>();
 }
 ```
 
@@ -320,7 +320,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 
-import { Create[Name]Dto } from '@project/[scope]/domain/dtos/[name].dto';
+import { ICreate[Name] } from '@project/[scope]/domain/interfaces/[name].interface';
 
 @Component({
   selector: 'app-[name]-form',
@@ -349,12 +349,12 @@ export class [Name]FormComponent {
     name: ['', Validators.required],
   });
 
-  readonly submit = output<Create[Name]Dto>();
+  readonly submit = output<ICreate[Name]>();
   readonly cancel = output<void>();
 
   protected onSubmit(): void {
     if (this.form.valid) {
-      this.submit.emit(this.form.value as Create[Name]Dto);
+      this.submit.emit(this.form.value as ICreate[Name]);
     }
   }
 }
@@ -367,7 +367,7 @@ export class [Name]FormComponent {
 ```markdown
 - [ ] Lazy load feature modules
 - [ ] Use trackBy in @for loops
-- [ ] Implement OnPush change detection where possible
+- [ ] OnPush change detection: declare it in Angular 21; in Angular 22 it is the default (do not declare it)
 - [ ] Virtualize long lists (p-virtualscroller)
 - [ ] Optimize images (lazy loading, proper sizes)
 - [ ] Bundle size < 200KB gzipped per feature
