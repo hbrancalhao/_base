@@ -22,6 +22,8 @@ Check that the destination is free before creating a user-scoped link.
 
 ## MCP credentials
 
-Codex reads `CONTEXT7_API_KEY` only from the local environment and forwards `FIRECRAWL_API_KEY` only when it is set. Figma and Linear use their MCP OAuth flow. The OpenAI developer-docs MCP is available as `openaiDeveloperDocs` for current Codex and OpenAI API guidance.
+Codex reads `CONTEXT7_API_KEY` only from the local environment and forwards `FIRECRAWL_API_KEY` only when it is set. Linear uses its MCP OAuth flow.
+
+Keep `--prefix ~/.npm` on the servers started with `npx`. Without it, npm reads the project's whole `node_modules` before opening the server, which can exceed the client's startup timeout in large projects. The `~/.npm` directory must exist, and a private registry belongs in `~/.npmrc`, because the project's `.npmrc` is no longer read.
 
 After pulling these files, restart Codex, trust this project, review hooks with `/hooks`, and verify the tool catalog with `/mcp verbose`.

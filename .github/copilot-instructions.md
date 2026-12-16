@@ -152,12 +152,9 @@ You have access to the MCP Launchpad (`mcpl`), a unified CLI for discovering and
 | ----------------- | ----- | -------------------------------------------- |
 | `primeng`         | stdio | PrimeNG component documentation and examples |
 | `context7`        | http  | Context7 AI-powered documentation            |
-| `gemini-cli`      | stdio | Google Gemini AI integration                 |
 | `linear-server`   | http  | Linear issue tracking integration            |
 | `firecrawl`       | stdio | Web scraping and crawling                    |
 | `chrome-devtools` | stdio | Chrome DevTools debugging                    |
-| `nx-mcp`          | stdio | Nx workspace tools and generators            |
-| `figma`           | http  | Figma design integration                     |
 | `angular-cli`     | stdio | Angular CLI and documentation                |
 
 ## Important: Always Discover Before Calling
@@ -180,7 +177,6 @@ If you're unsure of the tool name, **always search first**. The `mcpl search` co
    ```bash
    mcpl call primeng get_component '{"name": "button"}'
    mcpl call angular-cli list_projects '{}'
-   mcpl call nx-mcp run_generator '{"generator": "@nx/angular:component"}'
    ```
 
 ### Alternative: List Server Tools
@@ -190,8 +186,6 @@ If you know which server to use but not the tool name:
 ```bash
 mcpl list primeng        # PrimeNG component tools
 mcpl list angular-cli    # Angular CLI tools
-mcpl list nx-mcp         # Nx workspace tools
-mcpl list figma          # Figma design tools
 mcpl list linear-server  # Linear issue tracking
 mcpl list firecrawl      # Web scraping tools
 ```
@@ -202,8 +196,6 @@ For complex tools, use `inspect --example` to get a ready-to-use example:
 
 ```bash
 mcpl inspect angular-cli search_documentation --example
-mcpl inspect figma get_design_context --example
-mcpl inspect nx-mcp affected --example
 ```
 
 ## Common Use Cases
@@ -225,17 +217,17 @@ mcpl call primeng search_components '{"query": "input"}'
 
 ### Nx Workspace
 
-```bash
-mcpl call nx-mcp list_projects '{}'
-mcpl call nx-mcp run_generator '{"generator": "@nx/angular:library", "options": {"name": "shared-ui"}}'
-mcpl call nx-mcp affected '{"target": "test"}'
-```
-
-### Figma Integration
+Use the Nx CLI through the repository's package manager (for example, `pnpm nx`, `npx nx` or `bunx nx`):
 
 ```bash
-mcpl call figma get_design_context '{"nodeId": "123:456", "fileKey": "abc123"}'
-mcpl call figma get_screenshot '{"nodeId": "123:456", "fileKey": "abc123"}'
+nx show projects                     # List projects
+nx show project [project] --json     # Project config and targets
+nx list @nx/angular                  # Generators of a plugin
+nx g @nx/angular:library --help      # Generator options
+nx affected -t test                  # Run a target on affected projects
+
+# Dependencies of every project (the raw JSON is too long in a large repository)
+nx graph --print | jq -c '.graph.dependencies | map_values(map(.target))'
 ```
 
 ### Linear Issues
@@ -275,7 +267,7 @@ mcpl call <server> <tool> '{}' --no-daemon  # Bypass daemon for debugging
 - **Server not connecting**: Run `mcpl verify` to test connections
 - **Stale connections**: Run `mcpl session stop` then retry
 - **Timeout errors**: Server may be slow; increase with `MCPL_CONNECTION_TIMEOUT=120`
-- **HTTP servers (context7, linear, figma)**: Check API keys and network connectivity
+- **HTTP servers (context7, linear)**: Check API keys and network connectivity
 
 ## Quick Reference
 
@@ -296,8 +288,6 @@ mcpl inspect <server> <tool> --example   # Schema + example call
 # Execute tools
 mcpl call angular-cli list_projects '{}'
 mcpl call primeng get_component '{"name": "dialog"}'
-mcpl call nx-mcp affected '{"target": "build"}'
-mcpl call figma get_screenshot '{"nodeId": "1:2", "fileKey": "xyz"}'
 
 # Verify servers
 mcpl verify                              # Test all servers are working
@@ -791,8 +781,8 @@ Cada lib deve ter tags em seu `project.json`:
 ### 8.1 Nova Feature
 
 ```bash
-# nx g @nx/angular:library feature-[name] --directory=libs/[escopo]
-nx g @nx/js:library --directory=libs/[entidade]/feature-[name] --bundler=none --linter=eslint --name=[name] --unitTestRunner=jest --minimal=true --tags=type:feature,scope:[escopo]
+# nx g @nx/angular:library --directory=libs/[escopo]/feature-[name] --name=[escopo]-feature-[name] --unitTestRunner=jest --tags=type:feature,scope:[escopo]
+nx g @nx/js:library --directory=libs/[escopo]/feature-[name] --bundler=none --linter=eslint --name=[escopo]-feature-[name] --unitTestRunner=jest --minimal=true --tags=type:feature,scope:[escopo]
 ```
 
 - [ ] Adicionar tags: `scope:[escopo]`, `type:feature`
@@ -805,11 +795,11 @@ nx g @nx/js:library --directory=libs/[entidade]/feature-[name] --bundler=none --
 ```bash
 # Criar as 3 libs padrão
 
-nx g @nx/js:library --directory=libs/[entidade]/data-access --bundler=none --linter=eslint --name=utils --unitTestRunner=jest --minimal=true --tags=type:data-access,scope:[entidade]
+nx g @nx/js:library --directory=libs/[entidade]/data-access --bundler=none --linter=eslint --name=[entidade]-data-access --unitTestRunner=jest --minimal=true --tags=type:data-access,scope:[entidade]
 
-nx g @nx/js:library --directory=libs/[entidade]/domain --bundler=none --linter=eslint --name=domain --unitTestRunner=jest --minimal=true --tags=type:domain,scope:[entidade]
+nx g @nx/js:library --directory=libs/[entidade]/domain --bundler=none --linter=eslint --name=[entidade]-domain --unitTestRunner=jest --minimal=true --tags=type:domain,scope:[entidade]
 
-nx g @nx/js:library --directory=libs/[entidade]/data-source --bundler=none --linter=eslint --name=data-source --unitTestRunner=jest --minimal=true --tags=type:data-source,scope:[entidade]
+nx g @nx/js:library --directory=libs/[entidade]/data-source --bundler=none --linter=eslint --name=[entidade]-data-source --unitTestRunner=jest --minimal=true --tags=type:data-source,scope:[entidade]
 ```
 
 - [ ] Criar DTOs e interfaces em domain
@@ -820,7 +810,7 @@ nx g @nx/js:library --directory=libs/[entidade]/data-source --bundler=none --lin
 ### 8.3 Nova UI Lib
 
 ```bash
-nx g @nx/angular:library [name] --directory=libs/shared/ui-[name]
+nx g @nx/angular:library --directory=libs/shared/ui-[name] --name=shared-ui-[name] --unitTestRunner=jest --tags=type:ui,scope:shared
 ```
 
 - [ ] Adicionar tags: `scope:shared`, `type:ui`

@@ -19,15 +19,12 @@ Arquitetura de libs documentada com:
 
 | MCP | Propósito |
 |-----|-----------|
-| `nx-mcp` | Entende o workspace Nx |
 | `context7` | Docs atualizadas de qualquer lib |
 | `chrome-devtools` | Testes E2E direto no browser |
-| `figma` | Contexto do design |
 | `linear` | Integração com tasks |
 | `firecrawl` | Web scraping |
 | `angular-cli` | Operações Angular CLI |
 | `primeng` | Docs PrimeNG |
-| `openaiDeveloperDocs` | Documentação oficial atual de Codex e OpenAI |
 
 ### Workflows compartilhados
 
@@ -290,6 +287,12 @@ export FIRECRAWL_API_KEY=...
 
 Remova do arquivo os servidores que o projeto não usa.
 
+Mantenha o `--prefix ~/.npm` nos servidores iniciados com `npx`: sem ele, o npm lê todo o `node_modules` do projeto antes de abrir o servidor e, em projeto grande, pode passar do limite de 30 s do Claude Code. Não troque por `/tmp`, onde qualquer usuário da máquina pode gravar um `.npmrc` ou `node_modules`.
+
+A pasta `~/.npm` precisa existir: se o cache do npm fica em outro lugar, crie-a com `mkdir -p ~/.npm`. Com essa opção, esses servidores ignoram o `.npmrc` do projeto; registry privado vai no `~/.npmrc`.
+
+O `angular-cli` fica fixado em `@angular/cli@21`, que aceita o Node 20.19+ e entrega o comando à versão instalada no projeto: com o `--prefix`, o `npx` deixa de partir da cópia do projeto e, sem a fixação, a major usada para iniciar mudaria conforme o Node e o registry.
+
 ### 3. Documentação do Stack
 
 Em `.agent/System/`, mantenha apenas docs relevantes:
@@ -445,7 +448,7 @@ pnpm start                          # Serve web + api
 pnpm nx affected -t lint test build --base=main
 
 # Gerar libs
-pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --tags=type:feature,scope:[scope]
+pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --tags=type:feature,scope:[scope]
 pnpm nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --bundler=none --unitTestRunner=jest --tags=type:domain,scope:[scope]
 ```
 
