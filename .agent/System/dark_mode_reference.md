@@ -86,7 +86,7 @@ A implementação real do projeto encontra-se nos arquivos abaixo.
 
 ### 1. Definição do Preset (`apps/web/theme.ts`)
 
-Estrutura: `brandPalette` (hoje referências `{neutral.*}`, placeholder) alimenta `semantic.primary` e as superfícies dos dois modos; `colorScheme.light/dark` mapeia cor, contraste, hover, active e highlight. Para dar identidade ao produto, troque **apenas** `brandPalette` (e, se quiser neutros com matiz, `neutralSurface`), recalcule o contraste e atualize o front matter do `DESIGN.md` no mesmo commit.
+Estrutura: `brandPalette` (hoje referências `{neutral.*}`, placeholder) alimenta só `semantic.primary`; `neutralSurface` define as superfícies dos dois modos, com escala própria; `colorScheme.light/dark` mapeia cor, contraste, hover, active e highlight. Para dar identidade ao produto, troque **apenas** `brandPalette` (e, se quiser neutros com matiz, `neutralSurface`), recalcule o contraste e atualize o front matter do `DESIGN.md` no mesmo commit.
 
 Não há trecho de paleta aqui de propósito: exemplo com hex vira tema copiado.
 

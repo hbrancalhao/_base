@@ -11,7 +11,7 @@ CWD=$(jq -r '.cwd // empty' <<<"$INPUT")
 cd "${CWD:-${CLAUDE_PROJECT_DIR:-.}}" || exit 0
 
 BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
-STAGED_TS=$(git diff --cached --name-only --diff-filter=ACM -- '*.ts' '*.tsx' 2>/dev/null)
+STAGED_TS=$(git diff --cached --name-only --diff-filter=ACMR -- '*.ts' '*.tsx' 2>/dev/null)
 
 WARNING=""
 if [[ -n "$STAGED_TS" ]]; then

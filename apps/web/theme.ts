@@ -6,7 +6,8 @@ import Aura from '@primeuix/themes/aura';
  * mesma escala acromática (`neutral`) de propósito: nenhuma cor aqui é
  * identidade de produto. Ao derivar um projeto, troque `brandPalette` pela
  * cor-âncora do produto (misturada em OKLCH) e atualize o front matter do
- * DESIGN.md no mesmo commit. Publicar com este placeholder viola R8.
+ * DESIGN.md no mesmo commit. `neutralSurface` é independente: trocar a marca
+ * não tinge fundos, bordas nem textos. Publicar com este placeholder viola P13.
  */
 const brandPalette = {
   50: '{neutral.50}',
@@ -24,7 +25,17 @@ const brandPalette = {
 
 const neutralSurface = {
   0: '#ffffff',
-  ...brandPalette,
+  50: '{neutral.50}',
+  100: '{neutral.100}',
+  200: '{neutral.200}',
+  300: '{neutral.300}',
+  400: '{neutral.400}',
+  500: '{neutral.500}',
+  600: '{neutral.600}',
+  700: '{neutral.700}',
+  800: '{neutral.800}',
+  900: '{neutral.900}',
+  950: '{neutral.950}',
 };
 
 const ThemePreset = definePreset(Aura, {

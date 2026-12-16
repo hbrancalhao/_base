@@ -57,7 +57,7 @@ Atualiza projetos existentes com a configuração mais recente do `_base`. Difer
 | `--target <path>` | Caminho do projeto alvo (default: raiz do projeto atual) |
 | `--dry-run` | Mostra o que seria feito sem fazer alterações |
 | `--force` | Sobrescreve todos os arquivos sem criar backups |
-| `--no-mcp` | Não sincroniza .mcp.json |
+| `--no-mcp` | Não sincroniza `.mcp.json` nem `.codex/config.toml` |
 | `--no-tasks` | Não sincroniza .agent/Tasks/ (exceto templates TEMPLATE_*) |
 | `--verbose` | Mostra progresso detalhado arquivo por arquivo |
 
@@ -88,6 +88,8 @@ CLAUDE.md            → Instruções principais
 
 - `.claude/settings.local.json` (configurações pessoais)
 - `.agent/Tasks/README.md` (específico do projeto)
+- `.agent/System/project_profile.md` (perfil do projeto; só o template é sincronizado)
+- `.codex/config.toml` e `.codex/hooks.json`, quando já existem no projeto
 
 ### Quando usar
 
@@ -132,7 +134,7 @@ Sincroniza a estrutura de contextos para um projeto existente.
 |------|-----------|
 | `--dry-run` | Mostra o que seria feito sem fazer alterações |
 | `--force` | Sobrescreve todos os arquivos sem perguntar |
-| `--no-mcp` | Não sincroniza .mcp.json |
+| `--no-mcp` | Não sincroniza `.mcp.json` nem `.codex/config.toml` |
 | `--no-tasks` | Não sincroniza .agent/Tasks/ (exceto README) |
 | `--minimal` | Apenas arquivos essenciais (commands, hooks, base rules) |
 | `--verbose` | Mostra progresso detalhado |
@@ -243,11 +245,11 @@ git init
 
 # 3. Configura para seu stack
 #    - Edita .agent/README.md (nome, stack)
-#    - Edita .mcp.json (API keys)
+#    - Exporta as API keys no shell (nunca no .mcp.json, que é versionado)
 #    - Remove docs desnecessários de .agent/System/
 
 # 4. Commit
-git add .
+git add AGENTS.md MODELS.md DESIGN.md .agent .claude .codex .ruler .claudeignore .mcp.json
 git commit -m "chore: initialize AI context structure"
 ```
 
@@ -262,7 +264,7 @@ git commit -m "chore: initialize AI context structure"
 git diff
 
 # 3. Commit
-git add .agent .claude .ruler .claudeignore .mcp.json CLAUDE.md
+git add AGENTS.md MODELS.md DESIGN.md .agent .claude .codex .ruler .claudeignore .mcp.json
 git commit -m "chore: sync AI context structure from base"
 ```
 
@@ -303,19 +305,14 @@ stack:
 
 ### 2. MCPs
 
-Edite `.mcp.json` e adicione suas API keys:
+O `.mcp.json` é versionado: nunca escreva uma chave nele. Ele lê as chaves do ambiente, então exporte-as no seu shell:
 
-```json
-{
-  "mcpServers": {
-    "context7": {
-      "headers": {
-        "CONTEXT7_API_KEY": "sua-api-key"
-      }
-    }
-  }
-}
+```bash
+export CONTEXT7_API_KEY=...
+export FIRECRAWL_API_KEY=...
 ```
+
+Edite o arquivo só para incluir ou remover servidores. Chave nova entra como `"${NOME_DA_VARIAVEL}"`.
 
 ### 3. Documentação do Stack
 

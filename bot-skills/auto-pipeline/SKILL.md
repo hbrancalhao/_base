@@ -90,7 +90,7 @@ Texto integral em [release-gate](../release-gate/SKILL.md), seção 8. Resumo:
 - Só há PR de release quando a base é separada da produção (caso A): uma por repositório, só com commits do fluxo; gate igual ao da seção 5 no head da release.
 - **Janela do perfil §4** para todo merge que publica em produção, inclusive o de feature quando a base já publica (caso B); fora dela, Waiting até a automação de release da janela. Janela vazia no perfil → Needs you.
 - **Trava de migration:** leio o `up()` de cada migration nova; DROP, backfill, UPDATE/DELETE, seed com upsert, baseline ou pré-check de SOP → sem merge, Needs you. Migration sem procedimento para bots no perfil §5 → sem merge, Needs you. Synchronize ativo: PR que remove ou renomeia coluna ou entity, ou muda tipo → sem merge, Needs you.
-- **QA:** se o perfil §7 disser que ele bloqueia, a release só sai com `QA ok <repo> <sha>` no SHA a publicar.
+- **QA:** se o perfil §7 disser que ele bloqueia, ou estiver vazio, a release só sai com `QA ok <repo> <sha>` no SHA a publicar. `QA não executado` → Needs you.
 
 ## 9. Tag beta do app
 

@@ -129,7 +129,7 @@ git init
 pnpm install
 
 # Confere se está tudo verde
-pnpm nx run-many -t lint test build
+pnpm nx run-many -t lint eslint:lint typecheck test build
 
 # Configura para seu projeto
 # Troque o "name" em package.json e edite .agent/README.md, .mcp.json e .github/CODEOWNERS
@@ -192,13 +192,13 @@ Atualiza projetos existentes com a configuração mais recente do _base. Roda de
 | `--target <path>` | Caminho do projeto alvo (default: projeto atual) |
 | `--dry-run` | Mostra o que seria feito sem fazer alterações |
 | `--force` | Sobrescreve todos os arquivos sem backup |
-| `--no-mcp` | Não sincroniza .mcp.json |
+| `--no-mcp` | Não sincroniza `.mcp.json` nem `.codex/config.toml` |
 | `--no-tasks` | Não sincroniza .agent/Tasks/ (exceto templates) |
 | `--verbose` | Mostra progresso detalhado |
 
 **O que sincroniza**: `.claude/agents/`, `.claude/commands/`, `.claude/hooks/`, `.codex/agents/`, `.codex/hooks/`, `.agent/skills/`, `.agent/SOPs/`, `.agent/Tasks/`, `.agent/System/`, `.agent/Agents/`, `.ruler/`, `AGENTS.md`, `CLAUDE.md`, `.claudeignore`, `.mcp.json`
 
-**O que preserva**: `settings.local.json` (pessoal), `Tasks/README.md` (projeto-específico)
+**O que preserva**: `settings.local.json` (pessoal), `Tasks/README.md` e `System/project_profile.md` (do projeto), e `.codex/config.toml` e `.codex/hooks.json` quando já existem
 
 ### sync-context.sh
 
@@ -508,7 +508,7 @@ cd ~/projects/meu-app && .claude/hooks/setup.sh --update
 
 ## Licença
 
-[MIT](LICENSE)
+[MIT](LICENSE), exceto as skills de terceiros em `bot-skills/` e nas cópias em `.agent/System/bots/`, que mantêm a licença de origem (MIT, MIT com Commons Clause e Apache 2.0). Veja a [proveniência](bot-skills/CATALOGO.md#proveniência-e-manutenção).
 
 ---
 

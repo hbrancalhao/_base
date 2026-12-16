@@ -1,15 +1,15 @@
-# Responsive Design Guide - GDP Monorepo
+# Responsive Design Guide
 
 **Last update**: 2025-01-19
 **Version**: 1.0.0
 **Tailwind CSS Version**: 4.0
-**PrimeNG Version**: 20.0.0-rc.1
+**PrimeNG Version**: 21
 
 ---
 
 ## 📌 Overview
 
-This document outlines responsive design best practices and conventions for the GDP Monorepo project. It covers Tailwind CSS utilities, PrimeNG responsive components, mobile-first approach, and layout patterns for tablets and mobile devices.
+This document outlines responsive design best practices and conventions for projects derived from this base. It covers Tailwind CSS utilities, PrimeNG responsive components, mobile-first approach, and layout patterns for tablets and mobile devices.
 
 ---
 
@@ -1016,4 +1016,4 @@ When making components responsive:
 **Last update**: 2025-01-19
 **Version**: 1.0.0
 **Tailwind CSS Version**: 4.0
-**PrimeNG Version**: 20.0.0-rc.1
+**PrimeNG Version**: 21

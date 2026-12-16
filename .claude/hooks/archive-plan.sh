@@ -16,7 +16,7 @@ DATE_FOLDER=$(date +"%Y-%m-%d")
 mkdir -p "$ARCHIVE_DIR/$DATE_FOLDER"
 
 # Find plan files in the plans directory (not in archive)
-PLAN_FILES=$(find "$PLANS_DIR" -maxdepth 1 -name "*.md" -type f 2>/dev/null || echo "")
+PLAN_FILES=$(find "$PLANS_DIR" -maxdepth 1 -name "*.md" ! -name "README.md" -type f 2>/dev/null || echo "")
 
 if [ -z "$PLAN_FILES" ]; then
     echo "INFO: No plan files to archive"

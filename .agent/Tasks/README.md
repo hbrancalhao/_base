@@ -106,11 +106,8 @@ Don't create PRD for:
 User Request → EnterPlanMode → Write Plan → ExitPlanMode
                                                   ↓
                                       ┌──────────────────────────────┐
-                                      │  Automatic Hooks:            │
-                                      │  1. plan-review.sh           │
-                                      │  2. workflow-orchestrator.sh │
-                                      │  3. plan-to-prd.sh           │
-                                      │  4. archive-plan.sh          │
+                                      │  Hook: plan-approved.mjs     │
+                                      │  points to the PRD to write  │
                                       └──────────────────────────────┘
                                                   ↓
                               ┌─────────────────────────────────────────┐

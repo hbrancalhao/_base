@@ -30,7 +30,7 @@ Situação que não cabe em nenhum dos três → leve ao dono.
 
 Vale conforme o perfil §7, "O resultado do QA bloqueia a release?":
 
-- **sim:** só publique com mail `QA ok <repo> <sha>` cujo SHA é o que vai ser publicado: o head da base incluído na release (caso A) ou o `headRefOid` da PR (caso B). `QA falhou` → não faça merge; item em Waiting até nova rodada do QA ou decisão do dono. Sem bot QA (`orca bot list`) para cumprir a exigência → Needs you.
+- **sim:** só publique com mail `QA ok <repo> <sha>` cujo SHA é o que vai ser publicado: o head da base incluído na release (caso A) ou o `headRefOid` da PR (caso B). `QA falhou` → não faça merge; item em Waiting até nova rodada do QA ou decisão do dono. `QA não executado` → não faça merge; item em Needs you com o que falta, sem esperar um `QA ok` que não virá. Sem bot QA (`orca bot list`) para cumprir a exigência → Needs you.
 - **só avisa:** o resultado vai ao item e não segura a release.
 - **vazio:** trate como `sim` e reporte o campo faltante.
 

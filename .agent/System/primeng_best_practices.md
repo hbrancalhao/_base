@@ -2,7 +2,7 @@
 
 **Last update**: 2026-01-03
 **Version**: 1.2.0
-**PrimeNG Version**: 20.0.0-rc.1
+**PrimeNG Version**: 21
 
 ---
 
@@ -589,5 +589,5 @@ This pattern causes visual issues - icons don't display correctly and inputs are
 
 **Last update**: 2026-01-03
 **Version**: 1.2.0
-**PrimeNG Version**: 20.0.0-rc.1
+**PrimeNG Version**: 21
 **Changes**: Added `styleClass` vs `class` migration guide with `p-button` exception

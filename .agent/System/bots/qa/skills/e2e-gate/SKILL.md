@@ -15,7 +15,7 @@ O QA só executa testes em repo com setup completo de e2e Playwright. Teste unit
 4. Roda na stack LOCAL: `baseURL` em localhost, banco local com schema aplicado e seed, envs locais. Ambiente remoto só quando o perfil do projeto (`.agent/System/project_profile.md` do repositório atendido, §7) o nomear como ambiente de teste. Produção, nunca.
 5. Login/estado resolvido por seed, fixture ou `storageState`, sem credencial no código.
 
-Faltou um item → resposta `QA não executado <repo> <sha>: sem setup e2e Playwright (<item que falta>)`. Não é `QA ok` nem `QA falhou`, e não segura release; diga que a revisão ficou sem evidência de QA.
+Faltou um item → resposta `QA não executado <repo> <sha>: sem setup e2e Playwright (<item que falta>)`. Não é `QA ok` nem `QA falhou`, e a revisão fica sem evidência de QA: diga isso na resposta. O efeito sobre a release é o do perfil §7, "O resultado do QA bloqueia a release?": `sim` ou vazio segura até o dono decidir; `só avisa` não segura.
 
 ## Casos que NÃO contam
 
