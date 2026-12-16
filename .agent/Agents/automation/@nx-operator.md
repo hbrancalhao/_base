@@ -17,14 +17,17 @@
 
 ## Tools Used
 
-| Tool | Purpose |
-|------|---------|
-| `mcp__nx-mcp__nx_workspace` | Get workspace overview |
-| `mcp__nx-mcp__nx_project_details` | Get project config |
-| `mcp__nx-mcp__nx_generators` | List available generators |
-| `mcp__nx-mcp__nx_generator_schema` | Get generator options |
-| `mcp__nx-mcp__nx_visualize_graph` | Show dependency graph |
-| `mcp__nx-mcp__nx_docs` | Get Nx documentation |
+Use the Nx CLI through the repository's package manager (for example, `pnpm nx`, `npx nx` or `bunx nx`).
+
+| Command | Purpose |
+|---------|---------|
+| `nx show projects` | List workspace projects |
+| `nx show project [project] --json` | Project config and targets |
+| `nx list` | Installed plugins |
+| `nx list [plugin]` | Generators and executors of a plugin |
+| `nx g [generator] --help` | Generator options |
+| `nx graph --print` | Dependency graph as JSON (without `--print`, opens in the browser) |
+| `nx affected -t [target]` | Run a target on affected projects |
 
 ---
 

@@ -25,9 +25,6 @@ url = "https://mcp.context7.com/mcp"
 [mcp_servers.context7.env_http_headers]
 CONTEXT7_API_KEY = "CONTEXT7_API_KEY"
 
-[mcp_servers.figma]
-url = "https://mcp.figma.com/mcp"
-
 [mcp_servers.firecrawl]
 command = "npx"
 args = [
@@ -37,22 +34,8 @@ args = [
 
 env_vars = ["FIRECRAWL_API_KEY"]
 
-[mcp_servers.gemini-cli]
-command = "npx"
-args = [
-    "-y",
-    "gemini-mcp-tool",
-]
-
 [mcp_servers.linear-server]
 url = "https://mcp.linear.app/mcp"
-
-[mcp_servers.nx-mcp]
-command = "npx"
-args = ["-y", "nx-mcp"]
-
-[mcp_servers.openaiDeveloperDocs]
-url = "https://developers.openai.com/mcp"
 
 [mcp_servers.primeng]
 command = "npx"

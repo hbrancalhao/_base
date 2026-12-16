@@ -22,6 +22,6 @@ Check that the destination is free before creating a user-scoped link.
 
 ## MCP credentials
 
-Codex reads `CONTEXT7_API_KEY` only from the local environment and forwards `FIRECRAWL_API_KEY` only when it is set. Figma and Linear use their MCP OAuth flow. The OpenAI developer-docs MCP is available as `openaiDeveloperDocs` for current Codex and OpenAI API guidance.
+Codex reads `CONTEXT7_API_KEY` only from the local environment and forwards `FIRECRAWL_API_KEY` only when it is set. Linear uses its MCP OAuth flow.
 
 After pulling these files, restart Codex, trust this project, review hooks with `/hooks`, and verify the tool catalog with `/mcp verbose`.

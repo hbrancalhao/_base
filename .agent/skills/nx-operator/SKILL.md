@@ -11,13 +11,17 @@ Manage Nx workspace: generators, affected analysis, project graph.
 
 ## Tools
 
-| Tool | Purpose |
-|------|---------|
-| `mcp__nx-mcp__nx_workspace` | Workspace overview |
-| `mcp__nx-mcp__nx_project_details` | Project config |
-| `mcp__nx-mcp__nx_generators` | List generators |
-| `mcp__nx-mcp__nx_generator_schema` | Generator options |
-| `mcp__nx-mcp__nx_visualize_graph` | Dependency graph |
+Use the Nx CLI through the repository's package manager (for example, `pnpm nx`, `npx nx` or `bunx nx`).
+
+| Command | Purpose |
+|---------|---------|
+| `nx show projects` | List workspace projects |
+| `nx show project [project] --json` | Project config and targets |
+| `nx list` | Installed plugins |
+| `nx list [plugin]` | Generators and executors of a plugin |
+| `nx g [generator] --help` | Generator options |
+| `nx graph --print` | Dependency graph as JSON (without `--print`, opens in the browser) |
+| `nx affected -t [target]` | Run a target on affected projects |
 
 ## Invocation Pattern
 
