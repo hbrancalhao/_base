@@ -37,7 +37,7 @@ Regra do repositório: `p-button` em vez de `pButton`.
 | `p-inputswitch` | `<p-toggleswitch>` | v20 |
 | `p-overlaypanel` | `<p-popover>` | v20 |
 | `p-sidebar` (antigo, overlay) | `<p-drawer>` | v20 |
-| `p-chips` | `<p-autocomplete [multiple]="true">` (sem typeahead) | v20 |
+| `p-chips` | v21: `<p-autocomplete [multiple]="true">` (sem typeahead); v22: `<p-inputtags>` | v20 |
 | `p-tabview`, `p-tabmenu` | `<p-tabs>` | v20 |
 | `pTemplate="header"` | `<ng-template #header>` | v20 (removido na v22) |
 | `p-input-icon-left` (classe CSS) | `<p-iconfield>` + `<p-inputicon>` | v20 |

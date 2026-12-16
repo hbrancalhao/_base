@@ -301,7 +301,7 @@ mcp__primeng__get_component_pt { component: "Table" }
 | Autocomplete | p-autocomplete | get_component("AutoComplete") |
 | Cards | p-card | get_component("Card") |
 | Toast/Notif | p-toast | get_component("Toast") |
-| Tooltip | p-tooltip | get_component("Tooltip") |
+| Tooltip | diretiva pTooltip | get_component("Tooltip") |
 
 ---
 

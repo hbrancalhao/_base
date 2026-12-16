@@ -1099,9 +1099,3 @@ pnpm nx lint mobile
 | Formulários | `react-hook-form` + `zod` |
 | Testes | `@testing-library/react-native` |
 | Icons | `react-native-vector-icons` |
-
----
-
-> **Aplica-se a:** React Native 0.79 com Nx 22 (`@nx/react-native`). O `package.json` do projeto decide.
-> **Conferido em:** 2026-12-16. Os geradores da seção 11.1 foram conferidos nos esquemas de `@nx/react-native` 22.3.3 (pacote npm); não foram executados com `--dry-run` porque o plugin não está instalado no `_base`. O restante do guia não foi reconferido nesta atualização.
-> **Fontes:** [Nx: plugin React Native](https://nx.dev/docs/technologies/react/react-native/introduction) · [React Native](https://reactnative.dev/docs/getting-started)

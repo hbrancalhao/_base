@@ -314,26 +314,31 @@ nx_impact:
   libs_to_create:
     - path: "libs/[scope]/feature-[name]"
       type: feature
-      generator: "@nx/angular:lib"
+      generator: "@nx/angular:library"
       options:
-        directory: "[scope]"
+        directory: "libs/[scope]/feature-[name]"
+        name: "[scope]-feature-[name]"
+        importPath: "@project/[scope]/feature-[name]"
         tags: "type:feature,scope:[scope]"
-        flat: false
       tags: ["type:feature", "scope:[scope]"]
-      
+
     - path: "libs/[scope]/data-access"
       type: data-access
-      generator: "@nx/angular:lib"
+      generator: "@nx/js:library"
       options:
-        directory: "[scope]"
+        directory: "libs/[scope]/data-access"
+        name: "[scope]-data-access"
+        importPath: "@project/[scope]/data-access"
         tags: "type:data-access,scope:[scope]"
       tags: ["type:data-access", "scope:[scope]"]
-      
+
     - path: "libs/[scope]/domain"
       type: domain
-      generator: "@nx/js:lib"
+      generator: "@nx/js:library"
       options:
-        directory: "[scope]"
+        directory: "libs/[scope]/domain"
+        name: "[scope]-domain"
+        importPath: "@project/[scope]/domain"
         tags: "type:domain,scope:[scope]"
       tags: ["type:domain", "scope:[scope]"]
 
@@ -395,7 +400,7 @@ commands:
   scaffold:
     - cmd: "pnpm nx g @nx/angular:component libs/[scope]/feature-[name]/src/lib/pages/[name]-page/[name]-page --type=component"
       description: "Create main page component"
-    - cmd: "pnpm nx g @nx/angular:service [name] --project=[scope]-data-access --path=libs/[scope]/data-access/src/lib/services"
+    - cmd: "pnpm nx g @nx/angular:service [name] --project=[scope]-data-access --path=libs/[scope]/data-access/src/lib/services --type=service"
       description: "Create service"
   
   # Step 3: Build & Test
@@ -1233,9 +1238,9 @@ pnpm nx g @nx/js:library --directory=libs/[scope]/data-access --name=[scope]-dat
 pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@project/[scope]/feature-[name] --tags=type:feature,scope:[scope]
 pnpm nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@project/[scope]/domain --tags=type:domain,scope:[scope]
 
-# Generate components/services (add --dry-run to preview). Without --type the service file is named [name].ts; --type=service for the .service.ts suffix was not tested
+# Generate components/services (add --dry-run to preview)
 pnpm nx g @nx/angular:component libs/[scope]/feature-[name]/src/lib/[name]/[name] --type=component
-pnpm nx g @nx/angular:service [name] --project=[scope]-data-access --path=libs/[scope]/data-access/src/lib/services
+pnpm nx g @nx/angular:service [name] --project=[scope]-data-access --path=libs/[scope]/data-access/src/lib/services --type=service
 
 # Verify changes
 pnpm nx affected -t lint test build --base=main
