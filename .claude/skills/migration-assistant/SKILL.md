@@ -253,7 +253,7 @@ import { CreateUserDto } from '@project/user/domain/dtos/create-user.dto';
 | path/file.ts | *ngIf="x" | @if (x) |
 
 ### Verification
-- [ ] `pnpm nx affected -t lint` passes
-- [ ] `pnpm nx affected -t test` passes
-- [ ] `pnpm nx affected -t build` passes
+- [ ] `npx nx affected -t lint` passes
+- [ ] `npx nx affected -t test` passes
+- [ ] `npx nx affected -t build` passes
 ```

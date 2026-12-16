@@ -160,7 +160,7 @@ grep -rn "BehaviorSubject" libs/*/feature-* --include="*.ts"
 # Check: All components are standalone
 grep -rn "standalone: false\|NgModule" libs/ --include="*.component.ts"
 
-# Check: OnPush change detection
+# Check: OnPush change detection (Angular 21 only; in Angular 22 OnPush is the default and the declaration is redundant)
 grep -rL "ChangeDetectionStrategy.OnPush" libs/ --include="*.component.ts"
 
 # Check: Modern control flow (@if, @for)

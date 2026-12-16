@@ -61,6 +61,10 @@ Before saving, verify:
 - [ ] Decision table has at least 2 entries
 - [ ] Implementation steps follow dependency order
 - [ ] Approval checklist is present
+- [ ] "Contexto" states the reason and the expected result
+- [ ] "Fora de Escopo" lists what the task does not cover
+- [ ] "Criterios de Aceite" has one command and expected result per criterion
+- [ ] Evidence cites `caminho:linha` from files actually opened
 
 ## Writing Guidelines
 
@@ -69,7 +73,7 @@ Before saving, verify:
 - Be specific: "Adicionar metodo `loadTenants()` ao `TenantFacade`" instead of "Atualizar o facade"
 - Keep sentences short — max 20 words each
 - Use tables for structured data, prose only for context
-- Do NOT include code snippets in the DEV_PRD — that's for the spec
+- Do NOT include code snippets in the DEV_PRD — that's for the spec. The one exception: the "Criterios de Aceite" table holds commands (command + expected result)
 
 ## File Naming
 

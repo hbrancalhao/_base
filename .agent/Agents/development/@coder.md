@@ -19,7 +19,7 @@
 
 Before coding, read:
 - `.agent/System/typescript_clean_code.md`
-- `.agent/System/angular_best_practices.md`
+- `.agent/System/angular_guide.md`
 - `.agent/System/libs_architecture_pattern.md`
 - `.agent/System/primeng_best_practices.md`
 
@@ -55,13 +55,13 @@ Before coding, read:
 import { Injectable, inject, signal, computed } from '@angular/core';
 
 import { UserRepository } from '../infrastructure/user.repository';
-import { UserDto } from '@project/user/domain/dtos/user.dto';
+import { IUser } from '@project/user/domain/interfaces/user.interface';
 
 @Injectable({ providedIn: 'root' })
 export class UserFacade {
   private readonly repository = inject(UserRepository);
 
-  private readonly _user = signal<UserDto | null>(null);
+  private readonly _user = signal<IUser | null>(null);
   private readonly _loading = signal(false);
   private readonly _error = signal<string | null>(null);
 
@@ -192,10 +192,10 @@ import { LocalComponent } from './local.component';
 ### Path Pattern
 ```typescript
 // Direct imports (PREFERRED)
-import { UserDto } from '@project/user/domain/dtos/user.dto';
+import { IUser } from '@project/user/domain/interfaces/user.interface';
 
 // NOT via barrel
-import { UserDto } from '@project/user/domain';
+import { IUser } from '@project/user/domain';
 ```
 
 ---

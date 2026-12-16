@@ -20,7 +20,7 @@ $ARGUMENTS
 2. Senão, liste specs com `status: pending` e pergunte qual implementar
 3. Sem spec disponível? Duas rotas:
    - Existe DEV_PRD aprovada → rode `/spec` primeiro
-   - Task legada (TASK/BUG/PRD antigo sem spec) → use o arquivo da task como spec informal no passo seguinte (modo legacy)
+   - Task legada (TASK/BUG/PRD antigo sem spec) → use o arquivo da task como spec informal no passo seguinte (modo legado)
 
 ### Fase 2: Delegar ao Implementer
 
@@ -37,8 +37,11 @@ Task tool:
     ## Spec
     [conteudo completo do SPEC_WORK_XXXX.md — ou da task legada]
 
+    ## Base
+    [base] = [valor resolvido: campo `base` da spec; no modo legado, "Base das PRs" do project_profile.md §3]
+
     ## Finalizacao
-    1. npx nx affected -t lint test build --base=<base do frontmatter da spec> — tudo verde
+    1. npx nx affected -t lint test build --base=[base] — tudo verde
     2. Commit convencional: feat|fix(scope): WORK-XXXX descricao
     3. Reporte: arquivos criados/modificados, resultado da validacao, hash do commit
 ```

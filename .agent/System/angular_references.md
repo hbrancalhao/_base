@@ -1,8 +1,8 @@
 # Angular: referências
 
 > **Aplica-se a:** Angular 21 e 22.
-> **Conferido em:** 2026-12-16 (todos os links respondem 200).
-> **Fontes:** [angular.dev](https://angular.dev/overview) · [best-practices.md](https://angular.dev/assets/context/best-practices.md). Regras resumidas do repositório: [angular_best_practices.md](./angular_best_practices.md).
+> **Conferido em:** 2026-12-16 (todos os links respondem 200 e nenhum redireciona; conferido também contra redirecionamento por meta-refresh).
+> **Fontes:** [angular.dev](https://angular.dev/overview) · [best-practices.md](https://angular.dev/assets/context/best-practices.md). Regras resumidas do repositório: [angular_guide.md](./angular_guide.md).
 
 
 ## Table of Contents
@@ -48,9 +48,8 @@
 ## Dependency injection (DI)
 
 - [Dependency Injection overview](https://angular.dev/guide/di)
-- [Understanding Dependency injection](https://angular.dev/guide/di/dependency-injection)
-- [Creating an injectable service](https://angular.dev/guide/di/creating-injectable-service)
-- [Configuring dependency providers](https://angular.dev/guide/di/dependency-injection-providers)
+- [Creating an injectable service](https://angular.dev/guide/di/creating-and-using-services)
+- [Configuring dependency providers](https://angular.dev/guide/di/defining-dependency-providers)
 - [Injection context](https://angular.dev/guide/di/dependency-injection-context)
 - [Hierarchical injectors](https://angular.dev/guide/di/hierarchical-dependency-injection)
 - [Optimizing Injection tokens](https://angular.dev/guide/di/lightweight-injection-tokens)
@@ -89,9 +88,7 @@
 ## Server Side Rendering (SSR)
 
 - [SSR Overview](https://angular.dev/guide/performance)
-- [SSR with Angular](https://angular.dev/guide/ssr)
-- [Build-time prerendering (SSG)](https://angular.dev/guide/prerendering)
-- [Hybrid rendering with server routing](https://angular.dev/guide/hybrid-rendering)
+- [SSR with Angular, prerendering (SSG) e hybrid rendering](https://angular.dev/guide/ssr)
 - [Hydration](https://angular.dev/guide/hydration)
 - [Incremental Hydration](https://angular.dev/guide/incremental-hydration)
 

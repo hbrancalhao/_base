@@ -176,6 +176,8 @@ export class [Name]Entity implements I[Name] {
 
 ### Step 5: Create DTOs with Validation
 
+O caminho abaixo usa `data-source`. Se o `project_profile.md` registra `domain` em "Local dos DTOs com class-validator" (ou, sem registro, é o que predomina no código), use `libs/[scope]/domain/src/lib/dtos/`. Nas duas formas o DTO faz `implements` da interface do domain e só o backend o importa.
+
 ```typescript
 // libs/[scope]/data-source/src/lib/dtos/create-[name].dto.ts
 import { IsString, IsNotEmpty, IsOptional, MaxLength } from 'class-validator';

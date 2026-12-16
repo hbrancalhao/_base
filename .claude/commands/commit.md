@@ -35,7 +35,7 @@ Analyze staged changes and create a conventional commit.
 
 5. **Run pre-commit validations**:
    ```bash
-   pnpm nx affected -t lint test build --base=HEAD~1
+   npx nx affected -t lint test build --base=HEAD~1
    ```
 
 6. **Create commit** only if validations pass:

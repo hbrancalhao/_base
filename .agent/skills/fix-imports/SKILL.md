@@ -10,5 +10,5 @@ Parse `$fix-imports [scope] [--mode=report|fix] [--checks=order|barrel|circular|
 1. Invoke `import-fixer` with the parsed options.
 2. Enforce import order: Angular, third-party, PrimeNG, project/shared, then local.
 3. Prefer direct project imports over barrel imports.
-4. In fix mode, change only imports and run `pnpm nx affected -t lint --base=HEAD~1` afterward.
+4. In fix mode, change only imports and run `npx nx affected -t lint --base=HEAD~1` afterward.
 5. Report each violation or applied fix with a file reference.
