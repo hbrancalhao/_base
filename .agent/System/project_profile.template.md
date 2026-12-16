@@ -33,6 +33,7 @@
 | Lint, test e build (afetado) | `<comandos>` |
 | E2E e smoke | `<comandos e projetos>` |
 | Banco e ORM | `<banco, ORM>` |
+| Local dos DTOs com class-validator | `data-source` (`libs/[scope]/data-source/src/lib/dtos/`) ou `domain` (`libs/[scope]/domain/src/lib/dtos/`); sem registro, vale a que predomina no código |
 | Recursos compartilhados entre worktrees (banco local, portas) | `<recurso e cuidado>` |
 | Limites de máquina (paralelismo, memória) | `<limites>` |
 
