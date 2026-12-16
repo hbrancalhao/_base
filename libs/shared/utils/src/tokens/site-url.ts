@@ -2,7 +2,7 @@ import { InjectionToken } from '@angular/core';
 
 /**
  * InjectionToken for the site URL (public-facing website)
- * Used for generating QR codes and external links
+ * Used for building absolute links to the site
  *
  * Values by environment:
  * - development: http://localhost:4200

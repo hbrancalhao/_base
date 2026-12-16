@@ -164,10 +164,10 @@ Em casos especificos, excecoes sao explicitamente permitidas:
 ```json
 {
   "allow": [
-    "@devmx/account-data-access",
-    "@devmx/academy-data-access",
-    "@devmx/presentation-data-access",
-    "@devmx/learn-data-access"
+    "@project/account-data-access",
+    "@project/academy-data-access",
+    "@project/presentation-data-access",
+    "@project/learn-data-access"
   ]
 }
 ```
@@ -196,11 +196,11 @@ Os path aliases no `tsconfig.base.json` reforcam as fronteiras:
 
 ```json
 {
-  "@devmx/career-domain":       ["packages/career/domain/src/index.ts"],
-  "@devmx/career-data-access":  ["packages/career/data-access/src/index.ts"],
-  "@devmx/career-data-source":  ["packages/career/data-source/src/index.ts"],
-  "@devmx/career-resource":     ["packages/career/resource/src/index.ts"],
-  "@devmx/career-feature-shell":["packages/career/feature-shell/src/index.ts"]
+  "@project/career-domain":       ["packages/career/domain/src/index.ts"],
+  "@project/career-data-access":  ["packages/career/data-access/src/index.ts"],
+  "@project/career-data-source":  ["packages/career/data-source/src/index.ts"],
+  "@project/career-resource":     ["packages/career/resource/src/index.ts"],
+  "@project/career-feature-shell":["packages/career/feature-shell/src/index.ts"]
 }
 ```
 
@@ -220,15 +220,15 @@ Uma fronteira adicional: separar exports de frontend e backend no mesmo pacote:
 
 ```json
 {
-  "@devmx/shared-api-interfaces":        ["packages/shared/api-interfaces/src/index.ts"],
-  "@devmx/shared-api-interfaces/client": ["packages/shared/api-interfaces/src/client.ts"],
-  "@devmx/shared-api-interfaces/server": ["packages/shared/api-interfaces/src/server.ts"]
+  "@project/shared-api-interfaces":        ["packages/shared/api-interfaces/src/index.ts"],
+  "@project/shared-api-interfaces/client": ["packages/shared/api-interfaces/src/client.ts"],
+  "@project/shared-api-interfaces/server": ["packages/shared/api-interfaces/src/server.ts"]
 }
 ```
 
-- Frontend importa de `@devmx/shared-api-interfaces/client`
-- Backend importa de `@devmx/shared-api-interfaces/server`
-- Ambos podem importar de `@devmx/shared-api-interfaces` (compartilhado)
+- Frontend importa de `@project/shared-api-interfaces/client`
+- Backend importa de `@project/shared-api-interfaces/server`
+- Ambos podem importar de `@project/shared-api-interfaces` (compartilhado)
 
 ---
 

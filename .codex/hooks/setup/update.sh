@@ -68,6 +68,7 @@ SYNC_ROOT_FILES=(
 SKIP_FILES=(
   ".claude/settings.local.json"
   ".agent/Tasks/README.md"
+  ".agent/System/project_profile.md"
 )
 
 # -----------------------------------------------------------------------------
@@ -162,7 +163,7 @@ is_skip_file() {
 should_skip_by_options() {
   local rel_path="$1"
 
-  if [[ "$NO_MCP" == true && "$rel_path" == ".mcp.json" ]]; then
+  if [[ "$NO_MCP" == true && ( "$rel_path" == ".mcp.json" || "$rel_path" == ".codex/config.toml" ) ]]; then
     return 0
   fi
 
@@ -206,6 +207,13 @@ sync_single_file() {
   # Skip protected files
   if is_skip_file "$rel_path"; then
     verbose "Skipped (protected): $rel_path"
+    SKIPPED=$((SKIPPED + 1))
+    return 0
+  fi
+
+  # Keep the target's own Codex model, MCP servers and hooks
+  if [[ "$rel_path" == ".codex/config.toml" || "$rel_path" == ".codex/hooks.json" ]] && [[ -e "$dest" || -L "$dest" ]]; then
+    cmp -s "$src" "$dest" || log_warning "Kept existing $rel_path (differs from base; merge by hand if needed)"
     SKIPPED=$((SKIPPED + 1))
     return 0
   fi

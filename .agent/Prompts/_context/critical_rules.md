@@ -2,6 +2,11 @@
 
 ## Regras Críticas (NUNCA QUEBRE)
 
+### Contexto do projeto
+- O que varia por projeto vem de `.agent/System/project_profile.md` do repositório atendido (template: `project_profile.template.md`)
+- NUNCA aplicar regra, branch, ambiente ou regra de negócio de outro repositório
+- Campo vazio não autoriza merge, release, migration nem mudança em produção: pergunte
+
 ### TypeScript
 - Max 5 statements / função, max 3 parâmetros
 - Strict mode, nomes auto-documentados

@@ -5,6 +5,6 @@
 /.nx/workspace-data
 .angular
 
-# Cópias geradas dos bots (fonte: ~/.orca/bots); precisam ficar idênticas à origem
+# Catálogo de skills e cópias por bot: a cópia precisa ficar idêntica ao catálogo
 /.agent/System/bots
 /bot-skills

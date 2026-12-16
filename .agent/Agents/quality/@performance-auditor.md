@@ -18,8 +18,8 @@
 ## Required Knowledge
 
 Antes de auditar, ler:
-- `.agent/System/project_architecture.md`
-- `.agent/System/angular_best_practices.md`
+- `.agent/System/libs_architecture_pattern.md`
+- `.agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md`
 - `.agent/System/nx_architecture_rules.md`
 - `.claude/skills/performance-auditor/SKILL.md`
 

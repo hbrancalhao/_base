@@ -77,7 +77,7 @@ project/
 │   │   ├── data-access/           # Facades e estado
 │   │   ├── feature-auth/          # Feature de autenticação
 │   │   ├── feature-home/          # Feature home
-│   │   ├── feature-coupon/        # Feature cupons
+│   │   ├── feature-order/         # Feature pedidos
 │   │   ├── feature-map/           # Feature mapa
 │   │   ├── feature-profile/       # Feature perfil
 │   │   ├── ui/                    # Componentes UI compartilhados
@@ -102,7 +102,7 @@ project/
       // Mobile Features
       "@mobile/feature-auth": ["libs/mobile/feature-auth/src/index.ts"],
       "@mobile/feature-home": ["libs/mobile/feature-home/src/index.ts"],
-      "@mobile/feature-coupon": ["libs/mobile/feature-coupon/src/index.ts"],
+      "@mobile/feature-order": ["libs/mobile/feature-order/src/index.ts"],
       "@mobile/feature-map": ["libs/mobile/feature-map/src/index.ts"],
       "@mobile/feature-profile": ["libs/mobile/feature-profile/src/index.ts"],
 
@@ -227,8 +227,8 @@ Estado Global (Context/Zustand)
 
 Estado de Feature (Custom Hooks)
     │
-    ├── useCoupons()        → Lista de cupons
-    ├── usePromotions()     → Promoções ativas
+    ├── useOrders()         → Lista de pedidos
+    ├── useProducts()       → Catálogo de produtos
     └── useUserProfile()    → Perfil do usuário
 
 Estado Local (useState/useReducer)
@@ -308,35 +308,35 @@ export const useAuth = () => {
 ### 4.3 Custom Hooks para Features
 
 ```typescript
-// libs/mobile/feature-coupon/src/lib/hooks/use-coupons.ts
+// libs/mobile/feature-order/src/lib/hooks/use-orders.ts
 import { useState, useEffect, useCallback } from 'react';
-import { Coupon } from '@mobile/domain';
-import { couponRepository } from '@mobile/data-access';
+import { Order } from '@mobile/domain';
+import { orderRepository } from '@mobile/data-access';
 import { useAuth } from '@mobile/data-access';
 
-interface UseCouponsReturn {
-  coupons: Coupon[];
+interface UseOrdersReturn {
+  orders: Order[];
   isLoading: boolean;
   error: string | null;
   refetch: () => Promise<void>;
-  generateCoupon: (promotionId: string) => Promise<Coupon>;
+  createOrder: (productId: string) => Promise<Order>;
 }
 
-export const useCoupons = (): UseCouponsReturn => {
+export const useOrders = (): UseOrdersReturn => {
   const { user, token } = useAuth();
-  const [coupons, setCoupons] = useState<Coupon[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchCoupons = useCallback(async () => {
+  const fetchOrders = useCallback(async () => {
     if (!user?.id) return;
 
     setIsLoading(true);
     setError(null);
 
     try {
-      const data = await couponRepository.getUserCoupons(user.id);
-      setCoupons(data);
+      const data = await orderRepository.getUserOrders(user.id);
+      setOrders(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao carregar cupons');
     } finally {
@@ -344,22 +344,22 @@ export const useCoupons = (): UseCouponsReturn => {
     }
   }, [user?.id]);
 
-  const generateCoupon = useCallback(async (promotionId: string): Promise<Coupon> => {
-    const newCoupon = await couponRepository.generate(promotionId);
-    setCoupons(prev => [newCoupon, ...prev]);
-    return newCoupon;
+  const createOrder = useCallback(async (productId: string): Promise<Order> => {
+    const newOrder = await orderRepository.create(productId);
+    setOrders(prev => [newOrder, ...prev]);
+    return newOrder;
   }, []);
 
   useEffect(() => {
-    fetchCoupons();
-  }, [fetchCoupons]);
+    fetchOrders();
+  }, [fetchOrders]);
 
   return {
-    coupons,
+    orders,
     isLoading,
     error,
-    refetch: fetchCoupons,
-    generateCoupon,
+    refetch: fetchOrders,
+    createOrder,
   };
 };
 ```
@@ -416,14 +416,14 @@ export const RootNavigator: React.FC = () => {
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { HomeScreen } from '@mobile/feature-home';
-import { CouponScreen } from '@mobile/feature-coupon';
+import { OrderScreen } from '@mobile/feature-order';
 import { MapScreen } from '@mobile/feature-map';
 import { ProfileScreen } from '@mobile/feature-profile';
 import { TabBar } from '@mobile/ui';
 
 export type MainTabParamList = {
   Home: undefined;
-  Coupons: undefined;
+  Orders: undefined;
   Map: undefined;
   Profile: undefined;
 };
@@ -444,14 +444,9 @@ export const MainTabNavigator: React.FC = () => {
         options={{ tabBarLabel: 'Início' }}
       />
       <Tab.Screen
-        name="Coupons"
-        component={CouponScreen}
-        options={{ tabBarLabel: 'Cupons' }}
-      />
-      <Tab.Screen
-        name=""
-        component={InfoScreen}
-        options={{ tabBarLabel: 'SalvaÊ' }}
+        name="Orders"
+        component={OrderScreen}
+        options={{ tabBarLabel: 'Pedidos' }}
       />
       <Tab.Screen
         name="Map"
@@ -567,34 +562,34 @@ export const apiClient = new ApiClient().api;
 ### 6.2 Repository Pattern
 
 ```typescript
-// libs/mobile/data-access/src/lib/repositories/coupon.repository.ts
+// libs/mobile/data-access/src/lib/repositories/order.repository.ts
 import { apiClient } from '@mobile/infrastructure';
-import { Coupon, CreateCouponDto } from '@mobile/domain';
+import { Order, CreateOrderDto } from '@mobile/domain';
 
-interface ICouponRepository {
-  getUserCoupons(userId: string): Promise<Coupon[]>;
-  generate(promotionId: string): Promise<Coupon>;
-  getById(id: string): Promise<Coupon>;
+interface IOrderRepository {
+  getUserOrders(userId: string): Promise<Order[]>;
+  create(productId: string): Promise<Order>;
+  getById(id: string): Promise<Order>;
 }
 
-class CouponRepository implements ICouponRepository {
-  async getUserCoupons(userId: string): Promise<Coupon[]> {
-    const { data } = await apiClient.get<Coupon[]>(`/cupom/usuario/${userId}`);
+class OrderRepository implements IOrderRepository {
+  async getUserOrders(userId: string): Promise<Order[]> {
+    const { data } = await apiClient.get<Order[]>(`/orders?userId=${userId}`);
     return data;
   }
 
-  async generate(promotionId: string): Promise<Coupon> {
-    const { data } = await apiClient.post<Coupon>('/cupom', { promotionId });
+  async create(productId: string): Promise<Order> {
+    const { data } = await apiClient.post<Order>('/orders', { productId });
     return data;
   }
 
-  async getById(id: string): Promise<Coupon> {
-    const { data } = await apiClient.get<Coupon>(`/cupom/${id}`);
+  async getById(id: string): Promise<Order> {
+    const { data } = await apiClient.get<Order>(`/orders/${id}`);
     return data;
   }
 }
 
-export const couponRepository = new CouponRepository();
+export const orderRepository = new OrderRepository();
 ```
 
 ---
@@ -607,18 +602,18 @@ export const couponRepository = new CouponRepository();
 // libs/mobile/ui/src/lib/theme/theme.ts
 export const lightTheme = {
   colors: {
-    primary: '#134844',
-    primaryLight: '#015357',
-    accent: '#00D195',
+    primary: '<cor da marca>',
+    primaryLight: '<variação da marca>',
+    accent: '<cor de destaque>',
     background: '#FFFFFF',
     surface: '#F5F5F5',
     text: '#1A1A1A',
     textSecondary: '#666666',
     textMuted: '#999999',
     border: '#E0E0E0',
-    error: '#FF4444',
-    success: '#00D195',
-    warning: '#FFB800',
+    error: '<cor de erro>',
+    success: '<cor de sucesso>',
+    warning: '<cor de alerta>',
   },
   spacing: {
     xs: 4,
@@ -859,25 +854,25 @@ describe('useLogin', () => {
 // ✅ FlatList otimizado
 import React, { useCallback, useMemo } from 'react';
 import { FlatList, ListRenderItem } from 'react-native';
-import { Coupon } from '@mobile/domain';
-import { CouponCard } from '@mobile/ui';
+import { Order } from '@mobile/domain';
+import { OrderCard } from '@mobile/ui';
 
-interface CouponListProps {
-  coupons: Coupon[];
-  onCouponPress: (coupon: Coupon) => void;
+interface OrderListProps {
+  orders: Order[];
+  onOrderPress: (order: Order) => void;
 }
 
-export const CouponList: React.FC<CouponListProps> = ({ coupons, onCouponPress }) => {
+export const OrderList: React.FC<OrderListProps> = ({ orders, onOrderPress }) => {
   // ✅ Memoize renderItem
-  const renderItem: ListRenderItem<Coupon> = useCallback(
+  const renderItem: ListRenderItem<Order> = useCallback(
     ({ item }) => (
-      <CouponCard coupon={item} onPress={() => onCouponPress(item)} />
+      <OrderCard order={item} onPress={() => onOrderPress(item)} />
     ),
-    [onCouponPress]
+    [onOrderPress]
   );
 
   // ✅ Memoize keyExtractor
-  const keyExtractor = useCallback((item: Coupon) => item.id, []);
+  const keyExtractor = useCallback((item: Order) => item.id, []);
 
   // ✅ Configurações de otimização
   const getItemLayout = useCallback(
@@ -891,7 +886,7 @@ export const CouponList: React.FC<CouponListProps> = ({ coupons, onCouponPress }
 
   return (
     <FlatList
-      data={coupons}
+      data={orders}
       renderItem={renderItem}
       keyExtractor={keyExtractor}
       getItemLayout={getItemLayout}

@@ -63,6 +63,7 @@ SYNC_ROOT_FILES=(
 SKIP_FILES=(
   ".claude/settings.local.json"
   ".agent/Tasks/README.md"
+  ".agent/System/project_profile.md"
 )
 
 # -----------------------------------------------------------------------------

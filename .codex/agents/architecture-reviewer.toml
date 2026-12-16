@@ -84,7 +84,7 @@ Validar:
 - [ ] Feature flags para desligar funcionalidades dependentes
 - [ ] `AllExceptionsFilter` não vaza stack trace
 - [ ] RTO/RPO definidos em `.agent/System/`
-- [ ] Runbook existe em `.agent/SOPs/incident-response.md`
+- [ ] Runbook existe em SOP de incidente do projeto (perfil do projeto, §9)
 
 ## Output Format
 

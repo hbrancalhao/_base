@@ -126,7 +126,7 @@
 ## Best Practices
 
 ### Before Testing
-- Ensure dev server is running (`bun start`)
+- Ensure dev server is running (`pnpm start`)
 - Clear any previous test state
 - Know the expected happy path
 

@@ -55,7 +55,7 @@ process.stdin.on('end', () => {
           const todos = JSON.parse(fs.readFileSync(path.join(todosDir, files[0].name), 'utf8'));
           const inProgress = todos.find(t => t.status === 'in_progress');
           if (inProgress) task = inProgress.activeForm || '';
-        } catch (e) { }
+        } catch { task = ''; }
       }
     }
 

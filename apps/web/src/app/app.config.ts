@@ -23,7 +23,6 @@ export const appConfig: ApplicationConfig = {
     { provide: LOCALE_ID, useValue: 'pt-BR' },
     providePrimeNG({
       theme: ThemePreset,
-      ripple: true,
       translation: ptBR,
     }),
     // Providers injection tokens

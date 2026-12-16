@@ -118,18 +118,24 @@ Relatório consolidado é salvo em `.agent/Tasks/audit-reports/YYYY-MM-DD-audit-
 
 ```bash
 # Clone o repositório
-git clone https://github.com/halissonbrancalhao/ai-context-base.git meu-projeto
+git clone https://github.com/hbrancalhao/_base.git meu-projeto
 cd meu-projeto
 
 # Remove o git history
 rm -rf .git
 git init
 
-# Instala dependências
+# Instala dependências (Node 20.19+ e pnpm 10; com corepack: corepack enable)
 pnpm install
 
-# Configura para seu stack
-# Edite .agent/README.md e .mcp.json
+# Confere se está tudo verde
+pnpm nx run-many -t lint eslint:lint typecheck test build
+
+# Configura para seu projeto
+# Troque o "name" em package.json e edite .agent/README.md, .mcp.json e .github/CODEOWNERS
+
+# Cria o perfil do projeto e preencha os campos
+cp .agent/System/project_profile.template.md .agent/System/project_profile.md
 ```
 
 ### Projeto Existente
@@ -174,7 +180,7 @@ Atualiza projetos existentes com a configuração mais recente do _base. Roda de
 .codex/hooks/setup.sh --update
 
 # Especifica o _base manualmente
-.codex/hooks/setup.sh --update --base ~/Development/_base
+.codex/hooks/setup.sh --update --base <caminho-do-_base>
 
 # Sem sincronizar MCP ou Tasks específicas
 .codex/hooks/setup.sh --update --no-mcp --no-tasks
@@ -186,13 +192,13 @@ Atualiza projetos existentes com a configuração mais recente do _base. Roda de
 | `--target <path>` | Caminho do projeto alvo (default: projeto atual) |
 | `--dry-run` | Mostra o que seria feito sem fazer alterações |
 | `--force` | Sobrescreve todos os arquivos sem backup |
-| `--no-mcp` | Não sincroniza .mcp.json |
+| `--no-mcp` | Não sincroniza `.mcp.json` nem `.codex/config.toml` |
 | `--no-tasks` | Não sincroniza .agent/Tasks/ (exceto templates) |
 | `--verbose` | Mostra progresso detalhado |
 
 **O que sincroniza**: `.claude/agents/`, `.claude/commands/`, `.claude/hooks/`, `.codex/agents/`, `.codex/hooks/`, `.agent/skills/`, `.agent/SOPs/`, `.agent/Tasks/`, `.agent/System/`, `.agent/Agents/`, `.ruler/`, `AGENTS.md`, `CLAUDE.md`, `.claudeignore`, `.mcp.json`
 
-**O que preserva**: `settings.local.json` (pessoal), `Tasks/README.md` (projeto-específico)
+**O que preserva**: `settings.local.json` (pessoal), `Tasks/README.md` e `System/project_profile.md` (do projeto), e `.codex/config.toml` e `.codex/hooks.json` quando já existem
 
 ### sync-context.sh
 
@@ -256,7 +262,9 @@ Aplica **apenas** o pacote AI-Guard (3 agents + 3 skills + slash command + 3 doc
 
 ### 1. Identificação do Projeto
 
-Edite `.agent/README.md`:
+O `_base` não conhece nenhum projeto. Copie `.agent/System/project_profile.template.md` para `.agent/System/project_profile.md` e preencha branches, ambientes, migrations, mobile, QA e travas. Agentes, bots e skills leem dali o que muda de um projeto para outro; campo vazio não autoriza merge, release nem migration. A sincronização atualiza só o template, nunca o perfil preenchido.
+
+Edite também `.agent/README.md`:
 
 ```yaml
 project: "@meu-projeto/source"
@@ -273,19 +281,14 @@ stack:
 
 ### 2. MCPs
 
-Edite `.mcp.json` e adicione suas API keys:
+O `.mcp.json` é versionado e lê as chaves do ambiente. Nunca escreva uma chave nele: exporte no seu shell.
 
-```json
-{
-  "mcpServers": {
-    "context7": {
-      "headers": {
-        "CONTEXT7_API_KEY": "sua-api-key"
-      }
-    }
-  }
-}
+```bash
+export CONTEXT7_API_KEY=...
+export FIRECRAWL_API_KEY=...
 ```
+
+Remova do arquivo os servidores que o projeto não usa.
 
 ### 3. Documentação do Stack
 
@@ -416,6 +419,7 @@ Crie `.claude/settings.local.json` para configurações pessoais (não commitado
 │   └── hooks.json             # Eventos de lifecycle
 ├── .agent/skills/             # Skills Codex: especializadas + workflows `$nome`
 ├── .ruler/                    # Regras de injeção
+├── bot-skills/                # Catálogo de skills para bots do Orca (opcional)
 ├── scripts/                   # Scripts utilitários
 │   ├── sync-context.sh        # Sincroniza contextos
 │   ├── init-context.sh        # Inicializa contextos
@@ -424,7 +428,8 @@ Crie `.claude/settings.local.json` para configurações pessoais (não commitado
 ├── .claudeignore              # Exclusões de contexto
 ├── .mcp.json                  # MCPs configurados
 ├── AGENTS.md                  # Instruções carregadas por Codex
-├── CLAUDE.md                  # Instruções principais
+├── DESIGN.md                  # Regras de UI e anti-slop (sem tema definido)
+├── MODELS.md                  # Política de modelos e effort
 └── README.md                  # Este arquivo
 ```
 
@@ -437,13 +442,11 @@ Crie `.claude/settings.local.json` para configurações pessoais (não commitado
 pnpm start                          # Serve web + api
 
 # Verificação
-pnpm nx affected:lint --base=main
-pnpm nx affected:test --base=main
-pnpm nx affected:build --base=main
+pnpm nx affected -t lint test build --base=main
 
 # Gerar libs
-pnpm nx g @nx/angular:lib [name] --directory=[scope] --standalone
-pnpm nx g @nx/js:lib domain --directory=[scope]
+pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --tags=type:feature,scope:[scope]
+pnpm nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --bundler=none --unitTestRunner=jest --tags=type:domain,scope:[scope]
 ```
 
 ---
@@ -485,7 +488,7 @@ Stack de auditoria para detectar bugs introduzidos por código gerado por IA. Ba
 
 ```bash
 # Cirúrgico: só o AI-Guard
-~/Development/_base/scripts/update-ai-guard.sh ~/projects/meu-app
+<caminho-do-_base>/scripts/update-ai-guard.sh ~/projects/meu-app
 
 # Completo: toda a base (inclui AI-Guard)
 cd ~/projects/meu-app && .claude/hooks/setup.sh --update
@@ -505,7 +508,7 @@ cd ~/projects/meu-app && .claude/hooks/setup.sh --update
 
 ## Licença
 
-MIT
+[MIT](LICENSE), exceto as skills de terceiros em `bot-skills/` e nas cópias em `.agent/System/bots/`, que mantêm a licença de origem (MIT, MIT com Commons Clause e Apache 2.0). Veja a [proveniência](bot-skills/CATALOGO.md#proveniência-e-manutenção).
 
 ---
 

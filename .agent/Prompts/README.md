@@ -1,6 +1,6 @@
 # .agent/Prompts/ — Biblioteca de Prompts
 
-> Biblioteca curada de prompts versionados para uso com Claude Code, Cursor, ou qualquer LLM com tool use. Estruturada segundo princípios de [context engineering da Anthropic](./\_meta/context_engineering_principles.md).
+> Biblioteca curada de prompts versionados para uso com Claude Code, Cursor, ou qualquer LLM com tool use. Estruturada segundo princípios de [context engineering da Anthropic](./_meta/context_engineering_principles.md).
 
 ---
 

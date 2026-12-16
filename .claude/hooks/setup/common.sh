@@ -193,7 +193,7 @@ ensure_project_root() {
 
 # Check if lockfile exists
 has_lockfile() {
-  [[ -f "pnpm-lock.yaml" ]] || [[ -f "package-lock.json" ]] || [[ -f "yarn.lock" ]] || [[ -f "bun.lockb" ]]
+  [[ -f "pnpm-lock.yaml" ]] || [[ -f "package-lock.json" ]] || [[ -f "yarn.lock" ]] || [[ -f "bun.lock" ]] || [[ -f "bun.lockb" ]]
 }
 
 # Check if node_modules exists

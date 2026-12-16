@@ -145,6 +145,15 @@ import { HeaderComponent } from './header.component';
 
 → See `.agent/System/base_rules.md`
 
+### Agnóstico a projeto
+
+→ Ver `.agent/System/project_profile.template.md`
+
+**Este repositório não descreve nenhum produto.** Regra, agente, bot ou skill daqui descreve habilidade global. O que muda de projeto para projeto (branches, ambientes, migrations, mobile, travas, regras de negócio) fica no `.agent/System/project_profile.md` do repositório atendido.
+
+✅ Exemplos com domínio fictício (`user`, `order`, `payment`), placeholders, condição baseada no perfil  
+❌ NO nome, caminho, branch, issue, ADR, URL ou regra de negócio de outro repositório; NO usar regra de um projeto como padrão em outro; NO tratar campo vazio do perfil como autorização
+
 ### Angular
 
 → See `.agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md`
@@ -184,8 +193,10 @@ import { HeaderComponent } from './header.component';
 
 → See `DESIGN.md` (raiz). Ler antes de qualquer trabalho de UI
 
+**Sem tema pré-definido:** o `theme.ts` é placeholder neutro. Nunca adotar paleta de framework/exemplo nem inventar cor de marca; sem identidade definida, pergunte.
+
 ✅ Tokens do preset, 4 estados por região de dados (carregando/vazio/erro/cheio), contraste AA, um botão primário por tela, copy específica  
-❌ NO gradiente decorativo, card dentro de card, eyebrow/labels em caps espaçadas, métrica ou depoimento inventado, `transition-all`
+❌ NO paleta de framework como identidade, NO gradiente decorativo, card dentro de card, eyebrow/labels em caps espaçadas, métrica ou depoimento inventado, `transition-all`
 
 ### Architecture
 
@@ -338,8 +349,8 @@ Agrupam libs relacionadas a uma área específica da aplicação frontend.
 |--------|-----------|-----------------|
 | `admin/` | Painel administrativo | `feature-dashboard`, `feature-users`, `data-access` |
 | `public/` | Páginas públicas | `feature-home`, `feature-about`, `data-access` |
-| `client/` | Área do cliente | `feature-proposals`, `data-access`, `domain` |
-| `simulator/` | Fluxo do simulador | `feature-step-*`, `data-access` |
+| `client/` | Área do cliente | `feature-orders`, `data-access`, `domain` |
+| `onboarding/` | Fluxo em etapas | `feature-step-*`, `data-access` |
 
 **Estrutura padrão:**
 ```

@@ -4,8 +4,8 @@
 # sync-context.sh - Sync AI context structure to target project
 # =============================================================================
 #
-# Syncs the complete AI assistant context structure (.agent, .claude, .ruler,
-# .mcp.json, .claudeignore, CLAUDE.md) from this base repository to a target
+# Syncs the complete AI assistant context structure (.agent, .claude, .codex,
+# .ruler, .mcp.json, .claudeignore, CLAUDE.md) from this base repository to a target
 # project.
 #
 # Usage:
@@ -14,7 +14,7 @@
 # Options:
 #   --dry-run       Show what would be done without making changes
 #   --force         Overwrite syncable files without prompting
-#   --no-mcp        Skip .mcp.json (useful if target has custom MCP config)
+#   --no-mcp        Skip .mcp.json and .codex/config.toml (custom MCP config)
 #   --no-tasks      Skip .agent/Tasks/ (don't overwrite PRDs)
 #   --minimal       Only sync essential files (commands, hooks, base rules)
 #   --verbose       Show detailed progress
@@ -190,9 +190,23 @@ sync_file() {
         ;;
     esac
 
+    # The filled-in profile belongs to one repository; only its template is synced.
+    if [[ "$relative_path" == ".agent/System/project_profile.md" ]]; then
+        print_verbose "Skipping project_profile.md (project-specific)"
+        SKIPPED=$((SKIPPED + 1))
+        return
+    fi
+
+    # Keep the target's own Codex model, MCP servers and hooks.
+    if [[ "$relative_path" == ".codex/config.toml" || "$relative_path" == ".codex/hooks.json" ]] && [[ -e "$dest" || -L "$dest" ]]; then
+        cmp -s "$src" "$dest" || print_warning "Kept existing $relative_path (differs from base; merge by hand if needed)"
+        SKIPPED=$((SKIPPED + 1))
+        return
+    fi
+
     # Skip based on options
-    if [[ "$NO_MCP" == true && "$relative_path" == ".mcp.json" ]]; then
-        print_verbose "Skipping .mcp.json (--no-mcp)"
+    if [[ "$NO_MCP" == true && ( "$relative_path" == ".mcp.json" || "$relative_path" == ".codex/config.toml" ) ]]; then
+        print_verbose "Skipping $relative_path (--no-mcp)"
         SKIPPED=$((SKIPPED + 1))
         return
     fi
@@ -228,6 +242,8 @@ sync_file() {
             ".claude/skills/*"
             ".claude/agents/*"
             ".claude/settings.json"
+            ".codex/*"
+            ".agent/skills/*"
             ".claudeignore"
             "CLAUDE.md"
             "AGENTS.md"
@@ -237,6 +253,7 @@ sync_file() {
             ".ruler/*"
             ".agent/README.md"
             ".agent/System/base_rules.md"
+            ".agent/System/project_profile.template.md"
             ".agent/System/README.md"
             ".agent/System/architecture-knowledge/*"
             ".agent/Agents/README.md"
@@ -351,6 +368,11 @@ if [[ -d "$BASE_DIR/.claude" ]]; then
     sync_directory "$BASE_DIR/.claude"
 fi
 
+# Sync .codex
+if [[ -d "$BASE_DIR/.codex" ]]; then
+    sync_directory "$BASE_DIR/.codex"
+fi
+
 # Sync .agent
 if [[ -d "$BASE_DIR/.agent" ]]; then
     sync_directory "$BASE_DIR/.agent"
@@ -388,11 +410,12 @@ if [[ "$DRY_RUN" == false && ($CREATED -gt 0 || $UPDATED -gt 0) ]]; then
     echo ""
     echo "2. Update project-specific settings:"
     echo "   - .mcp.json: Add/remove MCPs for your stack"
+    echo "   - .agent/System/project_profile.md: Copy from project_profile.template.md and fill it in"
     echo "   - .agent/README.md: Update project name and stack"
     echo "   - .agent/System/: Keep only relevant docs for your framework"
     echo ""
     echo "3. Commit the changes:"
-    echo "   git add AGENTS.md MODELS.md DESIGN.md .agent .claude .ruler"
+    echo "   git add AGENTS.md MODELS.md DESIGN.md .agent .claude .codex .ruler"
     echo "   git commit -m 'chore: sync AI context structure from base'"
     echo ""
 fi

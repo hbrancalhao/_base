@@ -16,7 +16,7 @@ Gerar PRD para handoff UX → Dev.
 
 ## Briefing
 - **Feature**: [NOME]
-- **Scope**: [admin / public / client / simulator / ...]
+- **Scope**: [admin / public / client / ...]
 - **Figma**: [LINK]
 - **Descrição**: [O QUE A TELA FAZ E POR QUÊ]
 

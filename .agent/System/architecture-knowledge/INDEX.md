@@ -2,6 +2,8 @@
 
 Documentacao completa dos conceitos, teorias, metodologias e padroes de arquitetura extraidos de um projeto de referencia. **Todo o conteudo e generico e aplicavel a qualquer projeto.**
 
+> Cursos, eventos, vagas, apresentacoes e albuns aparecem so como dominio ficticio dos exemplos. Copie o padrao, nunca o dominio: entidades, termos e regras de negocio vem do repositorio atendido (ver [perfil do projeto](../project_profile.template.md)).
+
 ---
 
 ## Fundamentos Arquiteturais

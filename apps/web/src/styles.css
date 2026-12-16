@@ -3,6 +3,6 @@
 @source "../../../libs/ui";
 @source "../../../libs/shared";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.p-dark, .p-dark *));
 
 @plugin "tailwindcss-primeui";

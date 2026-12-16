@@ -66,7 +66,7 @@ O Presentational apenas recebe dados e exibe. Zero logica de negocio.
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatCardModule, MatListModule, IconComponent, DatePipe, RouterLink],
-  selector: 'devmx-album-card-list',
+  selector: 'app-album-card-list',
   template: `
     @for (album of data(); track album.id) {
       <mat-card>
@@ -96,7 +96,7 @@ Todos os componentes sao standalone - sem NgModules:
   standalone: true,                        // Sem NgModule
   imports: [MatButtonModule, RouterLink],  // Imports explicitos
   changeDetection: ChangeDetectionStrategy.OnPush,
-  selector: 'devmx-my-component',
+  selector: 'app-my-component',
   templateUrl: './my.component.html',
 })
 export class MyComponent {}
@@ -137,7 +137,7 @@ export const accountFeatureShellRoutes: Route[] = [
     path: 'autenticacao',
     // Lazy loading de sub-features
     loadChildren: () =>
-      import('@devmx/account-feature-auth')
+      import('@project/account-feature-auth')
         .then(m => m.accountFeatureAuthRoutes),
   },
   {
@@ -150,7 +150,7 @@ export const accountFeatureShellRoutes: Route[] = [
         path: 'administracao',
         canActivate: [rolesGuard('manager', 'director')],
         loadChildren: () =>
-          import('@devmx/account-feature-admin')
+          import('@project/account-feature-admin')
             .then(m => m.accountFeatureAdminRoutes),
       },
       {
@@ -165,7 +165,7 @@ export const accountFeatureShellRoutes: Route[] = [
 
 // Shell component
 @Component({
-  template: `<devmx-layout />`,
+  template: `<app-layout />`,
   imports: [RouterModule, LayoutComponent],
 })
 export class AccountFeatureShellComponent implements OnInit {
@@ -269,14 +269,14 @@ export const rolesGuard = (...roles: string[]): CanActivateFn => {
   @if (facade.response$ | async; as response) {
     @for (album of response.data; track album.id) {
       @defer (on viewport) {
-        <devmx-album-card [data]="album" />
+        <app-album-card [data]="album" />
       } @placeholder {
-        <devmx-skeleton [rows]="3" />
+        <app-skeleton [rows]="3" />
       }
     }
   }
 } @placeholder {
-  <devmx-skeleton [rows]="3" />
+  <app-skeleton [rows]="3" />
 }
 ```
 

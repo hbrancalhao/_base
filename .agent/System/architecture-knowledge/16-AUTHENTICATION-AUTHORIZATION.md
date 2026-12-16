@@ -302,7 +302,7 @@ export const rolesGuard = (...roles: string[]): CanActivateFn => {
 {
   path: 'admin',
   canActivate: [rolesGuard('manager', 'director')],
-  loadChildren: () => import('@devmx/account-feature-admin'),
+  loadChildren: () => import('@project/account-feature-admin'),
 }
 ```
 

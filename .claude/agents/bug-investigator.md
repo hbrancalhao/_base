@@ -25,8 +25,8 @@ Follow this exact 5-step process for every bug:
    ```
    Grep for error strings, exception messages, or related keywords
    ```
-3. Identify the module(s) involved by consulting `.agent/System/business_rules_index.md`
-4. Read the relevant module documentation: `.agent/System/modules/mod_[name].md`
+3. Identify the module(s) involved from the code structure and, **if the repository has one**, its business rules index (`.agent/System/business_rules_index.md` or the path declared in `.agent/System/project_profile.md` §1)
+4. Read the module documentation the repository provides, if any (e.g. `.agent/System/modules/mod_[name].md`)
 
 ### Step 2: LOCATE — Find Affected Files
 

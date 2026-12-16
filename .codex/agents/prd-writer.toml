@@ -83,7 +83,6 @@ Where XXXX is the task ID number (e.g., `DEV_PRD_WORK_2684.md`).
 
 - NEVER create code or implement anything — you only write documentation
 - NEVER use the old PRD template embedded in `.agent/Tasks/README.md` (the large-format v2.0 with YAML blocks, Gherkin criteria, stakeholders, timelines) — use ONLY `.agent/Tasks/TEMPLATE_dev_prd.md`
-- NEVER use `.agent/Tasks/TEMPLATE_design_prd.md` — that is for UX designers, not for dev PRDs
 - ALWAYS include the "Decisoes Tomadas" table — this is the most valuable section for reviewers
 - ALWAYS set status to `aguardando-review`
 - ALWAYS list risks, even minor ones — transparency builds trust

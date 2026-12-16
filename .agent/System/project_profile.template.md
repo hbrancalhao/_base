@@ -1,0 +1,120 @@
+# Perfil do projeto
+
+> **Template.** O `_base` não descreve nenhum projeto. Cada repositório que usa este contexto copia este arquivo para `.agent/System/project_profile.md` e preenche os campos com a própria realidade.
+>
+> Agentes, bots e skills leem daqui tudo o que muda de um projeto para outro. Skill descreve **habilidade**; perfil descreve **projeto**.
+
+## Como ler
+
+1. O perfil vale na revisão em que o trabalho acontece (worktree ou ref), não na memória do agente.
+2. Se o perfil divergir do código, do lint ou de uma SOP do repositório, vale o repositório. Reporte a divergência.
+3. **Campo vazio ou perfil ausente não é permissão.** Para ler, explorar, revisar ou escrever código, infira do repositório e declare a suposição. Para mergear, publicar, criar tag, aplicar migration, mexer em produção ou apagar algo, pare e pergunte ao dono.
+4. `não se aplica` é resposta válida e diferente de vazio.
+
+## 1. Identidade
+
+| Campo | Valor |
+|---|---|
+| Nome do projeto | `<nome>` |
+| Repositório | `<owner/repo>` |
+| Apelido curto (usado em chaves e mensagens dos bots) | `<apelido>` |
+| Projeto no orquestrador (se houver) | `<nome do projeto>` |
+| O que o produto faz, em uma frase | `<descrição>` |
+| Dono (quem autoriza exceções) | `<papel ou handle>` |
+| Fuso horário de negócio | `<fuso>` |
+| Documentos de domínio e regras de negócio | `<caminhos>` |
+| Métricas e blueprints de dados | `<caminhos>` |
+
+## 2. Stack e comandos
+
+| Campo | Valor |
+|---|---|
+| Gerenciador de pacotes e instalação congelada | `<comando>` |
+| Lint, test e build (afetado) | `<comandos>` |
+| E2E e smoke | `<comandos e projetos>` |
+| Banco e ORM | `<banco, ORM>` |
+| Recursos compartilhados entre worktrees (banco local, portas) | `<recurso e cuidado>` |
+| Limites de máquina (paralelismo, memória) | `<limites>` |
+
+## 3. Fluxo Git
+
+| Campo | Valor |
+|---|---|
+| Base das PRs | `<branch>` |
+| Branch de produção | `<branch>` ou `não se aplica` |
+| O merge na base já publica? | `<sim, em qual ambiente>` ou `<não>` |
+| Método de merge (feature, release, backmerge) | `<método por tipo>` |
+| Checks obrigatórios antes do merge | `<lista>` |
+| Checks vermelhos conhecidos na base | `<lista com motivo>` |
+| Quem pode commitar, abrir PR e mergear | `<papéis>` |
+| O fluxo automático de bots atende este repositório? | `<sim, com quais limites>` ou `<não>` |
+| Limites da automação (PRs simultâneas, issues por dia, prioridade entre projetos) | `<limites>` |
+| Agenda das rodadas automáticas (fila, varreduras, revisão do painel) | `<rotina, horário e fuso>` |
+
+## 4. Ambientes e deploy
+
+Uma linha por ambiente.
+
+| Ambiente | Provedor, projeto e serviços | O que dispara o deploy | URL e health check | O que agentes podem fazer |
+|---|---|---|---|---|
+| `<nome>` | `<provedor / projeto / serviços>` | `<gatilho>` | `<url>` | `<somente leitura / ações>` |
+
+| Campo | Valor |
+|---|---|
+| Janela de publicação em produção (com fuso) | `<janela>` ou `sem restrição` |
+| Ordem de deploy entre serviços | `<ordem>` |
+| Hibernação de ambiente (horário e fuso) | `<janela>` ou `não se aplica` |
+| Ruídos conhecidos nos logs | `<assinaturas e motivo>` |
+| Sinais que abrem incidente, com severidade | `<sinais>` |
+
+## 5. Schema e migrations
+
+| Campo | Valor |
+|---|---|
+| Mecanismo | `<migration versionada / synchronize / outro>` |
+| Diretório das migrations e do SQL manual | `<caminhos>` |
+| Como gerar, testar e conferir o estado | `<comandos>` |
+| Quem aplica em cada ambiente, e como | `<papel e procedimento>` |
+| Operações que exigem o dono | `<lista; na dúvida, toda operação destrutiva ou que altere dados>` |
+| SOP | `<caminho>` |
+
+## 6. Aplicativo mobile
+
+| Campo | Valor |
+|---|---|
+| Tem app? Caminho e stack | `<caminho, stack>` ou `não se aplica` |
+| Caminhos cuja mudança exige build novo | `<globs>` |
+| Onde fica a versão e o número de build | `<arquivos e campos>` |
+| Formato da tag de teste e da tag final | `<formatos>` |
+| Como gerar e validar o build | `<comandos>` |
+| Identificadores por ambiente (package, bundle id) | `<ids>` |
+| Emuladores e simuladores para o smoke | `<AVD, simulador>` |
+| Pasta dos artefatos e canais de teste | `<caminho, canais>` |
+| Quem autoriza o envio às lojas | `<papel>` |
+
+## 7. QA
+
+| Campo | Valor |
+|---|---|
+| Ambiente de teste e como confirmar o SHA em uso | `<ambiente e método>` |
+| Jornadas críticas | `<lista>` |
+| Como obter conta e dados de teste (nunca a credencial) | `<procedimento>` |
+| O resultado do QA bloqueia a release? | `<sim / só avisa>` |
+
+## 8. Segurança, dados e áreas críticas
+
+| Campo | Valor |
+|---|---|
+| Áreas críticas do produto | `<auth, pagamento, dados pessoais etc.>` |
+| Modelo de tenancy e onde o escopo é aplicado | `<modelo e arquivos>` |
+| Provedores externos críticos | `<lista>` |
+| Auditorias próprias do repositório | `<comandos>` |
+| Política de atualização de dependências | `<política ou SOP>` |
+
+## 9. Travas e referências
+
+| Campo | Valor |
+|---|---|
+| Travas do dono (o que nunca é automático) | `<lista>` |
+| SOPs por assunto (incidente, rollback, migration, segredos) | `<caminhos>` |
+| ADRs e decisões que limitam mudanças | `<caminhos>` |

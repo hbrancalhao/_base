@@ -1,56 +1,37 @@
 ---
 version: alpha
 name: Base (Angular 21 + PrimeNG Aura + Tailwind 4)
-description: Sistema visual travado do template e habilidades anti-AI-slop para telas de app. Tokens espelham apps/web/theme.ts e os defaults do Aura.
+description: Template SEM tema de marca. Estrutura de tokens, regras anti-AI-slop e um placeholder acromático em apps/web/theme.ts que todo produto derivado substitui.
 colors:
-  primary: "#0369a1"
+  # SEM TEMA PRÉ-DEFINIDO. "primary" e "surface" são a mesma escala acromática
+  # (Aura `neutral`) até o produto decidir a cor-âncora. Não é identidade: é ausência dela.
+  brand: "undefined"
+  primary: "#171717"
   on-primary: "#ffffff"
-  primary-hover: "#075985"
-  primary-active: "#0c4a6e"
-  primary-50: "#f0f9ff"
-  primary-100: "#e0f2fe"
-  primary-200: "#bae6fd"
-  primary-300: "#7dd3fc"
-  primary-400: "#38bdf8"
-  primary-500: "#0ea5e9"
-  primary-600: "#0284c7"
-  primary-700: "#0369a1"
-  primary-800: "#075985"
-  primary-900: "#0c4a6e"
+  primary-hover: "#262626"
+  primary-active: "#404040"
   danger: "#dc2626"
   danger-hover: "#b91c1c"
   danger-active: "#991b1b"
   danger-outlined-text: "#b91c1c"
-  light:
-    surface-0: "#ffffff"
-    surface-50: "#f8fafc"
-    surface-100: "#f1f5f9"
-    surface-200: "#e2e8f0"
-    surface-300: "#cbd5e1"
-    surface-400: "#94a3b8"
-    surface-500: "#64748b"
-    surface-600: "#475569"
-    surface-700: "#334155"
-    surface-800: "#1e293b"
-    surface-900: "#0f172a"
-    surface-950: "#020617"
-  dark:
-    primary: "#bae6fd"
-    on-primary: "#0c4a6e"
-    primary-hover: "#e0f2fe"
-    primary-active: "#f0f9ff"
+  surface:
     surface-0: "#ffffff"
     surface-50: "#fafafa"
-    surface-100: "#f4f4f5"
-    surface-200: "#e4e4e7"
-    surface-300: "#d4d4d8"
-    surface-400: "#a1a1aa"
-    surface-500: "#71717a"
-    surface-600: "#52525b"
-    surface-700: "#3f3f46"
-    surface-800: "#27272a"
-    surface-900: "#18181b"
-    surface-950: "#09090b"
+    surface-100: "#f5f5f5"
+    surface-200: "#e5e5e5"
+    surface-300: "#d4d4d4"
+    surface-400: "#a3a3a3"
+    surface-500: "#737373"
+    surface-600: "#525252"
+    surface-700: "#404040"
+    surface-800: "#262626"
+    surface-900: "#171717"
+    surface-950: "#0a0a0a"
+  dark:
+    primary: "#f5f5f5"
+    on-primary: "#0a0a0a"
+    primary-hover: "#e5e5e5"
+    primary-active: "#d4d4d4"
 typography:
   headline-xl:
     fontFamily: "ui-sans-serif, system-ui, sans-serif"
@@ -129,7 +110,7 @@ components:
     rounded: "{rounded.md}"
     typography: "{typography.body-md}"
   card:
-    backgroundColor: "{colors.light.surface-0}"
+    backgroundColor: "{colors.surface.surface-0}"
     rounded: "{rounded.xl}"
   table-header:
     typography: "{typography.label-md}"
@@ -137,7 +118,14 @@ components:
 
 # Design do projeto Base
 
-Sistema visual travado e habilidades anti-AI-slop para qualquer trabalho de UI neste monorepo. Formato: [DESIGN.md spec (alpha)](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md). Os tokens do front matter são normativos; a prosa explica como aplicá-los.
+Regras anti-AI-slop e estrutura de tokens para qualquer trabalho de UI neste monorepo. Formato: [DESIGN.md spec (alpha)](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md). Os tokens do front matter são normativos; a prosa explica como aplicá-los.
+
+> **Este template não tem tema.** Não há paleta de marca, cor-âncora, fonte de marca nem estilo visual pré-definido. O `apps/web/theme.ts` traz só um placeholder acromático (primária = neutro escuro, superfícies = a mesma escala neutra nos dois modos) para a app compilar e o contraste passar. Ele existe para **não** parecer uma identidade, e por isso não pode ser lido como uma.
+>
+> - **Proibido** adotar a paleta de um framework ou de exemplo como tema do produto: `sky`, `indigo`, `violet`, `emerald` (default do Aura), `blue-600`, roxo para azul, o "preto e branco shadcn" etc. Isso é o slop mais barato que existe: a tela sai igual a mil outras.
+> - **Proibido** publicar um produto com o placeholder. O primeiro trabalho visual de um projeto derivado é preencher [Decisões do produto](#overview) e trocar `brandPalette` no `theme.ts` e o front matter daqui, no mesmo commit.
+> - **Proibido** "dar uma cor" localmente enquanto o tema não existe (`bg-blue-600`, `text-[#…]`, `[style.color]`). Sem decisão de marca, a tela fica neutra.
+> - Se a tarefa exige identidade visual e ela não foi dada, **pergunte**. Não escolha uma cor "bonita" por conta própria.
 
 **Quando ler:** antes de criar ou alterar template, estilo, componente `ui-*`/`feature-*` ou texto de interface. Comece pelo [Fluxo do agente](#fluxo-do-agente) e use o [Do's and Don'ts](#dos-and-donts) como checklist de revisão.
 
@@ -145,10 +133,10 @@ Sistema visual travado e habilidades anti-AI-slop para qualquer trabalho de UI n
 
 1. Palavras explícitas do usuário na tarefa.
 2. O Piso deste arquivo.
-3. Tokens: `apps/web/theme.ts` é a fonte; o front matter espelha. Mudou um, mude o outro no mesmo commit.
+3. Tokens: `apps/web/theme.ts` é a fonte; o front matter espelha. Mudou um, mude o outro no mesmo commit. Enquanto `colors.brand` for `"undefined"`, os valores são placeholder, não decisão.
 4. As demais regras deste arquivo.
 5. Mecânica de implementação em `.agent/System/` (`primeng_best_practices.md`, `dark_mode_reference.md`, `responsive_design_guide.md`): como escrever a classe ou o componente. Se um exemplo de lá contradiz este arquivo, este vence e o doc deve ser corrigido.
-6. Defaults do PrimeNG Aura.
+6. Defaults estruturais do PrimeNG Aura (raio, espaçamento, estados). As cores default do Aura (`emerald`, `slate`, `zinc`) **não** valem: são tema pré-definido.
 
 **Três níveis de regra:**
 
@@ -167,16 +155,18 @@ Regras de estilo (eyebrow, caps espaçadas, card aninhado) ficam em Reflexo de p
 
 AI slop são os hábitos visuais e de texto que modelos reproduzem por padrão: a tela sai igual a qualquer outra, seja qual for o produto. O slop muda de época (gradiente roxo e vidro em 2022, bege editorial em 2025, neobrutalismo em 2026), então trocar um default pelo próximo default não resolve. Este arquivo ensina decisões; a lista de tells é o teste, não o método.
 
-**Caráter do template:** ferramenta de trabalho. A interface some dentro da tarefa, e quem conhece a categoria confia nela de cara. Densa, calma, previsível. Cor é sinal, não decoração.
+**Caráter do template:** ferramenta de trabalho, sem identidade visual própria. A interface some dentro da tarefa, e quem conhece a categoria confia nela de cara. Densa, calma, previsível. Cor é sinal, não decoração.
 
-**Decisões do produto.** Preencha ao derivar um projeto deste template; até lá valem os defaults.
+**Decisões do produto.** Obrigatório preencher ao derivar um projeto deste template, antes da primeira tela de produção. O default do template é a ausência de decisão, não uma sugestão.
 
 | Campo | Default do template | Decisão do produto |
 | --- | --- | --- |
 | Produto e público | não definido | quem usa, para fazer o quê |
 | Tom | preciso, calmo, utilitário | 2 ou 3 adjetivos e o que eles excluem |
-| Cor-âncora | sky do Tailwind (ver [Desvios](#desvios-conhecidos)) | matiz próprio, misturado em OKLCH |
-| Tipografia | sans do sistema | família e por quê |
+| Cor-âncora | **nenhuma** (placeholder acromático `neutral`) | matiz próprio, misturado em OKLCH, com contraste medido |
+| Neutros | `neutral` (sem matiz) nos dois modos | neutro levemente puxado para o matiz da âncora, uma família só |
+| Tipografia | sans do sistema (sem fonte de marca) | família e por quê; nunca Inter/Geist por reflexo |
+| Raio e densidade | escala estrutural do Aura | manter ou ajustar com motivo |
 | Objeto-assinatura | n/a | o objeto pelo qual a ferramenta é lembrada (o extrato, a fila, a linha do tempo) |
 
 ## Colors
@@ -186,35 +176,35 @@ AI slop são os hábitos visuais e de texto que modelos reproduzem por padrão: 
 1. A primária marca três coisas: a ação primária da tela, a seleção atual e estado (foco, ativo, progresso). O resto é neutro (`surface-*`).
 2. Um segundo neutro (um degrau de `surface`) separa sidebar, toolbar e painéis do conteúdo.
 3. Severidades (`danger`, `warn`, `success`) só para estado real, nunca para enfeitar.
-4. A paleta do produto nasce da identidade do produto, misturada em OKLCH. Nunca a paleta padrão do framework escolhida por inércia.
+4. A paleta do produto nasce da identidade do produto, misturada em OKLCH. Nunca a paleta padrão do framework escolhida por inércia, nem a de um exemplo de documentação. Sem identidade definida, não há paleta: a tela fica no placeholder neutro.
 5. Antes de usar um par texto/fundo novo, calcule o contraste nos dois modos. Texto: 4.5:1. Texto grande (24px, ou 18.66px em negrito), ícone, anel de foco e borda de campo: 3:1.
 
 **Tells que ela elimina:** gradiente roxo para azul ou rosa, ciano em fundo escuro, texto em gradiente, glow e halo radial, aurora e orbs borrados, neon no dark mode, creme e bege por reflexo, cinza sobre fundo colorido, acento espalhado pela tela inteira.
 
-**Aqui:** classes Tailwind mapeadas ao preset (`bg-surface-0 dark:bg-surface-950`, `text-surface-700 dark:text-surface-200`, `bg-primary`, `text-primary-700`). Mecânica e pares em `dark_mode_reference.md`. Nada de `gray-*`/`slate-*`/`zinc-*` direto, hex ou rgb literal, `bg-[#1a2b3c]` ou `[style.color]` fora do `theme.ts`.
+**Aqui:** classes Tailwind mapeadas ao preset, que acompanham o que estiver no `theme.ts` (hoje o placeholder). Exemplos: `bg-surface-0 dark:bg-surface-950`, `text-surface-700 dark:text-surface-200`, `bg-primary`, `text-primary-700`. Mecânica e pares em `dark_mode_reference.md`. Nada de `gray-*`/`slate-*`/`zinc-*` direto, hex ou rgb literal, `bg-[#1a2b3c]` ou `[style.color]` fora do `theme.ts`.
 
-**Contraste medido dos tokens atuais** (WCAG 2.x):
+**Contraste medido do placeholder** (WCAG 2.x). Ao trocar a paleta, refaça esta tabela com os valores do produto no mesmo commit.
 
 | Par | Razão | Uso permitido |
 | --- | --- | --- |
-| `primary` #0369a1 com texto branco (botão, hover 7.56:1, active 9.46:1) | 5.93:1 | ação primária, link, anel de foco |
-| `primary-500` #0ea5e9 com texto branco | 2.77:1 | nenhum texto; não use como fundo de ação |
-| `primary-600` #0284c7 sobre branco | 4.10:1 | ícone e borda; texto só grande |
-| `primary-700` #0369a1 sobre branco | 5.93:1 | texto e link |
-| `surface-500` #64748b sobre branco | 4.76:1 | texto secundário |
-| `surface-400` #94a3b8 sobre branco | 2.56:1 | borda e decoração, nunca texto |
-| dark `surface-400` #a1a1aa sobre `surface-950` | 7.76:1 | texto secundário |
-| dark `surface-500` #71717a sobre `surface-950` | 4.12:1 | só texto grande |
+| `primary` #171717 com texto branco (hover #262626 15.13:1, active #404040 10.37:1) | 17.93:1 | ação primária, link, anel de foco |
+| `surface-500` #737373 sobre branco | 4.74:1 | texto secundário |
+| `surface-400` #a3a3a3 sobre branco | 2.52:1 | borda e decoração, nunca texto |
+| dark `primary` #f5f5f5 com texto #0a0a0a | 18.16:1 | ação primária no escuro |
+| dark `surface-400` #a3a3a3 sobre `surface-950` | 7.85:1 | texto secundário |
+| dark `surface-500` #737373 sobre `surface-950` | 4.18:1 | só texto grande |
 | `danger` #dc2626 com texto branco (hover 6.47:1, active 8.31:1) | 4.83:1 | ação destrutiva |
 | texto do danger contornado #b91c1c sobre `red-100` (active) | 5.30:1 | botão danger `outlined`/`text` |
 
-**Dark mode é re-derivação, nunca inversão.** Elevação é superfície mais clara; card sempre mais claro que o fundo; sem sombra decorativa (no escuro ela vira glow); o matiz dos neutros não muda entre os modos (hoje muda, ver D4).
+Limite do placeholder: primária e texto têm o mesmo valor, então seleção e link se distinguem só por peso, sublinhado e fundo de highlight. É aceitável para um esqueleto e inaceitável para produto, mais um motivo para não publicar com ele.
+
+**Dark mode é re-derivação, nunca inversão.** Elevação é superfície mais clara; card sempre mais claro que o fundo; sem sombra decorativa (no escuro ela vira glow); o matiz dos neutros não muda entre os modos.
 
 ## Typography
 
 **Habilidade: hierarquia sem barulho.**
 
-1. Uma família basta em tela de app (hoje: sans do sistema). Duas no máximo; display face só no escopo público.
+1. Uma família basta em tela de app (hoje: sans do sistema, sem fonte de marca). Monoespaçada só para código, valores que o usuário copia e números em tabela; nunca em label, tag, input ou botão. Duas no máximo; display face só no escopo público.
 2. Escala fixa do front matter (Tailwind `text-xs` a `text-3xl`). Hierarquia vem de tamanho, peso e espaço, nesta ordem. Pesos: 400, 500, 600.
 3. Abaixo de `lg`, nada menor que 16px (`text-base`), como já exige `responsive_design_guide.md`; campo de formulário com menos que isso faz o iOS dar zoom. A partir de `lg`, densidade de desktop (célula de tabela, label) pode ir a 14px (`text-base lg:text-sm`) e 12px (`lg:text-xs`) só para meta secundária, nunca para ação, navegação ou dado principal.
 4. Texto corrido com entrelinha 1.5 e medida de 45 a 75 caracteres (`max-w-prose`, 65ch).
@@ -222,7 +212,7 @@ AI slop são os hábitos visuais e de texto que modelos reproduzem por padrão: 
 6. Títulos com `text-balance`, parágrafos com `text-pretty`, números que se comparam com `tabular-nums`.
 7. Headings sem pular nível (h1, h2, h3) e um h1 por página.
 
-**Tells que ela elimina:** Inter ou Geist por reflexo, hierarquia plana, eyebrow (rótulo pequeno que só anuncia o título abaixo), label em CAPS com letras espaçadas, uma palavra do título em outra cor, peso ou itálico, serifa itálica "editorial", tracking negativo esmagado, texto minúsculo de interface, parágrafo em caixa-alta, texto justificado, palavra órfã na última linha.
+**Tells que ela elimina:** Inter ou Geist por reflexo, monoespaçada em caixa-alta com underscore como "estilo tech", número por extenso em título, botão ou passo ("três passos" em vez de "3 passos"), hierarquia plana, eyebrow (rótulo pequeno que só anuncia o título abaixo), label em CAPS com letras espaçadas, uma palavra do título em outra cor, peso ou itálico, serifa itálica "editorial", tracking negativo esmagado, texto minúsculo de interface, parágrafo em caixa-alta, texto justificado, palavra órfã na última linha.
 
 ## Layout
 
@@ -275,7 +265,7 @@ Vale além do acima, só em `public/` e landing:
 **Habilidade: movimento é estado.**
 
 1. Movimento e geometria só por `transform` e `opacity`; nunca animar `width`, `height`, `top`, `left`, `margin` ou `padding`. Cor, fundo e borda podem transicionar (é o que o Aura faz). Nunca `transition-all`.
-2. Duração do Aura (200ms) para mudança de estado. Nada orquestrado em tela de app.
+2. Duração do Aura (200ms) para mudança de estado. Nada orquestrado em tela de app. Sem ripple (desligado no `app.config.ts`): é decoração de tema, não estado. No escopo público, no máximo um elemento animado na entrada, abaixo de 300ms.
 3. Todo movimento respeita `prefers-reduced-motion` (`motion-safe:` e `motion-reduce:`).
 4. Conteúdo visível por padrão: nunca `opacity-0` esperando animação de entrada ou JS.
 5. Em componente próprio, o anel de foco aparece na hora, sem transição. O `p-button` transiciona `outline-color` em 200ms; aceito, não sobrescreva.
@@ -297,7 +287,7 @@ Vale além do acima, só em `public/` e landing:
 - **Placeholder** mostra formato ("01/01/2026"), nunca substitui o label.
 - **Números e datas** pelos pipes com `LOCALE_ID` pt-BR (`date: 'dd/MM/yyyy'`, `currency: 'BRL'`), com espaço não separável entre número e unidade.
 - **Cada fato uma vez, onde trabalha.** O mesmo rótulo repetido no mesmo card, ou a última linha de uma seção repetindo o título, é eco.
-- **Pontuação de template:** sem string de meta com pontos médios ("A · B · C"), sem seta colada em link ("Ver mais →"), sem emoji no lugar de ícone.
+- **Pontuação de template:** sem string de meta com pontos médios ("A · B · C"), sem seta colada em link ("Ver mais →"), sem emoji no lugar de ícone. Título curto, com verbo e falando com uma pessoa, não uma fila de substantivos descrevendo a categoria do produto.
 
 ## Components
 
@@ -330,7 +320,8 @@ Checklist do revisor. Cite os IDs em review e em waiver.
 - **P9** Nunca sucesso falso: "Salvo" ou "Enviado" só depois de uma resposta real de sucesso.
 - **P10** Ação destrutiva irreversível pede confirmação nomeando o objeto.
 - **P11** Label visível em todo campo, erro ligado ao campo por `aria-describedby`, heading sem pular nível, SVG decorativo com `aria-hidden`, botão só com ícone com `aria-label`.
-- **P12** Imagem com arquivo real, `alt` e dimensões. Nunca `src` vazio ou placeholder em produção.
+- **P12** Imagem com arquivo real, `alt` e dimensões. Nunca `src` vazio ou placeholder em produção (inclui avatar de iniciais em círculo colorido e caixa cinza no lugar de logo).
+- **P13** Nenhum tema pré-definido em produção: `colors.brand` definido, `brandPalette` do `theme.ts` trocada e tabela de contraste refeita. Nunca paleta de framework ou de exemplo como identidade.
 
 ### Reflexo (R): corrija ou dispense por escrito
 
@@ -341,7 +332,7 @@ Checklist do revisor. Cite os IDs em review e em waiver.
 - **R5** Label, cabeçalho, tag ou menu em `uppercase` ou com `tracking-*`.
 - **R6** Uma palavra do título destacada por cor, peso ou itálico.
 - **R7** Primária fora de ação primária, seleção ou estado; mais de um botão preenchido por tela.
-- **R8** Paleta padrão do framework (`indigo-500`, `violet-600`, `sky-500`) adotada como identidade por inércia.
+- **R8** Cor escolhida sem decisão de produto: paleta padrão do framework (`indigo-500`, `violet-600`, `sky-500`, `emerald` do Aura), cor "bonita" escolhida pelo agente, ou cor local aplicada enquanto o tema ainda é o placeholder.
 - **R9** Copy proibida (ver Voice): buzzword, "Não é X. É Y.", travessão em excesso, botão genérico, dado de exemplo.
 - **R10** Toast comemorando um efeito que o usuário já está vendo.
 - **R11** Bounce ou elástico, pulso em status estático, marquee, reveal em scroll numa tela de app.
@@ -370,7 +361,7 @@ Checklist do revisor. Cite os IDs em review e em waiver.
 
 **Habilidade-mãe: projetar antes de codar, verificar com olho frio.**
 
-0. **Pré-voo.** Leia este arquivo, o `theme.ts` e os componentes vizinhos da feature. Identifique o escopo (app ou público) e as regiões que carregam dados.
+0. **Pré-voo.** Leia este arquivo, o `theme.ts` e os componentes vizinhos da feature. Se `colors.brand` ainda for `"undefined"` e a tarefa pedir identidade visual, pare e pergunte; não invente tema. Identifique o escopo (app ou público) e as regiões que carregam dados.
 1. **Material.** Liste o que é real (dados da API, textos do usuário, prints do produto) e o que falta. O que falta fica ausente ou vira um slot vazio declarado, nunca é inventado. Se faltar o essencial (público, a ação principal da tela, o material, o tom), pergunte uma vez, numa mensagem só. Se o usuário mandar seguir, infira e declare as inferências numa linha.
 2. **Plano da tela.** O trabalho (a ação que a tela existe para permitir), o objeto-assinatura, a composição e os estados. Teste do espelho: um produto vizinho da mesma categoria receberia exatamente esta tela? Se sim, mude uma decisão e diga qual.
 3. **Crítica antes do código.** Nota de 1 a 5 em Hierarquia (sobrevive a apertar os olhos), Especificidade (não serviria a outro produto), Contenção (algo de que você gostava foi cortado) e Execução (passaria no Piso de primeira). Abaixo de 3, revise o plano antes de escrever código.
@@ -380,21 +371,20 @@ Checklist do revisor. Cite os IDs em review e em waiver.
 
 ## Desvios conhecidos
 
-Débitos do template atual. Não os copie para código novo; a correção é decisão pendente.
+Débitos do template atual. Não os copie para código novo.
 
-**Regra interina:** enquanto um desvio estiver aberto, use o componente PrimeNG como está, cite o ID do desvio no relatório ou no PR e não corrija localmente (cor sobrescrita no componente viola P1). A correção acontece uma vez, no `theme.ts`, e este arquivo é atualizado no mesmo commit.
+**Regra interina:** enquanto um desvio estiver aberto, use o componente PrimeNG como está, cite o ID do desvio no relatório ou no PR e não corrija localmente (cor sobrescrita no componente viola P1). A correção acontece uma vez, no `theme.ts` ou no doc, e este arquivo é atualizado no mesmo commit.
 
 | # | Desvio | Regra | Correção proposta |
 | --- | --- | --- | --- |
-| D4 | Paleta de framework: sky (primária), slate (superfície clara, default do Aura) e zinc (superfície escura, `theme.ts`); o matiz do neutro muda entre os modos | R8 | cor-âncora do produto em OKLCH e uma única família de neutros nos dois modos |
 | D5 | `responsive_design_guide.md` usa `min-h-screen` | R15 | `min-h-dvh` |
 | D6 | `primeng_best_practices.md` e `responsive_design_guide.md` usam `pi pi-*`, mas `primeicons` não está instalado: o ícone não renderiza | P12, Components | instalar `primeicons` como a biblioteca única, ou trocar os exemplos |
 | D7 | `p-card` traz sombra por padrão nos dois modos | Elevation & Depth | aceitar no claro (sutil, sem borda); no dark, zerar a sombra do card no preset |
 
-Resolvidos no `theme.ts` em 30/11/2026: D1 (primário no claro passou de `primary[500]` para `primary[700]`, 5.93:1), D2 (anel de foco com 2px; anel e borda de foco dos campos herdam o novo primário, 5.93:1 sobre branco e 4.00:1 contra a borda em repouso) e D3 (`danger` em `red.600`, 4.83:1; `outlined`/`text` em `red.700`). Campos continuam sinalizando foco pela cor da borda, não por um anel.
+Resolvidos em 14/12/2026: D4 (paleta sky/slate/zinc pré-definida removida do `theme.ts`; primária e superfícies viraram placeholder acromático `neutral`, uma família só nos dois modos), seletor de dark mode unificado em `.p-dark` (Tailwind usava `.dark`, PrimeNG `.p-dark`) e `ripple` desligado. Em 30/11/2026: D1, D2 e D3 (contraste de primário, anel de foco e `danger`); D1 e D2 ficaram obsoletos com o placeholder, D3 continua no `theme.ts`.
 
 ## Fontes
 
-Lidas em 30/11/2026, com conteúdo parafraseado: [impeccable.style/slop](http://impeccable.style/slop/) (catálogo de 68 tells) e as docs de detector, design-system e config; [nutlope/hallmark](https://github.com/nutlope/hallmark) (`SKILL.md`, `references/gates.md`, `flow.md` § App screens, `interaction-and-states.md`, `craft.md`, `dark-mode.md`, `design-md.md`); formato em [google-labs-code/design.md](https://github.com/google-labs-code/design.md). Não lidos: o artigo do Medium "10 skills that kill AI slop" (HTTP 403) e a thread do r/ClaudeDesign (fetch bloqueado). Nada aqui é atribuído a eles.
+Lidas em 14/12/2026, com conteúdo parafraseado: [paralect.com/blog/signs-of-ai-slop-in-design](https://www.paralect.com/blog/signs-of-ai-slop-in-design) (21 sinais; daqui vieram monoespaçada em label, número por extenso, título feito de substantivos, avatar de iniciais e o limite de 300ms na entrada). Lidas em 30/11/2026, com conteúdo parafraseado: [impeccable.style/slop](http://impeccable.style/slop/) (catálogo de 68 tells) e as docs de detector, design-system e config; [nutlope/hallmark](https://github.com/nutlope/hallmark) (`SKILL.md`, `references/gates.md`, `flow.md` § App screens, `interaction-and-states.md`, `craft.md`, `dark-mode.md`, `design-md.md`); formato em [google-labs-code/design.md](https://github.com/google-labs-code/design.md). Não lidos: o artigo do Medium "10 skills that kill AI slop" (HTTP 403) e a thread do r/ClaudeDesign (fetch bloqueado). Nada aqui é atribuído a eles.
 
 Ferramentas compatíveis, não instaladas: `npx impeccable detect` lê este arquivo para apontar fonte, cor, raio e tamanho fora do sistema; o hallmark trata o `DESIGN.md` da raiz como sistema travado. Avalie antes de adotar.

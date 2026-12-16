@@ -172,12 +172,12 @@ build-deploy-front:
   runs-on: ubuntu-latest
   steps:
     - run: pnpm install --frozen-lockfile
-    - run: pnpm exec nx build devmx --verbose
+    - run: pnpm exec nx build web --verbose
 
     - uses: peaceiris/actions-gh-pages@v4
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ./dist/apps/devmx/browser
+        publish_dir: ./dist/apps/web/browser
 ```
 
 ### Backend → Docker → Azure
@@ -191,7 +191,7 @@ build-back:
         context: .
         file: ./Dockerfile.server
         push: true
-        tags: registry.azurecr.io/devmx-server:latest
+        tags: registry.azurecr.io/api:latest
 
 deploy:
   needs: build-back
@@ -199,8 +199,8 @@ deploy:
   steps:
     - uses: azure/webapps-deploy@v3
       with:
-        app-name: devmx-server
-        images: registry.azurecr.io/devmx-server:latest
+        app-name: api
+        images: registry.azurecr.io/api:latest
 ```
 
 ---
@@ -248,7 +248,7 @@ services:
     depends_on:
       - mongodb
 
-  devmx:
+  web:
     build:
       context: .
       dockerfile: Dockerfile.front
@@ -273,7 +273,7 @@ O conceito mais poderoso do Nx: **so executar o que foi afetado pela mudanca**.
 # - career-resource (depende de career-data-source)
 # - career-feature-shell (depende de career-data-access)
 # - server (depende de career-resource)
-# - devmx (depende de career-feature-shell)
+# - web (depende de career-feature-shell)
 
 pnpm exec nx affected -t lint test build
 # Executa APENAS nesses pacotes, nao em todo o monorepo
@@ -308,7 +308,7 @@ pnpm exec nx affected -t lint test build
 ```json
 {
   "scripts": {
-    "dev": "concurrently \"docker:compose:only:mongo\" \"nx run-many -t serve --projects=server,devmx\"",
+    "dev": "concurrently \"docker:compose:only:mongo\" \"nx run-many -t serve --projects=api,web\"",
     "affected": "nx affected -t lint test build",
     "lint:fix": "nx run-many -t lint --fix",
     "docker:compose": "docker compose up -d --build",

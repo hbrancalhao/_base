@@ -6,7 +6,7 @@ hook_input="$(cat)"
 prompt="$(jq -r '.prompt // ""' <<< "$hook_input")"
 
 if [[ "$(git branch --show-current 2>/dev/null)" == design/* ]]; then
-  printf '%s\n' 'DESIGN BRANCH: follow .agent/SOPs/design_to_dev_workflow.md; use PrimeNG components, surface colors, data-testid, signals, and @if/@for.'
+  printf '%s\n' 'DESIGN BRANCH: follow DESIGN.md (root); use PrimeNG components, surface colors, data-testid, signals, and @if/@for.'
 elif [[ "$prompt" =~ (scaffold|new[[:space:]]domain|create[[:space:]]lib|new[[:space:]]entity|criar[[:space:]]dominio|nova[[:space:]]lib|nova[[:space:]]entidade) ]]; then
   printf '%s\n' 'SCAFFOLD: use $scaffold / domain-scaffolder. Create only the required domain, data-access, data-source, and feature layers with tags and aliases.'
 elif [[ "$prompt" =~ (migrate|migrar|upgrade[[:space:]]pattern|modernize|modernizar|convert[[:space:]]ngIf|convert[[:space:]]to[[:space:]]signals) ]]; then

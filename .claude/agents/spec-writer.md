@@ -85,7 +85,7 @@ For each new/modified file, specify:
 1. Fill the YAML frontmatter with correct metadata
 2. Set `status: pending`
 3. Set `branch: feature/WORK-XXXX-nome`
-4. Ask the user which base branch to use: `master` (hotfix), `release/**` (bugfix), or `develop` (feature/enhancement)
+4. Set `base` from the Git flow in `.agent/System/project_profile.md` (§3). If the profile is missing or the field is empty, ask the user
 5. Save to `.agent/Tasks/SPEC_WORK_XXXX.md`
 
 ### Step 8: Validate
@@ -104,7 +104,7 @@ Before saving, verify:
 - Be PRECISE: "Adicionar metodo `loadTenants(): void` ao `TenantFacade` na linha apos `deleteTenant()`" — not "atualizar o facade"
 - Include TypeScript type signatures for all new methods/interfaces
 - Reference existing patterns: "Seguir padrao do `UserFacade.loadUsers()` em `libs/user/data-access/...`"
-- Use exact import paths (direct imports, not barrel): `import { TenantDto } from '@backoffice/domain/dtos/tenant.dto'`
+- Use exact import paths (direct imports, not barrel): `import { TenantDto } from '@tenant/domain/dtos/tenant.dto'`
 - Keep instructions atomic: one action = one file change
 
 ## File Naming

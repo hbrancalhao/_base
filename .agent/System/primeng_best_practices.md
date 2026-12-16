@@ -2,7 +2,7 @@
 
 **Last update**: 2026-01-03
 **Version**: 1.2.0
-**PrimeNG Version**: 20.0.0-rc.1
+**PrimeNG Version**: 21
 
 ---
 
@@ -511,7 +511,6 @@ import { InputTextModule } from 'primeng/inputtext';
 
 This pattern causes visual issues - icons don't display correctly and inputs are misaligned.
 
-**See**: `.agent/Tasks/PRD-SEARCH-FILTER-REFACTORING.md` for migration details.
 
 ---
 
@@ -583,12 +582,12 @@ This pattern causes visual issues - icons don't display correctly and inputs are
 ### Internal Documentation
 
 - **[dark_mode_reference.md](./dark_mode_reference.md)**: Dark mode with PrimeNG surface colors
-- **[angular_best_practices.md](./angular_best_practices.md)**: Angular coding standards
+- **[12-FRONTEND-PATTERNS.md](./architecture-knowledge/12-FRONTEND-PATTERNS.md)**: Angular coding standards
 - **[angular_unit_testing_guide.md](./angular_unit_testing_guide.md)**: Testing guide
 
 ---
 
 **Last update**: 2026-01-03
 **Version**: 1.2.0
-**PrimeNG Version**: 20.0.0-rc.1
+**PrimeNG Version**: 21
 **Changes**: Added `styleClass` vs `class` migration guide with `p-button` exception
