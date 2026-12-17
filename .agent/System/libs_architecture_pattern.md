@@ -210,7 +210,7 @@ libs/user/data-access/
 ```
 
 **Regras:**
-- ✅ PODE: importar domain (interfaces e tipos; o DTO `*.dto.ts` com `class-validator` é só do backend, `interface-dto-architecture.md`)
+- ✅ PODE: importar domain (interfaces, enums, types e schemas Zod; nunca `dtos/*.dto.ts`, `interface-dto-architecture.md`)
 - ✅ PODE: usar HttpClient
 - ✅ PODE: gerenciar estado com signals
 - ❌ NÃO PODE: importar features

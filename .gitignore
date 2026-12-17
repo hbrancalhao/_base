@@ -69,5 +69,8 @@ Thumbs.db
 # Claude Code local settings (per-machine permissions)
 .claude/settings.local.json
 
+# Worktrees dos subagentes do Claude Code (https://code.claude.com/docs/en/worktrees)
+.claude/worktrees/
+
 # Configuração local do propagar-docs (projetos reais; não versionar)
 scripts/propagar-docs.config.local.json

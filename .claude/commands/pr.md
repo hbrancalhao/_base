@@ -37,9 +37,12 @@ fi
 # Check commits ahead of the base
 git log origin/[base]..HEAD --oneline
 
-# A PR só leva commits: árvore suja (arquivo novo conta) = pare e peça o commit
-test -z "$(git status --porcelain)" || { echo "Error: commit or discard local changes first"; exit 1; }
+# A PR só leva commits. 1ª linha: tudo fora de .agent/Tasks/ (PRDs e relatórios de audit-reports/ não rastreados não travam). 2ª: o que já é rastreado em .agent/Tasks/ e foi alterado
+git status --porcelain -- ':(top)' ':(top,exclude).agent/Tasks/'
+git status --porcelain -uno -- ':(top).agent/Tasks/'
 ```
+
+Saídas vazias: siga. Com arquivos listados (arquivo novo conta), pare: mostre a lista ao usuário, commite só os arquivos da tarefa (`git add <arquivo>`, um a um) e pergunte sobre os outros. Nunca `git add -A`, `git clean`, `git stash`, `git reset` nem descarte.
 
 ### Step 2: Run Validations
 
