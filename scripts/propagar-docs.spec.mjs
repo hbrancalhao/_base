@@ -1181,6 +1181,71 @@ describe('registro à frente do _base e raízes sem .agent', () => {
   });
 });
 
+describe('registro com vários commits e documentos fora das raízes', () => {
+  const V1 = doc();
+  const V2 = doc({ 2: 'v2' });
+  const X = `${A}x.md`;
+  const Y = `${A}y.md`;
+
+  function receivedInTwoSteps() {
+    const w = world({
+      versions: [{ [X]: V1, [Y]: V1 }, { [X]: V2 }, { [Y]: V2 }],
+      project: { [X]: V1, [Y]: V1 },
+    });
+    const [third, second] = ['HEAD', 'HEAD~1'].map((ref) =>
+      sh(w.base, 'rev-parse', ref).trim(),
+    );
+    for (const ref of [second, third]) {
+      assert.equal(apply(w, ['--ref-base', ref]).code, 0);
+      sh(w.worktree, 'add', '-A');
+      sh(w.worktree, 'commit', '-q', '-m', `recebe ${ref.slice(0, 7)}`);
+    }
+    return { w, second, third };
+  }
+
+  test('com vários commits no registro, só o que está à frente é apontado', () => {
+    const { w, second, third } = receivedInTwoSteps();
+    assert.equal(registry(w)[X].commit, second);
+    assert.equal(registry(w)[Y].commit, third);
+    const refused = apply(w, ['--ref-base', second]);
+    assert.equal(refused.code, 2);
+    assert.match(
+      refused.stderr,
+      new RegExp(`commit ${third.slice(0, 12)} não é ancestral`),
+    );
+    assert.doesNotMatch(
+      refused.stderr,
+      new RegExp(`commit ${second.slice(0, 12)}`),
+    );
+    assert.match(refused.stderr, /\(1 documento\(s\)\)/);
+    assert.equal(read(w, Y), V2);
+  });
+
+  test('entradas de documentos fora de raizes são preservadas ao lado das de dentro', () => {
+    const agent = '.claude/agents/r.md';
+    const w = world({
+      versions: [
+        { [agent]: V1, [X]: V1 },
+        { [agent]: V2, [X]: V2 },
+      ],
+      project: { [agent]: V1, [X]: V1 },
+    });
+    assert.equal(apply(w).code, 0);
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'recebe V2');
+    const before = registry(w);
+    assert.deepEqual(Object.keys(before).sort(), [agent, X].sort());
+    saveInProject(w, { [agent]: V1, [X]: V2 });
+    w.config = { raizes: ['.claude/agents'], escopo: ['.claude/agents/**'] };
+    writeConfig(w);
+    const result = report(apply(w));
+    assert.equal(byPath(result)[agent].acao, 'nenhuma');
+    assert.equal(read(w, agent), V1);
+    assert.equal(read(w, X), V2);
+    assert.deepEqual(registry(w), before);
+  });
+});
+
 describe('frontmatter que sobra vazio', () => {
   test('o bloco só com chaves travadas some por inteiro, sem deixar "---" solto', () => {
     const incoming = Buffer.from(
