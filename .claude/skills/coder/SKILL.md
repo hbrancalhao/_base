@@ -79,10 +79,10 @@ import { LocalComponent } from './local.component';
 
 ```typescript
 // Direct imports (PREFERRED)
-import { UserDto } from '@project/user/domain/dtos/user.dto';
+import { IUser } from '@project/user/domain/interfaces/user.interface';
 
 // NOT via barrel
-import { UserDto } from '@project/user/domain';
+import { IUser } from '@project/user/domain';
 ```
 
 ## Architecture Patterns (Knowledge Base)

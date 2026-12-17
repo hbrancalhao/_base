@@ -66,7 +66,7 @@ describe('UserListComponent', () => {
 
 ## 2. Usar Schemas para Elementos Customizados
 
-**Regra**: Sempre inclua `NO_ERRORS_SCHEMA` e `CUSTOM_ELEMENTS_SCHEMA` para prevenir erros de elementos não reconhecidos.
+**Regra**: Em componente standalone, os `schemas` (`NO_ERRORS_SCHEMA` e `CUSTOM_ELEMENTS_SCHEMA`) vão no próprio componente, por `overrideComponent`: os do módulo de teste não o alcançam. Use-os para os elementos não reconhecidos que sobram no template.
 
 **Por quê?**: Evita que o teste falhe devido a elementos HTML que não foram declarados (PrimeNG, libs, componentes customizados), mantendo o foco no componente sendo testado.
 
@@ -737,7 +737,7 @@ Melhor suporte ao TypeScript e detecção de erros em tempo de compilação.
 ### ✅ Fazer Sempre
 
 - Usar `overrideComponent` para standalone components
-- Usar `schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA]`
+- Pôr os `schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA]` no componente (`overrideComponent`), não no módulo de teste
 - Inputs via `componentRef.setInput`
 - Outputs via `triggerEventHandler`
 - Usar `data-testid` para queries
@@ -1306,6 +1306,7 @@ export class SearchService {
 }
 
 // search.service.spec.ts
+import { firstValueFrom } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 
 describe('SearchService - CORRETO', () => {
@@ -1347,16 +1348,18 @@ describe('SearchService - CORRETO', () => {
 		});
 	});
 
-	it('should return empty array for empty search term', (done) => {
-		service.setSearchTerm('');
+	it('should return empty array for empty search term', async () => {
+		jest.useFakeTimers(); // ✅ Timers falsos: sem espera real e sem done
+		const results = firstValueFrom(service.search$);
 
-		service.search$.subscribe(results => {
-			expect(results).toEqual([]);
-			done();
-		});
+		service.setSearchTerm('');
+		await jest.advanceTimersByTimeAsync(300); // ✅ Passa só o debounce
+
+		expect(await results).toEqual([]);
 	});
 
-	it('should handle multiple subscribers', () => {
+	it('should handle multiple subscribers', async () => {
+		jest.useFakeTimers();
 		const results1: string[][] = [];
 		const results2: string[][] = [];
 
@@ -1364,11 +1367,13 @@ describe('SearchService - CORRETO', () => {
 		service.search$.subscribe(r => results2.push(r));
 
 		service.setSearchTerm('test');
+		await jest.advanceTimersByTimeAsync(400); // ✅ Debounce (300) + busca simulada (100)
 
-		setTimeout(() => {
-			expect(results1).toEqual(results2);
-		}, 500);
+		expect(results1).toEqual(results2);
+		expect(results1).toEqual([['result1', 'result2']]);
 	});
+
+	afterEach(() => jest.useRealTimers());
 });
 ```
 

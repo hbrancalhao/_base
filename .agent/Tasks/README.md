@@ -389,34 +389,34 @@ tsconfig_paths:
 commands:
   # Step 1: Generate libraries
   generate:
-    - cmd: "pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[scope]/feature-[name] --tags=type:feature,scope:[scope]"
+    - cmd: "npx nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[scope]/feature-[name] --tags=type:feature,scope:[scope]"
       description: "Create feature library"
-    - cmd: "pnpm nx g @nx/angular:library --directory=libs/[scope]/data-access --name=[scope]-data-access --unitTestRunner=jest --importPath=@[projeto]/[scope]/data-access --tags=type:data-access,scope:[scope]"
+    - cmd: "npx nx g @nx/angular:library --directory=libs/[scope]/data-access --name=[scope]-data-access --unitTestRunner=jest --importPath=@[projeto]/[scope]/data-access --tags=type:data-access,scope:[scope]"
       description: "Create data-access library"
-    - cmd: "pnpm nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@[projeto]/[scope]/domain --tags=type:domain,scope:[scope]"
+    - cmd: "npx nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@[projeto]/[scope]/domain --tags=type:domain,scope:[scope]"
       description: "Create domain library"
   
   # Step 2: Generate components/services
   scaffold:
-    - cmd: "pnpm nx g @nx/angular:component libs/[scope]/feature-[name]/src/lib/pages/[name]-page/[name]-page --type=component"
+    - cmd: "npx nx g @nx/angular:component libs/[scope]/feature-[name]/src/lib/pages/[name]-page/[name]-page --type=component"
       description: "Create main page component"
-    - cmd: "pnpm nx g @nx/angular:service [name] --project=[scope]-data-access --path=libs/[scope]/data-access/src/lib/services --type=service"
+    - cmd: "npx nx g @nx/angular:service [name] --project=[scope]-data-access --path=libs/[scope]/data-access/src/lib/services --type=service"
       description: "Create service"
   
   # Step 3: Build & Test
   verify:
-    - cmd: "pnpm nx affected -t lint --base=main"
+    - cmd: "npx nx affected -t lint --base=main"
       description: "Lint affected projects"
-    - cmd: "pnpm nx affected -t test --base=main"
+    - cmd: "npx nx affected -t test --base=main"
       description: "Test affected projects"
-    - cmd: "pnpm nx affected -t build --base=main"
+    - cmd: "npx nx affected -t build --base=main"
       description: "Build affected projects"
   
   # Step 4: Run locally
   serve:
-    - cmd: "pnpm nx serve web"
+    - cmd: "npx nx serve web"
       description: "Start frontend"
-    - cmd: "pnpm nx serve api"
+    - cmd: "npx nx serve api"
       description: "Start backend"
 
 # ============================================
@@ -567,7 +567,7 @@ imports:
       items: ["[Name]Interface", "[Name]Enum"]
     - from: "@[projeto]/[scope]/data-access"
       items: ["[Name]Facade", "[Name]Service"]
-    - from: "@shared/utils"
+    - from: "@[projeto]/shared/utils"
       items: [SITE_URL]
 ​```
 
@@ -925,7 +925,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { [Name]PageComponent } from './[name]-page.component';
 import { [Name]Facade } from '@[projeto]/[scope]/data-access';
 import { signal } from '@angular/core';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('[Name]PageComponent', () => {
   let component: [Name]PageComponent;
@@ -947,7 +946,6 @@ describe('[Name]PageComponent', () => {
       providers: [
         { provide: [Name]Facade, useValue: mockFacade },
       ],
-      schemas: [NO_ERRORS_SCHEMA], // Required for PrimeNG components
     }).compileComponents();
 
     fixture = TestBed.createComponent([Name]PageComponent);
@@ -1044,14 +1042,14 @@ describe('[Name]PageComponent', () => {
 **Test Commands**:
 ​```bash
 # Run tests for affected projects only
-pnpm nx affected -t test --base=main
+npx nx affected -t test --base=main
 
 # Run specific lib tests with coverage
-pnpm nx test [scope]-feature-[name] --coverage
-pnpm nx test [scope]-data-access --coverage
+npx nx test [scope]-feature-[name] --coverage
+npx nx test [scope]-data-access --coverage
 
 # Run all tests in CI mode
-pnpm nx run-many --target=test --configuration=ci
+npx nx run-many --target=test --configuration=ci
 ​```
 
 ### Manual Test Checklist
@@ -1089,7 +1087,7 @@ pnpm nx run-many --target=test --configuration=ci
 | Design changes during dev | Medium | Medium | Get sign-off before Phase 3 |
 | Cross-feature dependency needed | Low | High | Escalate to Tech Lead, may need refactor |
 | Performance issues with large data | Medium | Medium | Implement pagination early |
-| Breaking existing functionality | Low | High | Run `pnpm nx affected -t test` before every commit |
+| Breaking existing functionality | Low | High | Run `npx nx affected -t test` before every commit |
 
 ### Dependencies & Blockers
 - [ ] **External**: API endpoint `/api/v1/[resource]` deployed
@@ -1112,8 +1110,8 @@ pnpm nx run-many --target=test --configuration=ci
 
 ### Testing
 - [ ] Unit test coverage > 80%
-- [ ] All tests pass: `pnpm nx affected -t test --base=main`
-- [ ] No lint errors: `pnpm nx affected -t lint --base=main`
+- [ ] All tests pass: `npx nx affected -t test --base=main`
+- [ ] No lint errors: `npx nx affected -t lint --base=main`
 
 ### Documentation
 - [ ] Public API exported in `index.ts`
@@ -1122,7 +1120,7 @@ pnpm nx run-many --target=test --configuration=ci
 - [ ] Affected docs in `.agent/` and their indexes updated (if applicable)
 
 ### Deployment
-- [ ] Builds successfully: `pnpm nx affected -t build --base=main`
+- [ ] Builds successfully: `npx nx affected -t build --base=main`
 - [ ] Deployed to staging environment
 - [ ] Acceptance testing passed
 - [ ] Deployed to production
@@ -1188,8 +1186,8 @@ _(No PRDs planned)_
    • Update PRD as you progress
    ↓
 6. Testing + Code Review
-   • pnpm nx affected -t test
-   • pnpm nx affected -t lint
+   • npx nx affected -t test
+   • npx nx affected -t lint
    • Coverage > 80%
    ↓
 7. Deploy to Staging
@@ -1230,19 +1228,19 @@ _(No PRDs planned)_
 
 ```bash
 # Generate new scope structure (@[projeto]: copie o prefixo dos aliases do tsconfig.base.json do projeto)
-pnpm nx g @nx/angular:library --directory=libs/[scope]/data-access --name=[scope]-data-access --unitTestRunner=jest --importPath=@[projeto]/[scope]/data-access --tags=type:data-access,scope:[scope]
-pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[scope]/feature-[name] --tags=type:feature,scope:[scope]
-pnpm nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@[projeto]/[scope]/domain --tags=type:domain,scope:[scope]
+npx nx g @nx/angular:library --directory=libs/[scope]/data-access --name=[scope]-data-access --unitTestRunner=jest --importPath=@[projeto]/[scope]/data-access --tags=type:data-access,scope:[scope]
+npx nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[scope]/feature-[name] --tags=type:feature,scope:[scope]
+npx nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@[projeto]/[scope]/domain --tags=type:domain,scope:[scope]
 
 # Generate components/services (add --dry-run to preview)
-pnpm nx g @nx/angular:component libs/[scope]/feature-[name]/src/lib/[name]/[name] --type=component
-pnpm nx g @nx/angular:service [name] --project=[scope]-data-access --path=libs/[scope]/data-access/src/lib/services --type=service
+npx nx g @nx/angular:component libs/[scope]/feature-[name]/src/lib/[name]/[name] --type=component
+npx nx g @nx/angular:service [name] --project=[scope]-data-access --path=libs/[scope]/data-access/src/lib/services --type=service
 
 # Verify changes
-pnpm nx affected -t lint test build --base=main
+npx nx affected -t lint test build --base=main
 
 # Serve applications
-pnpm nx serve web
-pnpm nx serve api
+npx nx serve web
+npx nx serve api
 pnpm start  # Both simultaneously
 ```
