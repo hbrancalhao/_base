@@ -507,9 +507,13 @@ describe('MyTodosListComponent', () => {
       imports: [MyTodosListComponent],
       providers: [
         { provide: MyTodosListFacade, useValue: mockFacade }
-      ],
-      schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA]
-    }).compileComponents();
+      ]
+    })
+      .overrideComponent(MyTodosListComponent, {
+        // componente standalone: os schemas vão no próprio componente, não no módulo de teste
+        add: { schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA] }
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(MyTodosListComponent);
   });

@@ -518,9 +518,9 @@ npx nx g @nx/angular:library --directory=libs/shared/ui-[name] --name=shared-ui-
 // libs/admin/feature-users/src/lib/pages/users-list.component.ts
 import { UserFacade } from '@project/user/data-access';
 
-// ✅ Data-access importando domain
+// ✅ Data-access importando as interfaces do domain (o frontend não importa DTO com class-validator)
 // libs/user/data-access/src/lib/facades/user.facade.ts
-import { UserDto, CreateUserDto } from '@project/user/domain';
+import { IUser, ICreateUser } from '@project/user/domain';
 
 // ✅ Feature importando UI
 // libs/admin/feature-users/src/lib/pages/users-list.component.ts
