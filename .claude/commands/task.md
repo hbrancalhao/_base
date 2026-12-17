@@ -74,7 +74,7 @@ Falha de QA ou findings critical/high → devolva ao implementer (re-spawn com o
 
 ### Fase 4: Fechamento
 
-1. Atualize `SPEC_WORK_XXXX.md` → `status: done` (ou o status da task legada) e faça o commit dessa mudança.
+1. Atualize `SPEC_WORK_XXXX.md` → `status: done` (ou o status da task legada) e faça o commit dessa mudança só se a spec for versionada (`git check-ignore -q <spec>`: saída 0 = ignorada); se for ignorada, basta atualizar o arquivo. Nunca `git add -f`.
 2. Resumo: arquivos, commit, QA, veredicto do review
 3. Próxima task pendente? Ofereça continuar
 

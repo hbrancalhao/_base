@@ -85,7 +85,7 @@ Abra `SPEC_WORK_XXXX.md` em `.agent/Tasks/`
 Quando o usuario informar que uma task foi concluida:
 
 1. Leia o `SPEC_WORK_XXXX.md` correspondente
-2. Atualize o frontmatter: `status: done`
+2. Atualize o frontmatter: `status: done` (commite a mudança só se a spec for versionada (`git check-ignore -q <spec>`: saída 0 = ignorada); se for ignorada, basta atualizar o arquivo. Nunca `git add -f`)
 3. Verifique se o `DEV_PRD_WORK_XXXX.md` correspondente existe
 4. Pergunte ao usuario: "A spec WORK-XXXX esta marcada como done. Deseja deletar a PRD correspondente (DEV_PRD_WORK_XXXX.md)?"
 5. Se confirmado, delete a PRD

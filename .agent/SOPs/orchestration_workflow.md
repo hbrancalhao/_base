@@ -91,7 +91,7 @@ O comando vai:
 4. Spawnar um teammate `implementer` (sonnet) por spec com `isolation: worktree`
 5. Monitorar progresso e repassar mensagens; escalar 1 tier apos 2 falhas
 6. Integrar: `git fetch`, branch de sprint criada de `origin/[base]` e merge dos worktrees nela na ordem das dependências (o lead nunca mescla na base) + QA agregado via `qa-runner` (haiku) contra `origin/[base]`
-7. Review gate via `code-reviewer` (opus) sobre `git diff origin/[base]...HEAD`; `done`/`blocked` commitados na branch de sprint; shutdown + cleanup e PR da sprint para a base (`/pr`)
+7. Review gate via `code-reviewer` (opus) sobre `git diff origin/[base]...HEAD`; `done`/`blocked` commitados na branch de sprint (só de spec versionada: `git check-ignore -q`; nunca `git add -f`); shutdown + cleanup e PR da sprint para a base (`/pr`)
 
 **Controles durante execucao:**
 - `Shift+Down`: alternar entre teammates

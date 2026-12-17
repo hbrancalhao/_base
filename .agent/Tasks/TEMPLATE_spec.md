@@ -138,5 +138,5 @@ npx nx affected -t build --base=origin/[base] --exclude=<excluídos do perfil §
 
 ---
 
-**Ao concluir**: depois dos gates do fluxo, quem os roda atualiza o campo `status` no frontmatter para `done` e faz o commit dessa mudança.
+**Ao concluir**: depois dos gates do fluxo, quem os roda atualiza o campo `status` no frontmatter para `done` e faz o commit dessa mudança só se a spec for versionada (`git check-ignore -q <spec>`: saída 0 = ignorada); se for ignorada, basta atualizar o arquivo. Nunca `git add -f`.
 **Se bloqueado**: atualize para `blocked` e adicione uma seção `## Bloqueio` com a descrição.

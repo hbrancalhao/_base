@@ -9,4 +9,4 @@ description: Implement one pending SPEC through a dedicated implementer, QA, and
 2. Spawn `implementer` with the complete spec and context pack. It owns only that scope, tests, validation, and a local conventional commit.
 3. If validation fails twice, attach the evidence and escalate the same task only after recording why the normal implementer could not complete it.
 4. Run `git fetch origin [base]` (`[base]`: the spec frontmatter `base`; in legacy mode, the row of the task type in "Base das PRs" of `.agent/System/project_profile.md` §3; ask when empty), then `qa-runner` against `origin/[base]` and `code-reviewer` over `git diff origin/[base]...HEAD` (the whole task, never `HEAD~1`). Return QA failures and critical/high findings to the implementer.
-5. Mark the spec `done` only after both gates pass and commit that status change; report files, commit, QA, and review verdict.
+5. Mark the spec `done` only after both gates pass and commit that status change only when the spec is tracked (`git check-ignore -q <spec>`: exit 0 means ignored); when it is ignored, just update the file. Never `git add -f`; report files, commit, QA, and review verdict.

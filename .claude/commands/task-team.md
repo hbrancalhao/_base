@@ -148,7 +148,7 @@ Task tool:
 ```
 
 - `REQUEST_CHANGES` (critical/high) → reabra a task e re-spawne o implementer com os findings; integre a correção na branch de sprint
-- `APPROVE` → na branch de sprint, marque `status: done` no frontmatter de cada spec integrada e aprovada e `status: blocked` nas que ficaram de fora, faça o commit dessa mudança e prossiga (o implementer grava `blocked` só na própria worktree; sem esse commit a spec segue `pending` na branch de sprint)
+- `APPROVE` → na branch de sprint, marque `status: done` no frontmatter de cada spec integrada e aprovada e `status: blocked` nas que ficaram de fora, faça o commit dessa mudança só se a spec for versionada (`git check-ignore -q <spec>`: saída 0 = ignorada); se for ignorada, basta atualizar o arquivo. Nunca `git add -f`, e prossiga (o implementer grava `blocked` só na própria worktree; sem esse commit a spec segue `pending` na branch de sprint)
 
 ### Fase 8: Encerramento
 
