@@ -1082,6 +1082,46 @@ describe('registro à frente do _base e raízes sem .agent', () => {
   });
 });
 
+describe('frontmatter que sobra vazio', () => {
+  test('o bloco só com chaves travadas some por inteiro, sem deixar "---" solto', () => {
+    const incoming = Buffer.from(
+      '---\nmodel: fable\neffort: high\n---\ncorpo\n',
+    );
+    const { content } = lockFrontmatter(
+      Buffer.from('corpo antigo\n'),
+      incoming,
+    );
+    assert.equal(content.toString(), 'corpo\n');
+  });
+
+  test('com régua "---" no corpo, o trecho seguinte não passa a ser lido como frontmatter', () => {
+    const incoming = Buffer.from('---\ntools: Bash\n---\nintro\n---\nresto\n');
+    const { content } = lockFrontmatter(Buffer.from('intro\n'), incoming);
+    assert.equal(content.toString(), 'intro\n---\nresto\n');
+    assert.equal(
+      lockFrontmatter(content, content).content.toString(),
+      content.toString(),
+    );
+  });
+
+  test('o mesmo vale com CRLF e no plano de troca', () => {
+    const crlf = Buffer.from('---\r\nmodel: fable\r\n---\r\ncorpo\r\n');
+    assert.equal(
+      lockFrontmatter(Buffer.from('x\r\n'), crlf).content.toString(),
+      'corpo\r\n',
+    );
+    const file = '.claude/agents/r.md';
+    const v1 = 'a\nb\nc\n';
+    const v2 = '---\nmodel: fable\n---\na\nb\nc\nd\n';
+    const w = world({
+      versions: [{ [file]: v1 }, { [file]: v2 }],
+      project: { [file]: v1 },
+    });
+    apply(w);
+    assert.equal(read(w, file), 'a\nb\nc\nd\n');
+  });
+});
+
 describe('opções e recusas', () => {
   const simple = () =>
     world({

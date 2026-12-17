@@ -123,7 +123,8 @@ export function lockFrontmatter(projectBuffer, newBuffer) {
   const entries = mergeLocked(nextEntries, projectLocked);
   const lineBreak = next.raw.includes('\r\n') ? '\r\n' : '\n';
   const body = render(entries);
-  const head = body === '' ? '---' : `---\n${body}\n---`;
+  if (body === '') return { content: Buffer.from(next.rest) };
+  const head = `---\n${body}\n---`;
   const rebuilt = `${head.replace(/\n/g, lineBreak)}${lineBreak}${next.rest}`;
   const content = Buffer.from(rebuilt);
   return { content: content.equals(newBuffer) ? newBuffer : content };
