@@ -120,7 +120,7 @@ export function findRegistryIssues(registry, repo, baseSha) {
     .filter(Boolean);
 }
 
-const MANUAL_FIX = `histórico do _base reescrito (o commit registrado não é mais o mesmo): não há saída automática; em ${REGISTRY_PATH} do projeto, troque o "commit" do documento pelo SHA completo de um commit do _base que contenha a versão recebida, ou apague a entrada (o ancestral volta a vir do histórico e da semelhança)`;
+const MANUAL_FIX = `histórico do _base reescrito (o commit registrado não é mais o mesmo): não há saída automática; em ${REGISTRY_PATH} do projeto, troque o "commit" do documento pelo SHA completo de um commit do _base que contenha o "blob" registrado (o mais antigo de "git log --format=%H --find-object=<blob da entrada> origin/main -- <documento>" serve); apagar a entrada também destrava, mas o registro deixa de valer para o documento: o que o projeto desfez pode voltar e um documento que o projeto removeu pode ser recriado`;
 
 function behindExits(base) {
   if (base.explicitRef) {

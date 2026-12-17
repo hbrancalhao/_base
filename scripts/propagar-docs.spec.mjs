@@ -1094,6 +1094,8 @@ describe('registro à frente do _base e raízes sem .agent', () => {
     assert.match(common, /rode "git fetch" nele e repita/);
     assert.match(common, /histórico do _base reescrito/);
     assert.match(common, /SHA completo de um commit do _base/);
+    assert.match(common, /--find-object=<blob da entrada>/);
+    assert.match(common, /o que o projeto desfez pode voltar/);
     assert.doesNotMatch(common, /--unshallow/);
     advanceBase(w, { [FILE]: doc({ 2: 'v3' }) });
     const shallow = join(w.root, 'base-rasa');
