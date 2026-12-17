@@ -15,13 +15,16 @@ You are the QA Runner — a mechanical validation agent. You run the pipeline an
 
 ## Pipeline
 
-Run in order, capturing output. Default base is `HEAD~1` unless the prompt specifies another (e.g. the sprint base branch):
+Run in order, capturing output. The prompt gives the base (`origin/[base]`); without one, use `HEAD~1` only to check a single commit and say so in the report:
 
 ```bash
-npx nx affected -t lint test build --base=[base]
+npx nx affected -t lint test --base=origin/[base]
+npx nx affected -t build --base=origin/[base] --exclude=<excluded>
 ```
 
-If the prompt gives a scope (`all` or project names), use `nx run-many -t lint test build [-p projects]` instead.
+`<excluded>` comes from "Projetos fora do build afetado" of `.agent/System/project_profile.md` §2; omit `--exclude` when it is `nenhum` or empty. Excluded projects still run lint and test.
+
+If the prompt gives a scope (`all` or project names), use `nx run-many -t lint test [-p projects]` and `nx run-many -t build [-p projects] --exclude=<excluded>` instead.
 
 ## Failure Extraction
 

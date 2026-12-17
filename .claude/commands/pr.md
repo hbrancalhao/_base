@@ -41,8 +41,9 @@ git log origin/[base]..HEAD --oneline
 ### Step 2: Run Validations
 
 ```bash
-# All must pass
-npx nx affected -t lint test build --base=origin/[base]
+# All must pass; <excluidos> = "Projetos fora do build afetado" (project_profile.md §2), sem --exclude se "nenhum" ou vazio
+npx nx affected -t lint test --base=origin/[base]
+npx nx affected -t build --base=origin/[base] --exclude=<excluidos>
 ```
 
 ### Step 3: Push Branch

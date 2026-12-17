@@ -41,7 +41,9 @@ Task tool:
     [base] = [valor resolvido: campo `base` da spec; no modo legado, a linha do tipo da task em "Base das PRs" do project_profile.md §3; vazia: pergunte]
 
     ## Finalizacao
-    1. npx nx affected -t lint test build --base=[base] — tudo verde
+    1. git fetch origin [base]; npx nx affected -t lint test --base=origin/[base] e
+       npx nx affected -t build --base=origin/[base] --exclude=<excluidos> — tudo verde
+       (<excluidos> = "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio)
     2. Commit convencional: feat|fix(scope): WORK-XXXX descricao
     3. Reporte: arquivos criados/modificados, resultado da validacao, hash do commit
 ```

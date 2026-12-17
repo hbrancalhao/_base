@@ -71,7 +71,9 @@ TaskCreate:
     [base] = campo `base` do frontmatter da spec (sem o campo: a linha do tipo da spec em "Base das PRs" do project_profile.md §3; vazia: pergunte)
 
     ## Finalizacao
-    1. npx nx affected -t lint test build --base=[base] — tudo verde
+    1. git fetch origin [base]; npx nx affected -t lint test --base=origin/[base] e
+       npx nx affected -t build --base=origin/[base] --exclude=<excluidos> — tudo verde
+       (<excluidos> = "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio)
     2. Commit convencional: git add [arquivos] && git commit -m "feat(scope): WORK-XXXX descricao"
     3. TaskUpdate → completed; relate o SHA do commit e o resultado da validação ao lead. NÃO marque `status: done` na spec: o lead marca depois dos gates (qa-runner e code-reviewer)
   activeForm: "Implementing WORK-XXXX"

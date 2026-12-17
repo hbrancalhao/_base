@@ -115,23 +115,24 @@ Cada critério é um comando com resultado esperado. No relato final, cite a sa�
 
 | # | Comando | Resultado esperado |
 |---|---------|--------------------|
-| 1 | `npx nx affected -t test --base=[base]` | todos os testes passam, incluindo os N novos |
-| 2 | `npx nx affected -t lint --base=[base]` | sem erros |
-| 3 | `npx nx affected -t build --base=[base]` | build concluído nos projetos que têm o alvo `build` (lib sem `build` não entra, ao contrário de `nx build <projeto>`, que falha) |
+| 1 | `npx nx affected -t test --base=origin/[base]` | todos os testes passam, incluindo os N novos |
+| 2 | `npx nx affected -t lint --base=origin/[base]` | sem erros |
+| 3 | `npx nx affected -t build --base=origin/[base] --exclude=<excluídos do perfil §2>` | build concluído nos projetos que têm o alvo `build` (lib sem `build` não entra, ao contrário de `nx build <projeto>`, que falha) |
 
 ## Validacao
 
 ```bash
-npx nx affected -t lint test build --base=[base]
+npx nx affected -t lint test --base=origin/[base]
+npx nx affected -t build --base=origin/[base] --exclude=<excluídos do perfil §2, sem --exclude se "nenhum">
 ```
 
 ## Definition of Done
 
 - [ ] Todos os arquivos criados/modificados conforme listado
 - [ ] Testes unitários escritos e passando (>80% de cobertura)
-- [ ] `npx nx affected -t lint --base=[base]` passando
-- [ ] `npx nx affected -t test --base=[base]` passando
-- [ ] `npx nx affected -t build --base=[base]` passando
+- [ ] `npx nx affected -t lint --base=origin/[base]` passando
+- [ ] `npx nx affected -t test --base=origin/[base]` passando
+- [ ] `npx nx affected -t build --base=origin/[base] --exclude=<excluídos do perfil §2>` passando
 - [ ] Commit seguindo a convenção: `feat(scope): WORK-XXXX descrição`
 - [ ] Nenhum `throw new Error('TODO')` no codigo
 

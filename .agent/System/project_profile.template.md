@@ -31,6 +31,7 @@
 |---|---|
 | Gerenciador de pacotes e instalação congelada | `<comando>` |
 | Lint, test e build (afetado) | `<comandos>` |
+| Projetos fora do build afetado (o `build` afetado os exclui; lint e test não) | `<projetos Nx, separados por vírgula>` ou `nenhum`; por exemplo, app cujo build publica ou roda em serviço externo |
 | E2E e smoke | `<comandos e projetos>` |
 | Banco e ORM | `<banco, ORM>` |
 | Local dos DTOs com class-validator | `data-source` (`libs/[scope]/data-source/src/lib/dtos/`) ou `domain` (`libs/[scope]/domain/src/lib/dtos/`); sem registro, vale a que predomina no código |
