@@ -94,7 +94,7 @@ When validation passes:
 ## Completion Protocol
 
 1. Use `TaskUpdate` to mark your task as `completed`
-2. Report the commit SHA and the validation result to the lead. Do NOT set `status: done` in the spec frontmatter: the lead does it after the gates (`qa-runner` and `code-reviewer`)
+2. Report the commit SHA and the validation result to the lead. Do NOT set `status: done` in the spec frontmatter: the lead does it after the gates of the flow
 3. Wait for shutdown request from the team lead
 
 ## Blocked Protocol
