@@ -1181,6 +1181,77 @@ describe('documento listado por "tabela de modelos": os passos do README', () =>
   });
 });
 
+describe('passo 2 do README: as linhas vizinhas à da tabela de modelos', () => {
+  const FILE = '.agent/SOPs/orchestration_workflow.md';
+  const fixture = (name) =>
+    readFileSync(
+      new URL(`./propagar-docs.fixtures/${name}.txt`, import.meta.url),
+      'utf8',
+    );
+  const OLD = fixture('orchestration_workflow.e31c4ee');
+  const CURRENT = fixture('orchestration_workflow.atual');
+  const NOTE_START = 'O `/orchestrate` roda o protocolo';
+  const MODEL_ROW = /^\|.*\b(?:opus|sonnet|haiku|fable)\b.*\|$/;
+  const firstCell = (row) => row.split('|')[1].trim();
+  const currentRows = new Map(
+    CURRENT.split('\n')
+      .filter((line) => MODEL_ROW.test(line))
+      .map((row) => [firstCell(row), row]),
+  );
+  const withBaseRows = (text) =>
+    text
+      .split('\n')
+      .map((line) =>
+        MODEL_ROW.test(line)
+          ? (currentRows.get(firstCell(line)) ?? line)
+          : line,
+      )
+      .join('\n');
+  const note = CURRENT.split('\n').find((line) => line.startsWith(NOTE_START));
+
+  const fixtureWorld = () =>
+    world({
+      versions: [{ [FILE]: OLD }, { [FILE]: CURRENT }],
+      project: { [FILE]: OLD },
+    });
+  const state = (w) => {
+    const project = report(apply(w));
+    return { item: byPath(project)['SOPs/orchestration_workflow.md'], project };
+  };
+  const copyNeighbours = (text) =>
+    text.replace(/\n\n(?=Spawn SEMPRE)/, `\n\n${note}\n\n`);
+
+  test('o documento real, a partir da versão antiga, é listado por "tabela de modelos"', () => {
+    const w = fixtureWorld();
+    const { item } = state(w);
+    assert.deepEqual([item.acao, item.motivo], ['listar', 'tabela de modelos']);
+    assert.ok(note, 'a nota logo abaixo da tabela existe na versão atual');
+    assert.notEqual(withBaseRows(OLD), OLD);
+  });
+
+  test('só as linhas de modelo iguais às do _base ainda dão conflito, sem gravar nem avançar o registro', () => {
+    const w = fixtureWorld();
+    saveInProject(w, { [FILE]: withBaseRows(OLD) });
+    const { project } = state(w);
+    assert.deepEqual(
+      project.conflitos.map((c) => c.caminho),
+      [FILE],
+    );
+    assert.equal(read(w, FILE), withBaseRows(OLD));
+    assert.equal(existsSync(join(w.worktree, REGISTRY)), false);
+  });
+
+  test('copiando também a nota vizinha, o documento mescla e o resto da versão nova chega', () => {
+    const w = fixtureWorld();
+    saveInProject(w, { [FILE]: copyNeighbours(withBaseRows(OLD)) });
+    const { item, project } = state(w);
+    assert.deepEqual(project.conflitos, []);
+    assert.equal(item.acao, 'mesclar');
+    assert.equal(read(w, FILE), CURRENT);
+    assert.equal(registry(w)[FILE].blob, blobOf(w.base, 'HEAD', FILE));
+  });
+});
+
 describe('opções e recusas', () => {
   const simple = () =>
     world({

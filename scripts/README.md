@@ -165,16 +165,18 @@ trava vale para qualquer documento do escopo que comece com `---`.
 existe no projeto, o documento fica na lista com o motivo "tabela de modelos" e nada é gravado. Diferença só de espaço
 ou de alinhamento na linha não conta; documento novo é criado normalmente. Não são cobertos: linha de tabela que só
 tem esforço (`xhigh`, `high`), outros nomes de modelo (`o3`, `gemini`, `codex`), tabela sem `|` nas pontas, prosa,
-lista e diagrama. Também conta por engano tabela dentro de bloco de código e palavra que contenha o nome ("opus" em
-"magnum opus").
+lista e diagrama. Também conta por engano tabela dentro de bloco de código e palavra inteira usada em outro sentido ("opus" em
+"magnum opus"; "opuscule" não conta, porque a busca é por palavra inteira).
 
 **O documento listado por "tabela de modelos" reaparece a cada execução** (o registro não avança em item listado) e
 fica sem receber nada do `_base`, nem as mudanças que não têm relação com a tabela, até você agir. A ordem certa:
 
 1. Decida a tabela no projeto e edite as linhas à mão (na worktree, commit no projeto).
-2. Para **receber** o resto da versão nova: deixe as linhas de modelo do projeto iguais às do `_base` na linha que
-   mudou, ou aceite a do `_base`; rode `--aplicar` de novo. Sem linha de modelo diferente a mudar, o documento passa
-   pela mesclagem normal e o registro avança.
+2. Para **receber** o resto da versão nova: copie do `_base` a linha de modelo que mudou **e as linhas vizinhas que
+   o `_base` mudou junto com ela** (por exemplo, o parágrafo acrescentado logo abaixo da tabela); rode `--aplicar` de
+   novo. Igualar só a linha de modelo não basta: a mudança do `_base` cobre a linha e a vizinha como um trecho só, e o
+   documento sai como conflito, sem gravar, a cada execução. Se ainda sobrar conflito, resolva à mão, commite e use
+   `--registrar` (passo 3). Sem conflito, o documento passa pela mesclagem normal e o registro avança.
 3. Para **manter** a tabela do projeto e descartar as mudanças da versão atual nesse documento: commite o documento
    como você quer, rode `--registrar <documento>` e commite o `propagacao.json`. O que a versão atual mudou no
    documento nunca chega; só as versões seguintes.
