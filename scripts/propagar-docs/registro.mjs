@@ -123,6 +123,8 @@ export function findRegistryIssues(registry, repo, baseSha) {
 
 const MANUAL_FIX = `histórico do _base reescrito (o commit registrado não é mais o mesmo): não há saída automática; em ${REGISTRY_PATH} do projeto, troque o "commit" do documento pelo SHA completo de um commit do _base que contenha o "blob" registrado (o mais antigo de "git log --format=%H --find-object=<blob da entrada> origin/main -- <documento>" serve); apagar a entrada também destrava, mas o registro deixa de valer para o documento: o que o projeto desfez pode voltar e um documento que o projeto removeu pode ser recriado`;
 
+const manualExit = () => `se continuar à frente depois disso: ${MANUAL_FIX}`;
+
 function behindExits(base) {
   if (base.explicitRef) {
     return [
@@ -139,12 +141,10 @@ function behindExits(base) {
   ];
 }
 
-function missingExits(base) {
-  if (isShallow(base.repo)) {
-    return [
-      'clone raso do _base: o commit registrado fica fora do histórico baixado; rode "git fetch --unshallow" nele',
-    ];
-  }
+const SHALLOW_EXIT =
+  'clone raso do _base: o histórico baixado não contém o commit registrado ou o desliga da ref em uso, e "git fetch" sozinho não resolve; rode "git fetch --unshallow" nele e repita';
+
+function missingExits() {
   return [
     'checkout do _base atrasado: rode "git fetch" nele e repita',
     `se continuar ausente depois do fetch: ${MANUAL_FIX}`,
@@ -154,14 +154,15 @@ function missingExits(base) {
 /** Saída certa para cada causa possível, conforme o tipo do problema e a ref do `_base` em uso. */
 export function registryExits(issues, base) {
   const types = new Set(issues.map((issue) => issue.tipo));
-  const exits = [
-    ...(types.has('ausente') ? missingExits(base) : []),
-    ...(types.has('adiante') ? behindExits(base) : []),
-  ];
-  if (types.has('adiante')) {
-    exits.push(`se continuar à frente depois disso: ${MANUAL_FIX}`);
+  if (isShallow(base.repo)) {
+    return types.has('adiante')
+      ? [SHALLOW_EXIT, ...behindExits(base), manualExit()]
+      : [SHALLOW_EXIT];
   }
-  return exits;
+  return [
+    ...(types.has('ausente') ? missingExits() : []),
+    ...(types.has('adiante') ? [...behindExits(base), manualExit()] : []),
+  ];
 }
 
 export function describeRegistryIssues(issues, base) {

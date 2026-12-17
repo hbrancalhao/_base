@@ -1106,6 +1106,29 @@ describe('registro à frente do _base e raízes sem .agent', () => {
     assert.doesNotMatch(refused, /histórico do _base reescrito/);
   });
 
+  test('registro à frente num clone raso: "git fetch --unshallow" vem primeiro', () => {
+    const { w } = received();
+    const shallow = join(w.root, 'base-rasa');
+    sh(w.root, 'clone', '-q', `file://${w.base}`, shallow);
+    advanceBase(w, { [FILE]: doc({ 2: 'v3' }) });
+    sh(shallow, 'fetch', '-q', '--depth', '1', 'origin', 'main');
+    assert.equal(
+      sh(shallow, 'rev-parse', '--is-shallow-repository').trim(),
+      'true',
+    );
+    const refused = apply({ ...w, base: shallow });
+    assert.equal(refused.code, 2);
+    assert.match(refused.stderr, /não é ancestral do commit do _base em uso/);
+    const lines = refused.stderr
+      .split('\n')
+      .filter((l) => l.startsWith('  - '));
+    assert.match(lines[0], /git fetch --unshallow/);
+    assert.match(lines.at(-1), /histórico do _base reescrito/);
+    assert.equal(read(w, FILE), V1);
+    const common = apply(w).stderr;
+    assert.doesNotMatch(common, /--unshallow/);
+  });
+
   test('a entrada corrigida à mão destrava: SHA completo de um commit existente do _base', () => {
     const { w } = received();
     const entry = registry(w)[FILE];
