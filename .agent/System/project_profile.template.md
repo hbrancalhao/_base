@@ -34,7 +34,7 @@
 | Projetos fora do build afetado (o `build` afetado os exclui; lint e test não) | `<projetos Nx, separados por vírgula>` ou `nenhum`; por exemplo, app cujo build publica ou roda em serviço externo |
 | E2E e smoke | `<comandos e projetos>` |
 | Banco e ORM | `<banco, ORM>` |
-| Local dos DTOs com class-validator | `data-source` (`libs/[scope]/data-source/src/lib/dtos/`) ou `domain` (`libs/[scope]/domain/src/lib/dtos/`); sem registro, vale a que predomina no código |
+| Local dos DTOs com class-validator | `data-source` (`libs/[scope]/data-source/src/lib/dtos/` ou, por módulo, `libs/[scope]/data-source/src/lib/<módulo>/dtos/`; siga a que o projeto usa) ou `domain` (`libs/[scope]/domain/src/lib/dtos/`); sem registro, vale a que predomina no código |
 | Recursos compartilhados entre worktrees (banco local, portas) | `<recurso e cuidado>` |
 | Limites de máquina (paralelismo, memória) | `<limites>` |
 

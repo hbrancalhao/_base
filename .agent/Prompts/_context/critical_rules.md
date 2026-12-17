@@ -33,4 +33,4 @@
 
 ### Validação (FE)
 - NUNCA usar `class-validator` / `class-transformer` no frontend
-- DTOs com validators só o backend importa; local em código novo: `data-source` ou `domain/src/lib/dtos/`, o registrado em "Local dos DTOs com class-validator" do `project_profile.md`, senão o que predomina no código; o DTO faz `implements` da interface do domain
+- DTOs com validators só o backend importa; local em código novo: `data-source` (`dtos/` ou `<módulo>/dtos/`, a que o projeto usa) ou `domain/src/lib/dtos/`, o registrado em "Local dos DTOs com class-validator" do `project_profile.md`, senão o que predomina no código; o DTO faz `implements` da interface do domain

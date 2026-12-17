@@ -496,7 +496,7 @@ libs/user/domain/
 - ❌ NÃO PODE: importar Angular ou NestJS
 - ❌ NÃO PODE: importar outras libs (exceto util)
 
-**Local do DTO com `class-validator` (código novo):** existem duas formas, `data-source` (`libs/[scope]/data-source/src/lib/dtos/`) ou `domain` (`libs/[scope]/domain/src/lib/dtos/`). Vale a registrada em "Local dos DTOs com class-validator" do `.agent/System/project_profile.md`; sem registro, a que predomina no código do projeto. Arquivo existente não é movido. Nas duas, o DTO faz `implements` da interface do domain e só o backend o importa; o frontend consome interfaces.
+**Local do DTO com `class-validator` (código novo):** existem duas formas, `data-source` (`libs/[scope]/data-source/src/lib/dtos/` ou, por módulo, `libs/[scope]/data-source/src/lib/<módulo>/dtos/`; siga a que o projeto usa) ou `domain` (`libs/[scope]/domain/src/lib/dtos/`). Vale a registrada em "Local dos DTOs com class-validator" do `.agent/System/project_profile.md`; sem registro, a que predomina no código do projeto. Arquivo existente não é movido. Nas duas, o DTO faz `implements` da interface do domain e só o backend o importa; o frontend consome interfaces.
 
 ---
 

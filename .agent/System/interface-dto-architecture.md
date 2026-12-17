@@ -122,10 +122,10 @@ Duas formas existem nos projetos:
 
 | Forma | Caminho |
 |---|---|
-| `data-source` | `libs/[scope]/data-source/src/lib/dtos/` |
+| `data-source` | `libs/[scope]/data-source/src/lib/dtos/` ou, por módulo, `libs/[scope]/data-source/src/lib/<módulo>/dtos/` |
 | `domain` | `libs/[scope]/domain/src/lib/dtos/` |
 
-Vale a registrada em "Local dos DTOs com class-validator" do `.agent/System/project_profile.md`; sem registro, a que predomina no código do projeto. Arquivo existente não é movido. Nas duas formas, o DTO faz `implements` da interface do domain e só o backend o importa; o frontend consome interfaces. A estrutura abaixo e o resumo do fim do arquivo mostram a forma `domain`.
+Vale a registrada em "Local dos DTOs com class-validator" do `.agent/System/project_profile.md`; sem registro, a que predomina no código do projeto. Dentro de `data-source`, siga a organização que o projeto usa (`dtos/` na raiz de `src/lib` ou `<módulo>/dtos/`). Arquivo existente não é movido. Nas duas formas, o DTO faz `implements` da interface do domain e só o backend o importa; o frontend consome interfaces. A estrutura abaixo e o resumo do fim do arquivo mostram a forma `domain`.
 
 ---
 
