@@ -1342,7 +1342,8 @@ describe('SearchService - CORRETO', () => {
 			input.subscribe(term => service.setSearchTerm(term));
 
 			// ✅ Testa o comportamento do debounce
-			expectObservable(service.search$).toBe('---a---|', {
+			// ✅ Último termo (frame 4) + 300 ms de debounce = frame 304; o Subject do serviço não completa
+			expectObservable(service.search$).toBe('304ms a', {
 				a: ['mocked'] // Apenas o último termo após debounce
 			});
 		});

@@ -6,7 +6,7 @@ import { mergeFile, readBlobs, readPathHistory } from './git.mjs';
 import { MODEL_TABLE_FAILURE, changesModelTable } from './modelos.mjs';
 import { isProtected } from './protecao.mjs';
 import { analyzeReferences } from './auditoria.mjs';
-import { advanceRegistry, parseRegistry, REGISTRY_PATH } from './registro.mjs';
+import { advanceRegistry } from './registro.mjs';
 import { normalizedDigest, similarity } from './texto.mjs';
 
 export const CLASS = {
@@ -402,7 +402,6 @@ function buildContext({
     filters,
   });
   const projectBlobs = readBlobs(project.repo, wanted.projectShas);
-  const registryFile = project.tree.get(REGISTRY_PATH);
   return {
     ...base,
     filters,
@@ -413,9 +412,7 @@ function buildContext({
     projectRef: project.ref,
     baseBlobs: readBlobs(base.repo, wanted.baseShas),
     projectBlobs,
-    registry: registryFile
-      ? parseRegistry(projectBlobs.get(registryFile.blob))
-      : new Map(),
+    registry: project.registry,
   };
 }
 

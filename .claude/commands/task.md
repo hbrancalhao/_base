@@ -59,7 +59,7 @@ Findings critical/high → devolva ao implementer (re-spawn com os findings). Ve
 
 ### Fase 4: Fechamento
 
-1. Atualize `SPEC_WORK_XXXX.md` → `status: done` (ou o status da task legada)
+1. Atualize `SPEC_WORK_XXXX.md` → `status: done` (ou o status da task legada) e faça o commit dessa mudança
 2. Resumo: arquivos, commit, QA, veredicto do review
 3. Próxima task pendente? Ofereça continuar
 

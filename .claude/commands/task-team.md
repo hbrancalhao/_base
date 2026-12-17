@@ -144,7 +144,7 @@ Task tool:
 ```
 
 - `REQUEST_CHANGES` (critical/high) → reabra a task e re-spawne o implementer com os findings
-- `APPROVE` → marque `status: done` no frontmatter de cada spec do sprint e prossiga
+- `APPROVE` → marque `status: done` no frontmatter de cada spec integrada e aprovada (nunca nas `blocked`, que continuam `blocked`), faça o commit dessa mudança e prossiga
 
 ### Fase 8: Encerramento
 
