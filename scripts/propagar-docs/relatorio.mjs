@@ -18,13 +18,18 @@ function countBy(items, key, keys) {
 }
 
 function summarizeModified(items) {
-  const modified = items.filter((item) => item.classe === CLASS.MODIFIED);
-  const count = (detail) =>
-    modified.filter((item) => item.detalhe === detail).length;
+  const count = (detail, classes = [CLASS.MODIFIED]) =>
+    items.filter(
+      (item) => classes.includes(item.classe) && item.detalhe === detail,
+    ).length;
   return {
     mesclaveis: count(DETAIL.MERGEABLE),
     semNovidade: count(DETAIL.NOTHING_NEW),
-    conflitos: count(DETAIL.CONFLICT),
+    conflitos: count(DETAIL.CONFLICT, [
+      CLASS.MODIFIED,
+      CLASS.OLD_COPY,
+      CLASS.FORMAT_ONLY,
+    ]),
     origemDiferente: count(DETAIL.DIFFERENT_ORIGIN),
   };
 }

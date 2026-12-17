@@ -112,12 +112,19 @@ protegido não avançam, então o conflito reaparece a cada execução. Document
 resolver um conflito à mão e commitar, `--registrar <caminho>` (repetível) grava a versão atual do `_base` como
 recebida; ele recusa arquivo com marcador de conflito, caminho protegido e caminho fora do escopo.
 
-O que o projeto desfez depois de uma mesclagem não volta: o ancestral da execução seguinte já é a versão mesclada.
-O registro guarda a versão do `_base` recebida, não o que foi gravado: se você descartar uma mesclagem na worktree
-(`git checkout -- <doc>`) e commitar o `propagacao.json` junto, o `_base` daquele documento não volta sozinho;
-descarte o registro dele também. Um documento com entrada no registro que o projeto removeu não é recriado, mesmo
-em grupo `criar`: fica listado. Um `propagacao.json` inválido (JSON ou formato) interrompe a execução em vez de
-ser regravado do zero. `--registrar` também recusa documento de grupo que o projeto não recebe.
+**O registro vale antes de "cópia antiga" e "só formatação".** Se o projeto tem um documento que difere da versão
+registrada (por exemplo, reverteu para uma versão antiga do `_base`, exata ou só com espaço diferente), o script não
+troca pela versão atual: usa a versão registrada como ancestral e mescla. O que o projeto desfez não volta e o que o
+`_base` mudou em outro trecho chega. Só o documento igual ao atual (ou equivalente a ele sem espaço) fica antes.
+Pela mesma razão, um apagado no `_base` que o projeto mudou depois de receber vira lista ("alterado depois de
+recebido"), não remoção. O ancestral da execução seguinte é a versão do `_base` recebida, não a mesclada.
+
+O registro guarda a versão do `_base` recebida, não o que foi gravado. Se você descartar uma mesclagem na worktree
+(`git checkout -- <doc>`) e commitar o `propagacao.json` junto, a decisão vale: o documento não volta a ser trocado
+nem mesclado com o trecho descartado, mesmo que a cópia fique igual a uma versão antiga. Um documento com entrada no
+registro que o projeto removeu não é recriado, mesmo em grupo `criar`: fica listado. Um `propagacao.json` inválido
+(JSON, formato, link simbólico ou sem permissão de escrita) interrompe a execução antes de gravar qualquer arquivo.
+`--registrar` também recusa documento de grupo que o projeto não recebe.
 
 ### Apagados, substitutos e referências
 
@@ -129,16 +136,31 @@ ser regravado do zero. `--registrar` também recusa documento de grupo que o pro
 - O relatório lista as referências `.agent/...` e links que, depois do plano, apontam para arquivos inexistentes,
   separando as que o plano introduz das que já existiam e marcando se o destino existe no `_base`.
 
-### Campos do frontmatter que o projeto controla
+### Modelo e esforço: o script nunca os altera
 
-Nenhuma troca nem mesclagem altera `model`, `effort`, `tools`, `allowed-tools`, `disallowedTools`,
-`permissionMode` e `hooks` de um documento com frontmatter: o valor do projeto é mantido e o resto vem do `_base`.
-A trava falha fechada: se o documento novo não tem frontmatter e o projeto define esses campos, ou se o frontmatter
-do projeto tem essas chaves mas não dá para lê-lo com segurança (por exemplo, linha em branco antes do `---`),
-o documento é listado como conflito e nada é gravado.
+Nenhuma troca nem mesclagem altera o modelo ou o esforço de um projeto, no frontmatter nem no corpo.
 
-Limites conhecidos: uma chave travada que o `_base` acrescenta não chega ao projeto que não a tinha (a ausência
-conta como valor do projeto), e a trava vale para qualquer documento do escopo que comece com `---`.
+**Frontmatter.** `model`, `effort`, `tools`, `allowed-tools`, `disallowedTools`, `permissionMode`, `hooks`,
+`mcpServers` e `memory` mantêm o valor do projeto; o resto vem do `_base`. As duas últimas entram porque
+`mcpServers` pode executar comando e `memory` concede Read, Write e Edit (página de subagentes da documentação do
+Claude Code). A trava falha fechada: o documento é listado como conflito, sem gravar, se o documento novo não tem
+frontmatter e o projeto define essas chaves, se o resultado da mesclagem perde o frontmatter, se uma chave travada
+aparece repetida ou se o frontmatter do projeto tem essas chaves mas não dá para lê-lo com segurança (por exemplo,
+linha em branco antes do `---`). Uma chave travada que o `_base` acrescenta não chega ao projeto que não a tinha, e a
+trava vale para qualquer documento do escopo que comece com `---`.
+
+**Corpo.** Linha de tabela Markdown que cite modelo (`opus`, `sonnet`, `haiku`, `fable`, `gpt-*`) também fica
+travada: se a troca ou a mesclagem alterasse, incluísse ou removesse uma linha dessas num documento que já existe no
+projeto, o documento fica na lista com o motivo "tabela de modelos" e nada é gravado. Diferença só de espaço ou de
+alinhamento na linha não conta; documento novo é criado normalmente. Para levar a mudança, edite a tabela no projeto
+e rode de novo, ou use `--registrar`.
+
+### Caminhos
+
+Todo caminho vindo da árvore do `_base` ou do projeto, da configuração (`raizes`, `escopo`, `foraDoEscopo`, `grupos`,
+`substituicoes`) e da linha de comando (`--registrar`) é recusado com erro se tiver segmento `..`, `.` ou vazio, for
+absoluto ou tiver quebra de linha no nome. O destino resolvido precisa ficar dentro da worktree ao gravar, remover e
+mudar permissão. O git roda com `GIT_LITERAL_PATHSPECS=1`: o nome do documento não é padrão de busca.
 
 ### Proteções
 

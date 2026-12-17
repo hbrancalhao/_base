@@ -875,8 +875,12 @@ describe('tabela de modelos nos documentos', () => {
       [`${lines(1)}${T1}`, `${lines(1)}${T2}`],
       [`${lines(1)}${T1}`],
     );
-    const item = byPath(report(run(w, ['--json'])))['System/tiers.md'];
+    const project = report(run(w, ['--json']));
+    const item = byPath(project)['System/tiers.md'];
     assert.deepEqual([item.acao, item.motivo], ['listar', 'tabela de modelos']);
+    assert.equal(item.classe, 'copiaAntiga');
+    assert.equal(project.modificados.conflitos, 1);
+    assert.equal(project.conflitos.length, 1);
     apply(w);
     assert.equal(read(w, FILE), `${lines(1)}${T1}`);
   });
