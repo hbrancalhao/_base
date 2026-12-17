@@ -147,7 +147,7 @@ registro que o projeto removeu não é recriado, mesmo em grupo `criar`: fica li
 
 ### Modelo e esforço: o que o script trava
 
-O script trava o frontmatter inteiro e, no corpo, **só linhas de tabela Markdown**. Prosa, listas e diagramas que
+O script trava no frontmatter só as chaves listadas abaixo (`name`, `description` e as demais vêm do `_base`) e, no corpo, **só linhas de tabela Markdown**. Prosa, listas e diagramas que
 citem modelo ou esforço passam pela troca e pela mesclagem como qualquer outro texto: confira esses trechos no
 `git diff` da worktree antes do commit.
 
