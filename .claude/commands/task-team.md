@@ -27,7 +27,7 @@ $ARGUMENTS
 
 | #   | Spec              | Task      | Tipo        | Branch                 | Base    |
 | --- | ----------------- | --------- | ----------- | ---------------------- | ------- |
-| 1   | SPEC_WORK_1234.md | WORK-1234 | bug         | feature/WORK-1234-nome | master  |
+| 1   | SPEC_WORK_1234.md | WORK-1234 | bug         | fix/WORK-1234-nome     | master  |
 ```
 
 Pergunte: "Quais specs deseja implementar em paralelo? (todas / numeros / cancelar)"
@@ -116,7 +116,7 @@ Task/Agent tool:
 
 Quando todas as tasks estiverem `completed`. O lead NUNCA mescla na base: as branches dos worktrees entram numa branch de sprint, e a base só recebe o resultado pela PR (`/pr`).
 
-1. `git fetch origin [base]`; crie a branch de sprint a partir da ref remota: `git switch -c sprint/WORK-XXXX-WORK-YYYY origin/[base]` (nunca da base local, que pode estar atrasada)
+1. `git fetch origin [base]`; crie a branch de sprint a partir da ref remota (`<type>` é o das regras de branch de `.agent/SOPs/git_commit_instructions.md`, o predominante entre as specs: `feat`, `fix`, `refactor`...): `git switch -c <type>/sprint-WORK-XXXX-WORK-YYYY origin/[base]` (nunca da base local, que pode estar atrasada)
 2. Liste as branches dos worktrees (`git branch --list` / output dos teammates)
 3. Merge de cada uma NA BRANCH DE SPRINT, NA ORDEM das dependências da Fase 2
 4. Conflito trivial (imports, barrel) → resolva você mesmo; conflito de lógica → devolva ao implementer da spec mais recente

@@ -5,7 +5,7 @@ type: bug | enhancement | feature
 status: pending | in_progress | done | blocked
 created: YYYY-MM-DD
 source_prd: DEV_PRD_WORK_XXXX.md
-branch: feature/WORK-XXXX-nome
+branch: feat/WORK-XXXX-nome
 base: <branch base da linha do tipo da tarefa em "Base das PRs", perfil do projeto §3>
 ---
 
@@ -36,7 +36,7 @@ Terminou e conferiu os critérios de aceite: faça o commit e pare e relate, sem
 
 ## Pre-condicoes
 
-- Branch: `feature/WORK-XXXX-nome` (a partir da base definida no frontmatter)
+- Branch: `feat/WORK-XXXX-nome` (`fix/` para bug, `refactor/` ou `chore/` conforme o caso; a partir da base definida no frontmatter)
 - Libs existentes que serão usadas:
   - `libs/scope/data-access` — facade, repository
   - `libs/scope/domain` — interfaces, enums

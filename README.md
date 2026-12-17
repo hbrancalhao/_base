@@ -506,9 +506,9 @@ cd ~/projects/meu-app && .claude/hooks/setup.sh --update
 ## Contribuindo
 
 1. Fork o repositório
-2. Crie sua branch (`git checkout -b feature/minha-feature`)
+2. Crie sua branch (`git checkout -b feat/minha-feature`)
 3. Commit suas mudanças (`git commit -m 'feat: adiciona feature'`)
-4. Push para a branch (`git push origin feature/minha-feature`)
+4. Push para a branch (`git push origin feat/minha-feature`)
 5. Abra um Pull Request
 
 ---

@@ -14,7 +14,7 @@
 Revisar PR.
 
 ## Escopo
-- **Branch**: [feature/WORK-XXXX]
+- **Branch**: [feat/WORK-XXXX]
 - **Arquivos**: [LISTA ou `git diff main...HEAD --name-only`]
 - **Tipo**: bug | enhancement | feature | refactor
 - **Descrição**: [O QUE MUDOU]
