@@ -32,7 +32,7 @@
 | Gerenciador de pacotes e instalação congelada (o prefixo dos comandos `nx g`, `nx affected` etc. vem daqui) | `<comando>` |
 | Runner de testes por tipo de projeto (`--unitTestRunner` dos geradores) | `<runner por tipo: lib Angular, lib Nest ou js, app web, app mobile>` |
 | Lint, test e build (afetado) | `<comandos>` |
-| Projetos fora do build afetado (o `build` afetado os exclui; lint e test não) | `<projetos Nx, separados por vírgula>` ou `nenhum`; por exemplo, app cujo build publica ou roda em serviço externo |
+| Projetos fora do build afetado (o `build` afetado os exclui; lint e test não) | `<projetos Nx, separados por vírgula>` ou `nenhum`; por exemplo, app cujo build publica ou roda em serviço externo. Só os comandos e agentes dos fluxos leem o campo: os hooks de commit (`.claude/hooks/pre-commit-gate.sh`, `.codex/hooks/pre-commit-validation.sh`) e o CI não o leem e ainda rodam o build desses projetos a cada commit e a cada PR |
 | E2E e smoke | `<comandos e projetos>` |
 | Banco e ORM | `<banco, ORM>` |
 | Local dos DTOs com class-validator | `data-source` (`libs/[scope]/data-source/src/lib/dtos/` ou, por módulo, `libs/[scope]/data-source/src/lib/<módulo>/dtos/`; siga a que o projeto usa) ou `domain` (`libs/[scope]/domain/src/lib/dtos/`); sem registro, vale a que predomina no código |
