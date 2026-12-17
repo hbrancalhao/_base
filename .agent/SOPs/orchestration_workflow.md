@@ -37,7 +37,7 @@ O sistema de orquestracao permite analisar, planejar e implementar multiplas tas
   /task (1 spec) ou /task-team (>= 2, worktrees) [implementer sonnet]
         |
         v
-  [Gates contra origin/[base]: qa-runner (haiku) -> code-reviewer (opus) -> /pr]
+  [Gates contra origin/[base]: qa-runner (haiku) -> code-reviewer (opus; no /task, diff <= ~300 linhas: lead) -> /pr]
         |
         v
   [Cleanup: PRDs deletadas, specs marcadas done]

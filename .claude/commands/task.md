@@ -54,7 +54,7 @@ Implementer falhou validação 2× → escale UM tier: re-spawne com `model: opu
 
 Compare sempre a tarefa inteira com a base remota, nunca `HEAD~1` (a tarefa pode ter vários commits): `git fetch origin [base]` e o range `origin/[base]...HEAD`.
 
-1. `qa-runner` (haiku), contra `origin/[base]`:
+1. `qa-runner` (haiku) roda em TODOS os casos, antes da revisão, contra `origin/[base]`:
 
 ```
 Task tool:
@@ -65,9 +65,9 @@ Task tool:
     Report failures per project. Do not fix anything.
 ```
 
-2. Com QA verde, revise o diff (`git diff origin/[base]...HEAD`) contra `.agent/Prompts/_context/critical_rules.md`:
+2. Com QA verde, meça o diff: `git diff --shortstat origin/[base]...HEAD` (inserções + remoções). Revise contra `.agent/Prompts/_context/critical_rules.md`:
 
-- Diff ≤ ~300 linhas → revisão inline sua
+- Diff ≤ ~300 linhas → revisão inline sua (decisão do mantenedor)
 - Diff maior → spawne `code-reviewer` (opus) com o range `origin/[base]...HEAD`
 
 Falha de QA ou findings critical/high → devolva ao implementer (re-spawn com o relatório e os findings). Verde → prossiga.
