@@ -300,7 +300,7 @@ O conteúdo (checklist, comandos, formato de output) mora na `SKILL.md`; o agent
 | `/plan` | `bug-investigator` ou `enhancement-analyst` → `prd-writer` | T2 xhigh → T1 high | humano aprova a PRD |
 | `/orchestrate` | lead (Opus) → analistas em paralelo → `prd-writer` | T1 → T2 → T1 | humano aprova as PRDs |
 | `/spec` | `spec-writer` | T3 high | lead revisa cada spec |
-| `/task` | `implementer` → `qa-runner` → `code-reviewer` | T3 → T4 → T1 xhigh | review do diff |
+| `/task` | `implementer` → `qa-runner` (sempre) → revisão do lead (diff ≤ ~300 linhas em `origin/[base]...HEAD`) ou `code-reviewer` (diff maior) | T3 → T4 → T1 (lead) ou T1 xhigh | review do diff |
 | `/task-team` | `implementer` × N (worktree) → `qa-runner` → `code-reviewer` | T3 → T4 → T1 | integração do sprint |
 | `/review` | `code-reviewer` | T1 xhigh | — |
 | `/validate` | `qa-runner` → `code-reviewer` → `arch-validator` | T4 → T1 → T3 low | consolidação |
@@ -328,7 +328,7 @@ Sem rota fixa (rodam no lead ou delegam conforme o caso): `/pr`, `/update_docs`.
 | N análises read-only independentes | **Fan-out**: N spawns em UMA mensagem, sem coordenação |
 | N specs a implementar, com ou sem dependência | **Team**: teammates `implementer` + task list compartilhada + `isolation: worktree`; dependência via `blockedBy` |
 | 1 unidade de trabalho | **Agente único** do tier certo, sem overhead |
-| Qualquer implementação concluída | **Gate obrigatório**: `qa-runner` (T4) → `code-reviewer` (T1) |
+| Qualquer implementação concluída | **Gate obrigatório**: `qa-runner` (T4) → `code-reviewer` (T1); no `/task`, diff ≤ ~300 linhas (`origin/[base]...HEAD`) é revisado pelo lead (decisão do mantenedor), com o `qa-runner` rodando sempre |
 
 **Escalação** — o agente falhou 2× na mesma etapa:
 

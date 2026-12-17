@@ -5,8 +5,8 @@ type: bug | enhancement | feature
 status: pending | in_progress | done | blocked
 created: YYYY-MM-DD
 source_prd: DEV_PRD_WORK_XXXX.md
-branch: feature/WORK-XXXX-nome
-base: <branch base conforme o perfil do projeto, §3>
+branch: feat/WORK-XXXX-nome
+base: <branch base da linha do tipo da tarefa em "Base das PRs", perfil do projeto §3>
 ---
 
 # SPEC: WORK-XXXX [Título]
@@ -36,7 +36,7 @@ Terminou e conferiu os critérios de aceite: faça o commit e pare e relate, sem
 
 ## Pre-condicoes
 
-- Branch: `feature/WORK-XXXX-nome` (a partir da base definida no frontmatter)
+- Branch: `feat/WORK-XXXX-nome` (`fix/` para bug, `refactor/` ou `chore/` conforme o caso; a partir da base definida no frontmatter)
 - Libs existentes que serão usadas:
   - `libs/scope/data-access` — facade, repository
   - `libs/scope/domain` — interfaces, enums
@@ -56,7 +56,7 @@ export interface INome {
   campo: tipo;
 }
 ```
-O `*.dto.ts` com decorators de `class-validator` vai em `data-source` ou em `domain/src/lib/dtos/`, conforme "Local dos DTOs com class-validator" do `project_profile.md` (sem registro, o que predomina no código); faz `implements` da interface do domain e só o backend o importa; o frontend consome só interfaces (regra 1 de `base_rules.md`).
+O `*.dto.ts` com decorators de `class-validator` vai em `data-source` (`src/lib/dtos/` ou, por módulo, `src/lib/<módulo>/dtos/`, a que o projeto usa) ou em `domain/src/lib/dtos/`, conforme "Local dos DTOs com class-validator" do `project_profile.md` (sem registro, o que predomina no código); faz `implements` da interface do domain e só o backend o importa; o frontend consome só interfaces (regra 1 de `base_rules.md`).
 
 ### 2. [Ação - ex: Estender facade no data-access]
 
@@ -115,27 +115,28 @@ Cada critério é um comando com resultado esperado. No relato final, cite a sa�
 
 | # | Comando | Resultado esperado |
 |---|---------|--------------------|
-| 1 | `npx nx affected -t test --base=[base]` | todos os testes passam, incluindo os N novos |
-| 2 | `npx nx affected -t lint --base=[base]` | sem erros |
-| 3 | `npx nx affected -t build --base=[base]` | build concluído nos projetos que têm o alvo `build` (lib sem `build` não entra, ao contrário de `nx build <projeto>`, que falha) |
+| 1 | `npx nx affected -t test --base=origin/[base]` | todos os testes passam, incluindo os N novos |
+| 2 | `npx nx affected -t lint --base=origin/[base]` | sem erros |
+| 3 | `npx nx affected -t build --base=origin/[base] --exclude=<excluídos do perfil §2>` | build concluído nos projetos que têm o alvo `build` (lib sem `build` não entra, ao contrário de `nx build <projeto>`, que falha) |
 
 ## Validacao
 
 ```bash
-npx nx affected -t lint test build --base=[base]
+npx nx affected -t lint test --base=origin/[base]
+npx nx affected -t build --base=origin/[base] --exclude=<excluídos do perfil §2, sem --exclude se "nenhum">
 ```
 
 ## Definition of Done
 
 - [ ] Todos os arquivos criados/modificados conforme listado
 - [ ] Testes unitários escritos e passando (>80% de cobertura)
-- [ ] `npx nx affected -t lint --base=[base]` passando
-- [ ] `npx nx affected -t test --base=[base]` passando
-- [ ] `npx nx affected -t build --base=[base]` passando
+- [ ] `npx nx affected -t lint --base=origin/[base]` passando
+- [ ] `npx nx affected -t test --base=origin/[base]` passando
+- [ ] `npx nx affected -t build --base=origin/[base] --exclude=<excluídos do perfil §2>` passando
 - [ ] Commit seguindo a convenção: `feat(scope): WORK-XXXX descrição`
 - [ ] Nenhum `throw new Error('TODO')` no codigo
 
 ---
 
-**Ao concluir**: depois dos gates do fluxo, quem os roda atualiza o campo `status` no frontmatter para `done` e faz o commit dessa mudança.
+**Ao concluir**: depois dos gates do fluxo, quem os roda atualiza o campo `status` no frontmatter para `done` e faz o commit dessa mudança só se a spec for versionada (`git check-ignore -q <spec>`: saída 0 = ignorada); se for ignorada, basta atualizar o arquivo. Nunca `git add -f`.
 **Se bloqueado**: atualize para `blocked` e adicione uma seção `## Bloqueio` com a descrição.

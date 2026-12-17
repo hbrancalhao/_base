@@ -29,11 +29,13 @@
 
 | Campo | Valor |
 |---|---|
-| Gerenciador de pacotes e instalação congelada | `<comando>` |
+| Gerenciador de pacotes e instalação congelada (o prefixo dos comandos `nx g`, `nx affected` etc. vem daqui) | `<comando>` |
+| Runner de testes por tipo de projeto (`--unitTestRunner` dos geradores) | `<runner por tipo: lib Angular, lib Nest ou js, app web, app mobile>` |
 | Lint, test e build (afetado) | `<comandos>` |
+| Projetos fora do build afetado (o `build` afetado os exclui; lint e test não) | `<projetos Nx, separados por vírgula>` ou `nenhum`; por exemplo, app cujo build publica ou roda em serviço externo. Só os comandos e agentes dos fluxos leem o campo: os hooks de commit (`.claude/hooks/pre-commit-gate.sh`, `.codex/hooks/pre-commit-validation.sh`) e o CI não o leem e ainda rodam o build desses projetos a cada commit e a cada PR |
 | E2E e smoke | `<comandos e projetos>` |
 | Banco e ORM | `<banco, ORM>` |
-| Local dos DTOs com class-validator | `data-source` (`libs/[scope]/data-source/src/lib/dtos/`) ou `domain` (`libs/[scope]/domain/src/lib/dtos/`); sem registro, vale a que predomina no código |
+| Local dos DTOs com class-validator | `data-source` (`libs/[scope]/data-source/src/lib/dtos/` ou, por módulo, `libs/[scope]/data-source/src/lib/<módulo>/dtos/`; siga a que o projeto usa) ou `domain` (`libs/[scope]/domain/src/lib/dtos/`); sem registro, vale a que predomina no código |
 | Recursos compartilhados entre worktrees (banco local, portas) | `<recurso e cuidado>` |
 | Limites de máquina (paralelismo, memória) | `<limites>` |
 
@@ -41,7 +43,10 @@
 
 | Campo | Valor |
 |---|---|
-| Base das PRs | `<branch>` |
+| Base das PRs (feature) | `<branch>` |
+| Base das PRs (bugfix) | `<branch>` |
+| Base das PRs (release) | `<branch>` ou `não se aplica` |
+| Base das PRs (hotfix) | `<branch>` ou `não se aplica` |
 | Branch de produção | `<branch>` ou `não se aplica` |
 | O merge na base já publica? | `<sim, em qual ambiente>` ou `<não>` |
 | Método de merge (feature, release, backmerge) | `<método por tipo>` |
@@ -51,6 +56,8 @@
 | O fluxo automático de bots atende este repositório? | `<sim, com quais limites>` ou `<não>` |
 | Limites da automação (PRs simultâneas, issues por dia, prioridade entre projetos) | `<limites>` |
 | Agenda das rodadas automáticas (fila, varreduras, revisão do painel) | `<rotina, horário e fuso>` |
+
+**Base por tipo de trabalho.** O agente usa a linha do tipo da tarefa: `bug` da spec → bugfix; `enhancement` e `feature` → feature; release e hotfix quando a task ou o PRD os declara (não são tipo de spec). Linha vazia: pergunte ao dono, sem inferir pela branch padrão nem pelo nome da branch. Perfil antigo com uma linha só, "Base das PRs", vale para feature; bugfix, release e hotfix, sem linha própria, continuam perguntando.
 
 ## 4. Ambientes e deploy
 

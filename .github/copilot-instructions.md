@@ -59,7 +59,7 @@ Falhou? Pergunte: não sabia (→ sobe model) ou não se esforçou (→ sobe eff
 - Os comandos compartilhados são skills Codex em `.agent/skills/`. Ao receber `$plan`, `$task`, `$validate` ou outro nome, abra `.agent/skills/<nome>/SKILL.md` conforme `AGENTS.md`. Os slash commands em `.claude/commands/` continuam exclusivos do Claude Code.
 - Todo subagente recebe o context pack em 1 batch: `.agent/Prompts/_context/` (tech_stack + critical_rules + doc_references)
 - ≥ 2 unidades de trabalho independentes → Agent Team em paralelo (`/task-team` no Claude, `$task-team` no Codex); dependências devem executar em sequência; 1 unidade → agente único
-- Toda implementação passa pelos gates: `qa-runner` (T4) → `code-reviewer` (T1-gate `xhigh`)
+- Toda implementação passa pelos gates: `qa-runner` (T4) → `code-reviewer` (T1-gate `xhigh`); exceção do `/task`: diff até ~300 linhas (`origin/[base]...HEAD`) é revisado pelo lead, com o `qa-runner` sempre
 
 **Advisor (Claude Code):** consulte o advisor antes de fechar um plano que toca ≥ 3 libs ou muda arquitetura, quando o mesmo erro aparecer pela segunda vez e antes de declarar concluída uma tarefa longa. Fora disso, não consulte — cada chamada relê a sessão inteira.
 
@@ -306,7 +306,7 @@ Frontend (`type:data-access`, `type:feature`, `type:ui`, `type:app` — `apps/we
 
 **Sincronia BE↔FE:** toda classe DTO/Entity do BE faz `implements IXxx`.
 
-**Local do DTO com `class-validator` (código novo):** existem duas formas, `data-source` (`libs/[scope]/data-source/src/lib/dtos/`) ou `domain` (`libs/[scope]/domain/src/lib/dtos/`). Vale a registrada em "Local dos DTOs com class-validator" do `.agent/System/project_profile.md`; sem registro, a que predomina no código do projeto. Arquivo existente não é movido. Nas duas, o DTO faz `implements` da interface do domain e só o backend o importa; o frontend consome interfaces.
+**Local do DTO com `class-validator` (código novo):** existem duas formas, `data-source` (`libs/[scope]/data-source/src/lib/dtos/` ou, por módulo, `libs/[scope]/data-source/src/lib/<módulo>/dtos/`; siga a que o projeto usa) ou `domain` (`libs/[scope]/domain/src/lib/dtos/`). Vale a registrada em "Local dos DTOs com class-validator" do `.agent/System/project_profile.md`; sem registro, a que predomina no código do projeto. Arquivo existente não é movido. Nas duas, o DTO faz `implements` da interface do domain e só o backend o importa; o frontend consome interfaces.
 
 **Enforcement obrigatório** — `eslint.config.mjs` (`@nx/enforce-module-boundaries`):
 
@@ -615,7 +615,7 @@ libs/user/data-access/
 ```
 
 **Regras:**
-- ✅ PODE: importar domain (DTOs, interfaces)
+- ✅ PODE: importar domain (interfaces e tipos; o DTO `*.dto.ts` com `class-validator` é só do backend, `interface-dto-architecture.md`)
 - ✅ PODE: usar HttpClient
 - ✅ PODE: gerenciar estado com signals
 - ❌ NÃO PODE: importar features
@@ -753,6 +753,8 @@ libs/shared/utils/
 }
 ````
 
+O prefixo do exemplo (`@[projeto]/[escopo]/[tipo]`) não é universal: há repositórios sem ele, com `@[escopo]/[tipo]` (por exemplo, `@order/domain`). Vale a forma dos aliases que o `tsconfig.base.json` já tem.
+
 ---
 
 ## 7. Tags para Enforce Module Boundaries
@@ -782,13 +784,15 @@ Cada lib deve ter tags em seu `project.json`:
 
 ## 8. Checklist para Criar Nova Lib
 
-O prefixo `@[projeto]` é marcador: copie o prefixo dos aliases do `tsconfig.base.json` do projeto.
-
 ### 8.1 Nova Feature
 
 ```bash
 npx nx g @nx/angular:library --directory=libs/[escopo]/feature-[name] --name=[escopo]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[escopo]/feature-[name] --tags=type:feature,scope:[escopo]
 ```
+
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
+
+> **Runner e gerenciador vêm do perfil.** O runner de testes (`--unitTestRunner=jest` nos exemplos, nos geradores que o aceitam) e o prefixo do gerenciador (`npx` ou `pnpm`, conforme o bloco) são os do exemplo: use o runner do tipo de projeto ("Runner de testes por tipo de projeto") e o gerenciador de pacotes (`pnpm nx g ...`, `yarn nx g ...`) registrados em `.agent/System/project_profile.md` §2. Sem registro, infira do `nx.json` (`generators`) e do lockfile e declare a suposição.
 
 - [ ] Adicionar tags: `scope:[escopo]`, `type:feature`
 - [ ] Criar facade local se necessário
@@ -807,9 +811,13 @@ npx nx g @nx/js:library --directory=libs/[entidade]/domain --bundler=none --lint
 npx nx g @nx/js:library --directory=libs/[entidade]/data-source --bundler=none --linter=eslint --name=[entidade]-data-source --unitTestRunner=jest --minimal=true --importPath=@[projeto]/[entidade]/data-source --tags=type:data-source,scope:[entidade]
 ```
 
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
+
+> **Runner e gerenciador vêm do perfil.** O runner de testes (`--unitTestRunner=jest` nos exemplos, nos geradores que o aceitam) e o prefixo do gerenciador (`npx` ou `pnpm`, conforme o bloco) são os do exemplo: use o runner do tipo de projeto ("Runner de testes por tipo de projeto") e o gerenciador de pacotes (`pnpm nx g ...`, `yarn nx g ...`) registrados em `.agent/System/project_profile.md` §2. Sem registro, infira do `nx.json` (`generators`) e do lockfile e declare a suposição.
+
 - [ ] Criar DTOs e interfaces em domain
 - [ ] Criar facade e repository em data-access (facade em /application e repository em /infrastructure)
-- [ ] Apagar o componente padrão que o gerador cria em `libs/[entidade]/data-access/src/lib/[entidade]-data-access/` (`.ts`, `.html`, `.css` e `.spec.ts`; o `index.ts` não o exporta): data-access não tem componente, e o `--dry-run` do `@nx/angular:library` 22.3.3 não mostra opção que o evite (`--standalone=false` gera um módulo no lugar)
+- [ ] Apagar o componente padrão que o gerador cria em `libs/[entidade]/data-access/src/lib/[entidade]-data-access/` (`.ts`, `.html`, `.css` e `.spec.ts`) e a linha de `export` dele em `libs/[entidade]/data-access/src/index.ts` (o gerador a cria, e apagar só os arquivos deixa o export quebrado): data-access não tem componente, e o `--dry-run` do `@nx/angular:library` 22.3.3 não mostra opção que o evite (`--standalone=false` gera um módulo no lugar)
 - [ ] Criar controller/service em data-source
 - [ ] Adicionar tags corretas em cada lib
 
@@ -818,6 +826,10 @@ npx nx g @nx/js:library --directory=libs/[entidade]/data-source --bundler=none -
 ```bash
 npx nx g @nx/angular:library --directory=libs/shared/ui-[name] --name=shared-ui-[name] --unitTestRunner=jest --importPath=@[projeto]/shared/ui-[name] --tags=type:ui,scope:shared
 ```
+
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
+
+> **Runner e gerenciador vêm do perfil.** O runner de testes (`--unitTestRunner=jest` nos exemplos, nos geradores que o aceitam) e o prefixo do gerenciador (`npx` ou `pnpm`, conforme o bloco) são os do exemplo: use o runner do tipo de projeto ("Runner de testes por tipo de projeto") e o gerenciador de pacotes (`pnpm nx g ...`, `yarn nx g ...`) registrados em `.agent/System/project_profile.md` §2. Sem registro, infira do `nx.json` (`generators`) e do lockfile e declare a suposição.
 
 - [ ] Adicionar tags: `scope:shared`, `type:ui`
 - [ ] Componentes DEVEM ser presentational (dumb)

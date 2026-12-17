@@ -22,26 +22,31 @@ When `$ARGUMENTS` contains a PR number or "review".
 
 ### Step 1: Verify Branch State
 
-```bash
-# Check current branch
-git branch --show-current
+`[base]` é a branch de destino da PR: o campo `base` da spec ou, sem spec, a linha do tipo de trabalho (feature, bugfix, release ou hotfix) em "Base das PRs" de `.agent/System/project_profile.md` §3. Linha vazia ou perfil ausente: pergunte; não infira pelo nome da branch padrão. A PR de um `/task-team` sai da branch de sprint (head) para `[base]`.
 
-# Ensure not on main
+```bash
+git fetch origin [base]
+
+# Ensure not on the base
 BRANCH=$(git branch --show-current)
-if [ "$BRANCH" = "main" ]; then
-  echo "Error: Cannot create PR from main branch"
+if [ "$BRANCH" = "[base]" ]; then
+  echo "Error: Cannot create PR from the base branch"
   exit 1
 fi
 
-# Check commits ahead of main
-git log main..HEAD --oneline
+# Check commits ahead of the base
+git log origin/[base]..HEAD --oneline
+
+# A PR só leva commits: árvore suja (arquivo novo conta) = pare e peça o commit
+test -z "$(git status --porcelain)" || { echo "Error: commit or discard local changes first"; exit 1; }
 ```
 
 ### Step 2: Run Validations
 
 ```bash
-# All must pass
-npx nx affected -t lint test build --base=main
+# All must pass; <excluidos> = "Projetos fora do build afetado" (project_profile.md §2), sem --exclude se "nenhum" ou vazio
+npx nx affected -t lint test --base=origin/[base]
+npx nx affected -t build --base=origin/[base] --exclude=<excluidos>
 ```
 
 ### Step 3: Push Branch
@@ -57,13 +62,14 @@ Analyze commits to generate:
 
 1. **Title**: From `$ARGUMENTS` or first commit message
 2. **Summary**: List of changes from commit messages
-3. **Changed Files**: From `git diff --stat main`
+3. **Changed Files**: From `git diff --stat origin/[base]...HEAD`
 4. **Test Plan**: Based on affected libs
 
 ### Step 5: Create PR
 
 ```bash
 gh pr create \
+  --base [base] \
   --title "$ARGUMENTS" \
   --body "$(cat <<'EOF'
 ## Summary

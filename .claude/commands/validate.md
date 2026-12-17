@@ -12,6 +12,12 @@ Pipeline de validação pós-implementação. Você é o lead (Opus, advisor Fab
 
 ## Steps
 
+### 0. Base e range
+
+O range é o da tarefa inteira, `origin/[base]...HEAD`, e não `HEAD~1` (que só enxerga o último commit). `[base]` é o campo `base` da spec em curso ou, sem spec, a linha do tipo de trabalho em "Base das PRs" de `.agent/System/project_profile.md` §3; linha vazia: pergunte. Rode `git fetch origin [base]` antes.
+
+O range só enxerga commits. Antes de qualquer passo, exija a árvore limpa: `git status --porcelain` vazio (arquivo novo não rastreado conta). Se não estiver, pare e peça o commit: sem ele o diff do review e o gatilho do passo 3 saem vazios ou incompletos, enquanto o QA do passo 1 (`nx affected`) enxerga o trabalho local e poderia dar PASS sem revisão.
+
 ### 1. QA Pipeline — `qa-runner` (haiku)
 
 ```
@@ -19,7 +25,7 @@ Task tool:
   subagent_type: qa-runner
   description: "QA pipeline"
   prompt: |
-    Run the pipeline for scope: $ARGUMENTS (default: affected, base HEAD~1).
+    Run the pipeline for scope: $ARGUMENTS (default: affected, base origin/[base]).
     Report failures per project. Do not fix anything.
 ```
 
@@ -32,13 +38,21 @@ Task tool:
   subagent_type: code-reviewer
   description: "Review recent changes"
   prompt: |
-    Review the diff: git diff HEAD~1 (ou o range do scope).
+    Review the diff: git diff origin/[base]...HEAD (ou o range do scope).
     Return verdict + findings by severity.
 ```
 
-> Boundaries de arquitetura (tags/dependency matrix) já são cobertos pelo lint do Nx no passo 1; violações estruturais aparecem no review do passo 2.
+### 3. Arquitetura — skill `arch-validator` (condicional)
 
-### 3. AI-Guard (opcional — recomendado antes de release)
+Rode a skill `arch-validator` (Skill tool; não existe `subagent_type` com esse nome) quando o diff cria lib ou muda tags, `project.json` ou as regras de boundary:
+
+```bash
+git diff --name-only origin/[base]...HEAD -- '*project.json' '*eslint.config.*' '*.eslintrc*' 'tsconfig.base.json' nx.json
+```
+
+Saída vazia → pule o passo: as boundaries já são cobertas pelo lint do Nx no passo 1, e violação estrutural aparece no review do passo 2.
+
+### 4. AI-Guard (opcional — recomendado antes de release)
 
 3 auditores opus em paralelo via `/audit-report $ARGUMENTS` (performance + segurança + arquitetura).
 
@@ -53,6 +67,9 @@ Task tool:
 | Lint  | ✅/❌ |
 | Test  | ✅/❌ |
 | Build | ✅/❌ |
+
+### Arquitetura (arch-validator, se executado)
+- Veredicto e violações de boundary
 
 ### Code Review (code-reviewer)
 - Veredicto: APPROVE / APPROVE_WITH_NOTES / REQUEST_CHANGES

@@ -210,7 +210,7 @@ libs/user/data-access/
 ```
 
 **Regras:**
-- ✅ PODE: importar domain (DTOs, interfaces)
+- ✅ PODE: importar domain (interfaces e tipos; o DTO `*.dto.ts` com `class-validator` é só do backend, `interface-dto-architecture.md`)
 - ✅ PODE: usar HttpClient
 - ✅ PODE: gerenciar estado com signals
 - ❌ NÃO PODE: importar features
@@ -393,6 +393,8 @@ libs/shared/utils/
 }
 ```
 
+O prefixo do exemplo (`@[projeto]/[escopo]/[tipo]`) não é universal: há repositórios sem ele, com `@[escopo]/[tipo]` (por exemplo, `@order/domain`). Vale a forma dos aliases que o `tsconfig.base.json` já tem.
+
 ---
 
 ## 7. Tags para Enforce Module Boundaries
@@ -470,7 +472,11 @@ Cada lib deve ter tags em seu `project.json`:
 npx nx g @nx/angular:library --directory=libs/[escopo]/feature-[name] --name=[escopo]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[escopo]/feature-[name] --tags=type:feature,scope:[escopo]
 ```
 
-O nome não é posicional (`nx g @nx/angular:library feature-x --directory=...` falha com "Schema does not support positional arguments"); use `--directory` e `--name`. `--importPath` define o alias do `tsconfig.base.json`; o prefixo `@[projeto]` é marcador: copie o prefixo dos aliases do `tsconfig.base.json` do projeto. Acrescente `--dry-run` para ver o que será criado.
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
+
+> **Runner e gerenciador vêm do perfil.** O runner de testes (`--unitTestRunner=jest` nos exemplos, nos geradores que o aceitam) e o prefixo do gerenciador (`npx` ou `pnpm`, conforme o bloco) são os do exemplo: use o runner do tipo de projeto ("Runner de testes por tipo de projeto") e o gerenciador de pacotes (`pnpm nx g ...`, `yarn nx g ...`) registrados em `.agent/System/project_profile.md` §2. Sem registro, infira do `nx.json` (`generators`) e do lockfile e declare a suposição.
+
+O nome não é posicional (`nx g @nx/angular:library feature-x --directory=...` falha com "Schema does not support positional arguments"); use `--directory` e `--name`. `--importPath` define o alias do `tsconfig.base.json` (formato na nota acima). Acrescente `--dry-run` para ver o que será criado.
 
 - [ ] Adicionar tags: `scope:[escopo]`, `type:feature`
 - [ ] Criar facade local se necessário
@@ -486,13 +492,17 @@ npx nx g @nx/js:library --directory=libs/[entidade]/domain --name=[entidade]-dom
 npx nx g @nx/js:library --directory=libs/[entidade]/data-source --name=[entidade]-data-source --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@[projeto]/[entidade]/data-source --tags=type:data-source,scope:[entidade]
 ```
 
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
+
+> **Runner e gerenciador vêm do perfil.** O runner de testes (`--unitTestRunner=jest` nos exemplos, nos geradores que o aceitam) e o prefixo do gerenciador (`npx` ou `pnpm`, conforme o bloco) são os do exemplo: use o runner do tipo de projeto ("Runner de testes por tipo de projeto") e o gerenciador de pacotes (`pnpm nx g ...`, `yarn nx g ...`) registrados em `.agent/System/project_profile.md` §2. Sem registro, infira do `nx.json` (`generators`) e do lockfile e declare a suposição.
+
 Feature e data-access usam `@nx/angular:library`. Testado numa worktree temporária (Nx 22.3.3, `jest`): com `@nx/js:library --minimal` o spec de componente (`TestBed`) e o de serviço com `inject()` falham em `nx test` com `TS2307: Cannot find module '@angular/core/testing'`; com `@nx/angular:library` os dois passam no mesmo workspace, com o Angular instalado; logo, a causa é a configuração de `ts-jest` e TypeScript que o `@nx/js:library` gera, e não a falta do pacote. Domain e data-source não importam Angular e seguem com `@nx/js:library`.
 
 `@nx/nest:library` também funciona (`--directory` e `--name`, testado no Nx 22), mas exige o plugin `@nx/nest` instalado; `@nx/js:library` não exige. Se o gerador criar targets inferidos num workspace que declara executores explícitos, rode-o com `NX_ADD_PLUGINS=false`.
 
 - [ ] Criar DTOs em domain
 - [ ] Criar facade em data-access
-- [ ] Apagar o componente padrão que o gerador cria em `libs/[entidade]/data-access/src/lib/[entidade]-data-access/` (`.ts`, `.html`, `.css` e `.spec.ts`; o `index.ts` não o exporta): data-access não tem componente, e o `--dry-run` do `@nx/angular:library` 22.3.3 não mostra opção que o evite (`--standalone=false` gera um módulo no lugar)
+- [ ] Apagar o componente padrão que o gerador cria em `libs/[entidade]/data-access/src/lib/[entidade]-data-access/` (`.ts`, `.html`, `.css` e `.spec.ts`) e a linha de `export` dele em `libs/[entidade]/data-access/src/index.ts` (o gerador a cria, e apagar só os arquivos deixa o export quebrado): data-access não tem componente, e o `--dry-run` do `@nx/angular:library` 22.3.3 não mostra opção que o evite (`--standalone=false` gera um módulo no lugar)
 - [ ] Criar controller/service em data-source
 - [ ] Adicionar tags corretas em cada lib
 
@@ -501,6 +511,10 @@ Feature e data-access usam `@nx/angular:library`. Testado numa worktree temporá
 ```bash
 npx nx g @nx/angular:library --directory=libs/shared/ui-[name] --name=shared-ui-[name] --unitTestRunner=jest --importPath=@[projeto]/shared/ui-[name] --tags=type:ui,scope:shared
 ```
+
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
+
+> **Runner e gerenciador vêm do perfil.** O runner de testes (`--unitTestRunner=jest` nos exemplos, nos geradores que o aceitam) e o prefixo do gerenciador (`npx` ou `pnpm`, conforme o bloco) são os do exemplo: use o runner do tipo de projeto ("Runner de testes por tipo de projeto") e o gerenciador de pacotes (`pnpm nx g ...`, `yarn nx g ...`) registrados em `.agent/System/project_profile.md` §2. Sem registro, infira do `nx.json` (`generators`) e do lockfile e declare a suposição.
 
 - [ ] Adicionar tags: `scope:shared`, `type:ui`
 - [ ] Componentes DEVEM ser presentational (dumb)

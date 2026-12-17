@@ -86,7 +86,7 @@ A ordem importa. A migração `change-detection-eager` (`@angular/core` 22.2.1),
 
 | Passo | Ação |
 | --- | --- |
-| 1 | Projeto sem Nx e numa 21.x anterior à 21.2: subir antes para a última 21.x (a 21.0 só aceita TypeScript `<6.0` e a 21.2.27 aceita `>=5.9 <6.1`; a 21.1 não foi conferida). Em workspace Nx, pule este passo: a subida do Nx e do Angular é o `nx migrate` do passo 3. Para parar na 21.2, o Nx precisa estar em `>=22.6.0` |
+| 1 | Projeto sem Nx e numa 21.x anterior à 21.2: subir antes para a última 21.x com `ng update @angular/core@21 @angular/cli@21` (a 21.0 só aceita TypeScript `<6.0` e a 21.2.27 aceita `>=5.9 <6.1`; a 21.1 não foi conferida). Em workspace Nx, pule este passo: a subida do Nx e do Angular é o `nx migrate` do passo 3. Para parar na 21.2, o Nx precisa estar em `>=22.6.0` |
 | 2 | Substituir o que a v22 removeu: `ComponentFactoryResolver`, `provideRoutes`, Hammer e `checkNoChanges()`; com o projeto ainda compilando na v21 |
 | 3 | Conferir `Node` e `TypeScript` das versões da seção 3. Workspace Nx não tem `angular.json`: atualize com `npx nx migrate <versão do Nx>`, instale com o gerenciador do projeto e rode `npx nx migrate --run-migrations` (ver abaixo). Suba o TypeScript para 6.0 junto com o `@angular/core` 22, na mesma instalação |
 | 4 | Remover `changeDetection: ChangeDetectionStrategy.OnPush` dos componentes: o padrão da v22 cobre |

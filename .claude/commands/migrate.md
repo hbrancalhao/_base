@@ -49,7 +49,7 @@ Generate migration report showing:
 ### 4. Fix Mode
 
 When `--mode=fix`:
-1. Create a working branch: `migration/[type]-[date]`
+1. Create a working branch: `refactor/migrate-[type]-[date]` (o `type` de branch é `refactor` ou `chore`, conforme `.agent/SOPs/git_commit_instructions.md`; nunca `migration/`)
 2. Apply migrations file by file
 3. Run `npx nx affected -t lint` after each batch
 4. Run `npx nx affected -t test` after all changes

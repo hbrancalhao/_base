@@ -243,7 +243,7 @@ export function registerDocuments(worktree, paths, base, filters) {
   const before = readRegistryFile(join(worktree, REGISTRY_PATH));
   const issues = findRegistryIssues(before, base.repo, base.sha);
   if (issues.length > 0) {
-    throw new ApplyRefusedError(describeRegistryIssues(issues));
+    throw new ApplyRefusedError(describeRegistryIssues(issues, base));
   }
   const after = new Map(before);
   for (const path of normalized) {

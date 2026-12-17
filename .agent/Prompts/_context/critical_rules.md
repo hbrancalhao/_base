@@ -6,6 +6,7 @@
 - O que varia por projeto vem de `.agent/System/project_profile.md` do repositório atendido (template: `project_profile.template.md`)
 - NUNCA aplicar regra, branch, ambiente ou regra de negócio de outro repositório
 - Campo vazio não autoriza merge, release, migration nem mudança em produção: pergunte
+- QA e review comparam com `origin/[base]` (`git diff origin/[base]...HEAD`), nunca a base com ela mesma; o lead integra numa branch de sprint criada de `origin/[base]` e nunca mescla na base (a base só recebe PR)
 
 ### TypeScript
 - Max 5 statements / função, max 3 parâmetros
@@ -32,4 +33,4 @@
 
 ### Validação (FE)
 - NUNCA usar `class-validator` / `class-transformer` no frontend
-- DTOs com validators só o backend importa; local em código novo: `data-source` ou `domain/src/lib/dtos/`, o registrado em "Local dos DTOs com class-validator" do `project_profile.md`, senão o que predomina no código; o DTO faz `implements` da interface do domain
+- DTOs com validators só o backend importa; local em código novo: `data-source` (`dtos/` ou `<módulo>/dtos/`, a que o projeto usa) ou `domain/src/lib/dtos/`, o registrado em "Local dos DTOs com class-validator" do `project_profile.md`, senão o que predomina no código; o DTO faz `implements` da interface do domain

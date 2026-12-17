@@ -38,28 +38,43 @@ Task tool:
     [conteudo completo do SPEC_WORK_XXXX.md — ou da task legada]
 
     ## Base
-    [base] = [valor resolvido: campo `base` da spec; no modo legado, "Base das PRs" do project_profile.md §3]
+    [base] = [valor resolvido: campo `base` da spec; no modo legado, a linha do tipo da task em "Base das PRs" do project_profile.md §3; vazia: pergunte]
 
     ## Finalizacao
-    1. npx nx affected -t lint test build --base=[base] — tudo verde
+    1. git fetch origin [base]; npx nx affected -t lint test --base=origin/[base] e
+       npx nx affected -t build --base=origin/[base] --exclude=<excluidos> — tudo verde
+       (<excluidos> = "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio)
     2. Commit convencional: feat|fix(scope): WORK-XXXX descricao
     3. Reporte: arquivos criados/modificados, resultado da validacao, hash do commit
 ```
 
 Implementer falhou validação 2× → escale UM tier: re-spawne com `model: opus` + histórico do erro.
 
-### Fase 3: Review Gate (lead)
+### Fase 3: Gates
 
-Revise o diff você mesmo (`git diff HEAD~1`) contra `.agent/Prompts/_context/critical_rules.md`:
+Compare sempre a tarefa inteira com a base remota, nunca `HEAD~1` (a tarefa pode ter vários commits): `git fetch origin [base]` e o range `origin/[base]...HEAD`.
 
-- Diff ≤ ~300 linhas → revisão inline sua
-- Diff maior → spawne `code-reviewer` (opus) com o range
+1. `qa-runner` (haiku) roda em TODOS os casos, antes da revisão, contra `origin/[base]`:
 
-Findings critical/high → devolva ao implementer (re-spawn com os findings). Verde → prossiga.
+```
+Task tool:
+  subagent_type: qa-runner
+  description: "QA WORK-XXXX"
+  prompt: |
+    Run the affected pipeline against base origin/[base].
+    Report failures per project. Do not fix anything.
+```
+
+2. Com QA verde, meça o diff: `git diff --shortstat origin/[base]...HEAD` (inserções + remoções). Revise contra `.agent/Prompts/_context/critical_rules.md`:
+
+- Diff ≤ ~300 linhas → revisão inline sua (decisão do mantenedor)
+- Diff maior → spawne `code-reviewer` (opus) com o range `origin/[base]...HEAD`
+
+Falha de QA ou findings critical/high → devolva ao implementer (re-spawn com o relatório e os findings). Verde → prossiga.
 
 ### Fase 4: Fechamento
 
-1. Atualize `SPEC_WORK_XXXX.md` → `status: done` (ou o status da task legada) e faça o commit dessa mudança
+1. Atualize `SPEC_WORK_XXXX.md` → `status: done` (ou o status da task legada) e faça o commit dessa mudança só se a spec for versionada (`git check-ignore -q <spec>`: saída 0 = ignorada); se for ignorada, basta atualizar o arquivo. Nunca `git add -f`.
 2. Resumo: arquivos, commit, QA, veredicto do review
 3. Próxima task pendente? Ofereça continuar
 
@@ -67,5 +82,5 @@ Findings critical/high → devolva ao implementer (re-spawn com os findings). Ve
 
 - NUNCA implemente inline — o implementer executa, você decide e revisa
 - SEMPRE inclua a spec COMPLETA no prompt (o subagente não tem seu contexto)
-- SEMPRE aplique o review gate antes de marcar done
+- SEMPRE aplique os gates (QA e review) antes de marcar done
 - Escalação de modelo só com falha registrada (2×), nunca preventiva

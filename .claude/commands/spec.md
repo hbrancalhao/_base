@@ -35,7 +35,7 @@ Confirma a geração de specs para todas as PRDs listadas?
 
 ### Fase 2: Conversao em Paralelo
 
-Após confirmação, para cada PRD aprovada, spawne `spec-writer` (sonnet via frontmatter) em PARALELO — uma mensagem, N Task calls:
+Após confirmação, resolva a `base` de cada PRD ANTES de spawnar (o subagente não conversa com o usuário): a linha do tipo da PRD (`bug` → bugfix; `enhancement` e `feature` → feature; release ou hotfix quando a PRD ou a task declarar) em "Base das PRs" de `.agent/System/project_profile.md` §3; perfil antigo com um valor só vale para feature. Linha vazia ou perfil ausente (hotfix inclusive): pergunte você mesmo ao usuário e não infira. Então, para cada PRD aprovada, spawne `spec-writer` (sonnet via frontmatter) em PARALELO — uma mensagem, N Task calls:
 
 ```
 Task tool:
@@ -43,6 +43,7 @@ Task tool:
   description: "Generate spec for WORK-XXXX"
   prompt: |
     PRD file to convert: .agent/Tasks/DEV_PRD_WORK_XXXX.md
+    base (resolvida pelo lead): <branch>
 
     Read the PRD, verify it's approved, then create SPEC_WORK_XXXX.md following the template at .agent/Tasks/TEMPLATE_spec.md
 ```
@@ -54,7 +55,7 @@ Antes de apresentar, revise CADA spec gerada (você é o gate):
 1. Paths citados existem no codebase (ou estão marcados como `criar`)? Spot-check com Glob
 2. Ações seguem ordem de dependência (domain → data-access → feature)?
 3. Seção de testes cobre todos os arquivos novos/modificados?
-4. Frontmatter completo (branch, base, status: pending)?
+4. Frontmatter completo (branch, base, status: pending)? A `base` é a que você resolveu na Fase 2 (linha do tipo em "Base das PRs" do perfil, §3), sem inferência
 
 Spec reprovada → re-spawne o `spec-writer` com o problema apontado. Máx 2 tentativas; depois escale para opus com o histórico.
 
@@ -85,7 +86,7 @@ Abra `SPEC_WORK_XXXX.md` em `.agent/Tasks/`
 Quando o usuario informar que uma task foi concluida:
 
 1. Leia o `SPEC_WORK_XXXX.md` correspondente
-2. Atualize o frontmatter: `status: done`
+2. Atualize o frontmatter: `status: done` (commite a mudança só se a spec for versionada (`git check-ignore -q <spec>`: saída 0 = ignorada); se for ignorada, basta atualizar o arquivo. Nunca `git add -f`)
 3. Verifique se o `DEV_PRD_WORK_XXXX.md` correspondente existe
 4. Pergunte ao usuario: "A spec WORK-XXXX esta marcada como done. Deseja deletar a PRD correspondente (DEV_PRD_WORK_XXXX.md)?"
 5. Se confirmado, delete a PRD

@@ -53,7 +53,7 @@ stack:
 
 | Document | Purpose |
 |----------|---------|
-| [Project Profile](./System/project_profile.template.md) | Template for everything that varies per project (branches, environments, migrations, mobile, locks). Each repository fills its own `project_profile.md` |
+| Project Profile (`.agent/System/project_profile.md`) | Everything that varies per project (branches, environments, migrations, mobile, locks). Each repository keeps its own, copied from the model [project_profile.template.md](./System/project_profile.template.md) |
 | [Model Hierarchy](./System/model_hierarchy.md) | Model-per-role policy for agents/teams (fable/opus/sonnet/haiku) |
 | [TypeScript Clean Code](./System/typescript_clean_code.md) | Naming, functions, comments policy |
 | [Nx Architecture Rules](./System/nx_architecture_rules.md) | Lib dependencies & boundaries |
@@ -169,11 +169,16 @@ stack:
 pnpm start                          # Serve web + api
 
 # Verification (run before commit)
-npx nx affected -t lint test build --base=main
+npx nx affected -t lint test --base=origin/[base]
+npx nx affected -t build --base=origin/[base] --exclude=<excluidos>   # <excluidos>: "Projetos fora do build afetado" (project_profile.md §2); sem --exclude se "nenhum" ou vazio
 
-# Generate libs (@[projeto]: copie o prefixo dos aliases do tsconfig.base.json do projeto)
+# Generate libs (o formato do alias vem do tsconfig.base.json: ver a nota abaixo)
 npx nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[scope]/feature-[name] --tags=type:feature,scope:[scope]
 ```
+
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
+
+> **Runner e gerenciador vêm do perfil.** O runner de testes (`--unitTestRunner=jest` nos exemplos, nos geradores que o aceitam) e o prefixo do gerenciador (`npx` ou `pnpm`, conforme o bloco) são os do exemplo: use o runner do tipo de projeto ("Runner de testes por tipo de projeto") e o gerenciador de pacotes (`pnpm nx g ...`, `yarn nx g ...`) registrados em `.agent/System/project_profile.md` §2. Sem registro, infira do `nx.json` (`generators`) e do lockfile e declare a suposição.
 
 ---
 

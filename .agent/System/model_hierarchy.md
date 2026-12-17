@@ -70,4 +70,4 @@ Context pack — leia em UM batch antes de qualquer coisa:
 | ≥ 2 unidades independentes | Team em paralelo + task list compartilhada (`/task-team`, `/orchestrate`, `/audit-report`) |
 | Unidades com dependência | Mesmo team, wire com `blockedBy` |
 | 1 unidade | 1 agente único do tier certo |
-| Implementação concluída | Gate: `qa-runner` (T4) → `code-reviewer` (T1 `xhigh`) |
+| Implementação concluída | Gate: `qa-runner` (T4) → `code-reviewer` (T1 `xhigh`); no `/task`, diff ≤ ~300 linhas é revisado pelo lead, com o `qa-runner` sempre |

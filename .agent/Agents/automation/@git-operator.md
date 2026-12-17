@@ -216,9 +216,9 @@ test(scope): add tests for [feature]
 Before creating commit, verify:
 
 ```markdown
-- [ ] `npx nx affected -t lint --base=main` passes
-- [ ] `npx nx affected -t test --base=main` passes
-- [ ] `npx nx affected -t build --base=main` passes
+- [ ] `npx nx affected -t lint --base=origin/[base]` passes
+- [ ] `npx nx affected -t test --base=origin/[base]` passes
+- [ ] `npx nx affected -t build --base=origin/[base] --exclude=<excluded>` passes (`[base]`: the spec `base` or the work-type row in "Base das PRs", `<excluded>`: "Projetos fora do build afetado"; both in `.agent/System/project_profile.md`; omit `--exclude` when `nenhum`/empty)
 - [ ] No sensitive data in staged files
 - [ ] Message follows convention
 - [ ] Scope matches changed files

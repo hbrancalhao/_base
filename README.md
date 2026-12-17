@@ -445,12 +445,17 @@ Crie `.claude/settings.local.json` para configurações pessoais (não commitado
 pnpm start                          # Serve web + api
 
 # Verificação
-pnpm nx affected -t lint test build --base=main
+pnpm nx affected -t lint test --base=origin/[base]
+pnpm nx affected -t build --base=origin/[base] --exclude=<excluidos>   # <excluidos>: "Projetos fora do build afetado" (project_profile.md §2); sem --exclude se "nenhum" ou vazio
 
-# Gerar libs (@[projeto]: copie o prefixo dos aliases do tsconfig.base.json do projeto)
+# Gerar libs (o formato do alias vem do tsconfig.base.json: ver a nota abaixo)
 pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --importPath=@[projeto]/[scope]/feature-[name] --unitTestRunner=jest --tags=type:feature,scope:[scope]
 pnpm nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --importPath=@[projeto]/[scope]/domain --bundler=none --unitTestRunner=jest --tags=type:domain,scope:[scope]
 ```
+
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
+
+> **Runner e gerenciador vêm do perfil.** O runner de testes (`--unitTestRunner=jest` nos exemplos, nos geradores que o aceitam) e o prefixo do gerenciador (`npx` ou `pnpm`, conforme o bloco) são os do exemplo: use o runner do tipo de projeto ("Runner de testes por tipo de projeto") e o gerenciador de pacotes (`pnpm nx g ...`, `yarn nx g ...`) registrados em `.agent/System/project_profile.md` §2. Sem registro, infira do `nx.json` (`generators`) e do lockfile e declare a suposição.
 
 ---
 
@@ -502,9 +507,9 @@ cd ~/projects/meu-app && .claude/hooks/setup.sh --update
 ## Contribuindo
 
 1. Fork o repositório
-2. Crie sua branch (`git checkout -b feature/minha-feature`)
+2. Crie sua branch (`git checkout -b feat/minha-feature`)
 3. Commit suas mudanças (`git commit -m 'feat: adiciona feature'`)
-4. Push para a branch (`git push origin feature/minha-feature`)
+4. Push para a branch (`git push origin feat/minha-feature`)
 5. Abra um Pull Request
 
 ---

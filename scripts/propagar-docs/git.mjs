@@ -142,6 +142,12 @@ export function commitExists(repo, sha) {
   return gitSucceeds(repo, ['cat-file', '-e', `${sha}^{commit}`]);
 }
 
+export function isShallow(repo) {
+  return (
+    gitText(repo, ['rev-parse', '--is-shallow-repository']).trim() === 'true'
+  );
+}
+
 export function isAncestor(repo, ancestor, descendant) {
   return gitSucceeds(repo, [
     'merge-base',

@@ -1005,11 +1005,12 @@ describe('registro à frente do _base e raízes sem .agent', () => {
     const { w, first } = received();
     const applied = apply(w, ['--ref-base', first]);
     assert.equal(applied.code, 2);
-    assert.match(applied.stderr, /git fetch/);
     assert.match(applied.stderr, /à frente/);
+    assert.match(applied.stderr, /--ref-base .* é mais antigo que o registro/);
+    assert.doesNotMatch(applied.stderr, /rode "git fetch" nele e repita/);
     const registered = register(w, ['--ref-base', first]);
     assert.equal(registered.code, 2);
-    assert.match(registered.stderr, /git fetch/);
+    assert.match(registered.stderr, /--ref-base .* é mais antigo/);
     assert.equal(read(w, FILE), V1);
     assert.equal(sh(w.worktree, 'status', '--porcelain'), '');
   });
@@ -1062,6 +1063,104 @@ describe('registro à frente do _base e raízes sem .agent', () => {
     );
   });
 
+  test('cada causa recebe a saída certa: ref-base antigo, origin/main atrasado, relatório com HEAD atrás', () => {
+    const { w, first } = received();
+    const explicit = apply(w, ['--ref-base', first]).stderr;
+    assert.match(explicit, /Ref do _base em uso: /);
+    assert.match(explicit, /passe uma ref que contenha o commit registrado/);
+    sh(w.base, 'update-ref', 'refs/remotes/origin/main', first);
+    const stale = apply(w).stderr;
+    assert.match(stale, /origin\/main do checkout do _base está atrás/);
+    assert.match(stale, /rode "git fetch" nele e repita/);
+    assert.doesNotMatch(stale, /--ref-base .* é mais antigo/);
+    sh(w.base, 'reset', '-q', '--hard', first);
+    const text = run(w, ['--ref-base', first, '--ref', 'propagar']).stdout;
+    assert.match(text, /Saída:/);
+    assert.match(text, /passe uma ref que contenha o commit registrado/);
+    const head = run(w, ['--ref', 'propagar']).stdout;
+    assert.match(head, /o relatório compara com o HEAD do checkout do _base/);
+    assert.match(head, /passe --ref-base origin\/main/);
+  });
+
+  test('commit ausente: checkout comum manda "git fetch" e cita o histórico reescrito; clone raso manda "--unshallow"', () => {
+    const { w } = received();
+    const ghost = 'a'.repeat(40);
+    const text = read(w, REGISTRY).replace(
+      /"commit": "[0-9a-f]+"/,
+      `"commit": "${ghost}"`,
+    );
+    saveInProject(w, { [REGISTRY]: text });
+    const common = apply(w).stderr;
+    assert.match(common, /rode "git fetch" nele e repita/);
+    assert.match(common, /histórico do _base reescrito/);
+    assert.match(common, /SHA completo de um commit do _base/);
+    assert.match(common, /--find-object=<blob da entrada>/);
+    assert.match(common, /o que o projeto desfez pode voltar/);
+    assert.doesNotMatch(common, /--unshallow/);
+    advanceBase(w, { [FILE]: doc({ 2: 'v3' }) });
+    const shallow = join(w.root, 'base-rasa');
+    sh(w.root, 'clone', '-q', '--depth', '1', `file://${w.base}`, shallow);
+    const refused = apply({ ...w, base: shallow }).stderr;
+    assert.match(refused, /clone raso do _base/);
+    assert.match(refused, /git fetch --unshallow/);
+    assert.doesNotMatch(refused, /histórico do _base reescrito/);
+  });
+
+  test('registro à frente num clone raso: "git fetch --unshallow" vem primeiro', () => {
+    const { w } = received();
+    const shallow = join(w.root, 'base-rasa');
+    sh(w.root, 'clone', '-q', `file://${w.base}`, shallow);
+    advanceBase(w, { [FILE]: doc({ 2: 'v3' }) });
+    sh(shallow, 'fetch', '-q', '--depth', '1', 'origin', 'main');
+    assert.equal(
+      sh(shallow, 'rev-parse', '--is-shallow-repository').trim(),
+      'true',
+    );
+    const refused = apply({ ...w, base: shallow });
+    assert.equal(refused.code, 2);
+    assert.match(refused.stderr, /não é ancestral do commit do _base em uso/);
+    const lines = refused.stderr
+      .split('\n')
+      .filter((l) => l.startsWith('  - '));
+    assert.match(lines[0], /git fetch --unshallow/);
+    assert.match(lines.at(-1), /histórico do _base reescrito/);
+    assert.equal(read(w, FILE), V1);
+    const common = apply(w).stderr;
+    assert.doesNotMatch(common, /--unshallow/);
+  });
+
+  test('a entrada corrigida à mão destrava: SHA completo de um commit existente do _base', () => {
+    const { w } = received();
+    const entry = registry(w)[FILE];
+    const ghost = 'b'.repeat(40);
+    const broken = read(w, REGISTRY).replace(entry.commit, ghost);
+    saveInProject(w, { [REGISTRY]: broken });
+    assert.equal(apply(w).code, 2);
+    const fixed = broken.replace(ghost, sh(w.base, 'rev-parse', 'HEAD').trim());
+    saveInProject(w, { [REGISTRY]: fixed });
+    assert.equal(apply(w).code, 0);
+  });
+
+  test('entrada sem "commit" ou com "commit" ou "blob" abreviado é registro inválido, e nada é gravado', () => {
+    const { w } = received();
+    const entry = registry(w)[FILE];
+    const original = read(w, REGISTRY);
+    const without = original.replace(/,\s*"commit": "[0-9a-f]+"/, '');
+    const short = original.replace(entry.commit, entry.commit.slice(0, 12));
+    const shortBlob = original.replace(entry.blob, entry.blob.slice(0, 12));
+    for (const text of [without, short, shortBlob]) {
+      assert.notEqual(text, original);
+      saveInProject(w, { [REGISTRY]: text });
+      const refused = apply(w, [
+        '--ref-base',
+        sh(w.base, 'rev-parse', 'HEAD~1').trim(),
+      ]);
+      assert.equal(refused.code, 2);
+      assert.match(refused.stderr, /"commit" com o SHA completo/);
+      assert.equal(read(w, FILE), V1);
+    }
+  });
+
   test('o registro é lido e preservado mesmo com raizes sem .agent', () => {
     const agent = '.claude/agents/r.md';
     const w = world({
@@ -1079,6 +1178,71 @@ describe('registro à frente do _base e raízes sem .agent', () => {
     assert.equal(byPath(result)[agent].acao, 'nenhuma');
     assert.equal(read(w, agent), V1);
     assert.deepEqual(registry(w)[agent], entry);
+  });
+});
+
+describe('registro com vários commits e documentos fora das raízes', () => {
+  const V1 = doc();
+  const V2 = doc({ 2: 'v2' });
+  const X = `${A}x.md`;
+  const Y = `${A}y.md`;
+
+  function receivedInTwoSteps() {
+    const w = world({
+      versions: [{ [X]: V1, [Y]: V1 }, { [X]: V2 }, { [Y]: V2 }],
+      project: { [X]: V1, [Y]: V1 },
+    });
+    const [third, second] = ['HEAD', 'HEAD~1'].map((ref) =>
+      sh(w.base, 'rev-parse', ref).trim(),
+    );
+    for (const ref of [second, third]) {
+      assert.equal(apply(w, ['--ref-base', ref]).code, 0);
+      sh(w.worktree, 'add', '-A');
+      sh(w.worktree, 'commit', '-q', '-m', `recebe ${ref.slice(0, 7)}`);
+    }
+    return { w, second, third };
+  }
+
+  test('com vários commits no registro, só o que está à frente é apontado', () => {
+    const { w, second, third } = receivedInTwoSteps();
+    assert.equal(registry(w)[X].commit, second);
+    assert.equal(registry(w)[Y].commit, third);
+    const refused = apply(w, ['--ref-base', second]);
+    assert.equal(refused.code, 2);
+    assert.match(
+      refused.stderr,
+      new RegExp(`commit ${third.slice(0, 12)} não é ancestral`),
+    );
+    assert.doesNotMatch(
+      refused.stderr,
+      new RegExp(`commit ${second.slice(0, 12)}`),
+    );
+    assert.match(refused.stderr, /\(1 documento\(s\)\)/);
+    assert.equal(read(w, Y), V2);
+  });
+
+  test('entradas de documentos fora de raizes são preservadas ao lado das de dentro', () => {
+    const agent = '.claude/agents/r.md';
+    const w = world({
+      versions: [
+        { [agent]: V1, [X]: V1 },
+        { [agent]: V2, [X]: V2 },
+      ],
+      project: { [agent]: V1, [X]: V1 },
+    });
+    assert.equal(apply(w).code, 0);
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'recebe V2');
+    const before = registry(w);
+    assert.deepEqual(Object.keys(before).sort(), [agent, X].sort());
+    saveInProject(w, { [agent]: V1, [X]: V2 });
+    w.config = { raizes: ['.claude/agents'], escopo: ['.claude/agents/**'] };
+    writeConfig(w);
+    const result = report(apply(w));
+    assert.equal(byPath(result)[agent].acao, 'nenhuma');
+    assert.equal(read(w, agent), V1);
+    assert.equal(read(w, X), V2);
+    assert.deepEqual(registry(w), before);
   });
 });
 
@@ -1102,6 +1266,15 @@ describe('frontmatter que sobra vazio', () => {
       lockFrontmatter(content, content).content.toString(),
       content.toString(),
     );
+  });
+
+  test('se o corpo que sobra começa com um bloco "---", o documento é listado em vez de ser reinterpretado', () => {
+    const incoming = Buffer.from(
+      '---\nmodel: fable\n---\n---\nmodel: x\n---\ncorpo\n',
+    );
+    const result = lockFrontmatter(Buffer.from('corpo antigo\n'), incoming);
+    assert.equal(result.content, undefined);
+    assert.match(result.failure, /começa com "---"/);
   });
 
   test('o mesmo vale com CRLF e no plano de troca', () => {
@@ -1178,6 +1351,77 @@ describe('documento listado por "tabela de modelos": os passos do README', () =>
     const item = byPath(report(apply(w)))['System/tiers.md'];
     assert.deepEqual([item.acao, item.detalhe], ['nenhuma', 'semNovidade']);
     assert.equal(read(w, FILE), mine);
+  });
+});
+
+describe('passo 2 do README: as linhas vizinhas à da tabela de modelos', () => {
+  const FILE = '.agent/SOPs/orchestration_workflow.md';
+  const fixture = (name) =>
+    readFileSync(
+      new URL(`./propagar-docs.fixtures/${name}.txt`, import.meta.url),
+      'utf8',
+    );
+  const OLD = fixture('orchestration_workflow.e31c4ee');
+  const CURRENT = fixture('orchestration_workflow.atual');
+  const NOTE_START = 'O `/orchestrate` roda o protocolo';
+  const MODEL_ROW = /^\|.*\b(?:opus|sonnet|haiku|fable)\b.*\|$/;
+  const firstCell = (row) => row.split('|')[1].trim();
+  const currentRows = new Map(
+    CURRENT.split('\n')
+      .filter((line) => MODEL_ROW.test(line))
+      .map((row) => [firstCell(row), row]),
+  );
+  const withBaseRows = (text) =>
+    text
+      .split('\n')
+      .map((line) =>
+        MODEL_ROW.test(line)
+          ? (currentRows.get(firstCell(line)) ?? line)
+          : line,
+      )
+      .join('\n');
+  const note = CURRENT.split('\n').find((line) => line.startsWith(NOTE_START));
+
+  const fixtureWorld = () =>
+    world({
+      versions: [{ [FILE]: OLD }, { [FILE]: CURRENT }],
+      project: { [FILE]: OLD },
+    });
+  const state = (w) => {
+    const project = report(apply(w));
+    return { item: byPath(project)['SOPs/orchestration_workflow.md'], project };
+  };
+  const copyNeighbours = (text) =>
+    text.replace(/\n\n(?=Spawn SEMPRE)/, `\n\n${note}\n\n`);
+
+  test('o documento real, a partir da versão antiga, é listado por "tabela de modelos"', () => {
+    const w = fixtureWorld();
+    const { item } = state(w);
+    assert.deepEqual([item.acao, item.motivo], ['listar', 'tabela de modelos']);
+    assert.ok(note, 'a nota logo abaixo da tabela existe na versão atual');
+    assert.notEqual(withBaseRows(OLD), OLD);
+  });
+
+  test('só as linhas de modelo iguais às do _base ainda dão conflito, sem gravar nem avançar o registro', () => {
+    const w = fixtureWorld();
+    saveInProject(w, { [FILE]: withBaseRows(OLD) });
+    const { project } = state(w);
+    assert.deepEqual(
+      project.conflitos.map((c) => c.caminho),
+      [FILE],
+    );
+    assert.equal(read(w, FILE), withBaseRows(OLD));
+    assert.equal(existsSync(join(w.worktree, REGISTRY)), false);
+  });
+
+  test('copiando também a nota vizinha, o documento mescla e o resto da versão nova chega', () => {
+    const w = fixtureWorld();
+    saveInProject(w, { [FILE]: copyNeighbours(withBaseRows(OLD)) });
+    const { item, project } = state(w);
+    assert.deepEqual(project.conflitos, []);
+    assert.equal(item.acao, 'mesclar');
+    assert.equal(read(w, FILE), CURRENT);
+    assert.equal(registry(w)[FILE].blob, blobOf(w.base, 'HEAD', FILE));
   });
 });
 

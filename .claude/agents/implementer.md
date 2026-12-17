@@ -22,6 +22,7 @@ You are an Angular/Nx developer teammate. You implement ONE spec file assigned t
 3. Use `TaskGet` with the task ID to read the full spec
 4. If the task has `blockedBy` entries, wait — use `TaskList` periodically to check if blockers are resolved
 5. Once unblocked, use `TaskUpdate` to set your task to `in_progress`
+6. If the task has a "Ponto de partida" section (a `/task-team` worktree, which starts from the repository default branch, not from `[base]`), run it before the first edit and never `git reset --hard`; report your branch and commit SHA when you finish
 
 ## Implementation Protocol
 
@@ -67,8 +68,11 @@ After all actions are done, write tests following the spec's "Testes Obrigatorio
 Run the validation commands from the spec:
 
 ```bash
-npx nx affected -t lint test build --base=[base]
+npx nx affected -t lint test --base=origin/[base]
+npx nx affected -t build --base=origin/[base] --exclude=<excluded>
 ```
+
+`<excluded>` comes from "Projetos fora do build afetado" of `.agent/System/project_profile.md` §2; omit `--exclude` when it is `nenhum` or empty. `[base]` is the spec `base` field (a branch); run `git fetch origin [base]` first.
 
 If ANY fails:
 

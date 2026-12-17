@@ -310,7 +310,7 @@ nx_impact:
       type: util
       changes: ["Add helper function"]
 
-  # New libs to be created (@[projeto]: copie o prefixo dos aliases do tsconfig.base.json do projeto)
+  # New libs to be created (o formato do alias vem do tsconfig.base.json, com ou sem prefixo de projeto)
   libs_to_create:
     - path: "libs/[scope]/feature-[name]"
       type: feature
@@ -388,6 +388,8 @@ tsconfig_paths:
 # ============================================
 commands:
   # Step 1: Generate libraries
+  # O formato inteiro de --importPath vem dos aliases do tsconfig.base.json (com prefixo: @acme/order/domain; sem prefixo: @order/domain).
+  # --unitTestRunner e o prefixo npx/pnpm vêm de .agent/System/project_profile.md §2 (runner por tipo de projeto, gerenciador de pacotes).
   generate:
     - cmd: "npx nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[scope]/feature-[name] --tags=type:feature,scope:[scope]"
       description: "Create feature library"
@@ -405,11 +407,11 @@ commands:
   
   # Step 3: Build & Test
   verify:
-    - cmd: "npx nx affected -t lint --base=main"
+    - cmd: "npx nx affected -t lint --base=origin/[base]"
       description: "Lint affected projects"
-    - cmd: "npx nx affected -t test --base=main"
+    - cmd: "npx nx affected -t test --base=origin/[base]"
       description: "Test affected projects"
-    - cmd: "npx nx affected -t build --base=main"
+    - cmd: "npx nx affected -t build --base=origin/[base] --exclude=<excluidos>"
       description: "Build affected projects"
   
   # Step 4: Run locally
@@ -1042,7 +1044,7 @@ describe('[Name]PageComponent', () => {
 **Test Commands**:
 ​```bash
 # Run tests for affected projects only
-npx nx affected -t test --base=main
+npx nx affected -t test --base=origin/[base]
 
 # Run specific lib tests with coverage
 npx nx test [scope]-feature-[name] --coverage
@@ -1110,8 +1112,8 @@ npx nx run-many --target=test --configuration=ci
 
 ### Testing
 - [ ] Unit test coverage > 80%
-- [ ] All tests pass: `npx nx affected -t test --base=main`
-- [ ] No lint errors: `npx nx affected -t lint --base=main`
+- [ ] All tests pass: `npx nx affected -t test --base=origin/[base]`
+- [ ] No lint errors: `npx nx affected -t lint --base=origin/[base]`
 
 ### Documentation
 - [ ] Public API exported in `index.ts`
@@ -1120,7 +1122,7 @@ npx nx run-many --target=test --configuration=ci
 - [ ] Affected docs in `.agent/` and their indexes updated (if applicable)
 
 ### Deployment
-- [ ] Builds successfully: `npx nx affected -t build --base=main`
+- [ ] Builds successfully: `npx nx affected -t build --base=origin/[base] --exclude=<excluidos>`
 - [ ] Deployed to staging environment
 - [ ] Acceptance testing passed
 - [ ] Deployed to production
@@ -1227,7 +1229,7 @@ _(No PRDs planned)_
 ## 🔑 Quick Commands Reference
 
 ```bash
-# Generate new scope structure (@[projeto]: copie o prefixo dos aliases do tsconfig.base.json do projeto)
+# Generate new scope structure (o formato do alias vem do tsconfig.base.json: ver a nota abaixo)
 npx nx g @nx/angular:library --directory=libs/[scope]/data-access --name=[scope]-data-access --unitTestRunner=jest --importPath=@[projeto]/[scope]/data-access --tags=type:data-access,scope:[scope]
 npx nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[scope]/feature-[name] --tags=type:feature,scope:[scope]
 npx nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@[projeto]/[scope]/domain --tags=type:domain,scope:[scope]
@@ -1237,10 +1239,15 @@ npx nx g @nx/angular:component libs/[scope]/feature-[name]/src/lib/[name]/[name]
 npx nx g @nx/angular:service [name] --project=[scope]-data-access --path=libs/[scope]/data-access/src/lib/services --type=service
 
 # Verify changes
-npx nx affected -t lint test build --base=main
+npx nx affected -t lint test --base=origin/[base]
+npx nx affected -t build --base=origin/[base] --exclude=<excluidos>   # <excluidos>: "Projetos fora do build afetado" (project_profile.md §2); sem --exclude se "nenhum" ou vazio
 
 # Serve applications
 npx nx serve web
 npx nx serve api
 pnpm start  # Both simultaneously
 ```
+
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
+
+> **Runner e gerenciador vêm do perfil.** O runner de testes (`--unitTestRunner=jest` nos exemplos, nos geradores que o aceitam) e o prefixo do gerenciador (`npx` ou `pnpm`, conforme o bloco) são os do exemplo: use o runner do tipo de projeto ("Runner de testes por tipo de projeto") e o gerenciador de pacotes (`pnpm nx g ...`, `yarn nx g ...`) registrados em `.agent/System/project_profile.md` §2. Sem registro, infira do `nx.json` (`generators`) e do lockfile e declare a suposição.

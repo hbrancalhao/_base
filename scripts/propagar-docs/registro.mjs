@@ -3,12 +3,14 @@ import {
   GitError,
   commitExists,
   isAncestor,
+  isShallow,
   readBlobs,
   readTree,
 } from './git.mjs';
 
 export const REGISTRY_PATH = '.agent/propagacao.json';
 const REGISTRY_VERSION = 1;
+const FULL_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 
 export class RegistryError extends GitError {}
 
@@ -16,7 +18,10 @@ function validEntry(entry) {
   return (
     entry !== null &&
     typeof entry === 'object' &&
-    typeof entry.blob === 'string'
+    typeof entry.blob === 'string' &&
+    typeof entry.commit === 'string' &&
+    FULL_SHA.test(entry.blob) &&
+    FULL_SHA.test(entry.commit)
   );
 }
 
@@ -39,7 +44,7 @@ export function parseRegistry(buffer) {
     Object.values(docs).every(validEntry);
   if (!ok) {
     throw new RegistryError(
-      `${REGISTRY_PATH} tem formato inesperado (versão ${REGISTRY_VERSION}); corrija-o antes de rodar.`,
+      `${REGISTRY_PATH} tem formato inesperado (versão ${REGISTRY_VERSION}; cada documento precisa de "blob" e de "commit" com o SHA completo); corrija-o antes de rodar.`,
     );
   }
   return new Map(Object.entries(docs));
@@ -99,7 +104,6 @@ function registryIssue(commit, documents, repo, baseSha) {
 function groupByCommit(registry) {
   const groups = new Map();
   for (const [path, { commit }] of registry) {
-    if (typeof commit !== 'string') continue;
     groups.set(commit, [...(groups.get(commit) ?? []), path]);
   }
   return groups;
@@ -117,7 +121,51 @@ export function findRegistryIssues(registry, repo, baseSha) {
     .filter(Boolean);
 }
 
-export function describeRegistryIssues(issues) {
+const MANUAL_FIX = `histórico do _base reescrito (o commit registrado não é mais o mesmo): não há saída automática; em ${REGISTRY_PATH} do projeto, troque o "commit" do documento pelo SHA completo de um commit do _base que contenha o "blob" registrado (o mais antigo de "git log --format=%H --find-object=<blob da entrada> origin/main -- <documento>" serve); apagar a entrada também destrava, mas o registro deixa de valer para o documento: o que o projeto desfez pode voltar e um documento que o projeto removeu pode ser recriado`;
+
+const manualExit = () => `se continuar à frente depois disso: ${MANUAL_FIX}`;
+
+function behindExits(base) {
+  if (base.explicitRef) {
+    return [
+      `--ref-base ${base.ref} é mais antigo que o registro: repetir o comando falha igual; passe uma ref que contenha o commit registrado (por exemplo --ref-base origin/main, depois de "git fetch")`,
+    ];
+  }
+  if (base.writing) {
+    return [
+      `${base.ref} do checkout do _base está atrás do que o projeto recebeu: rode "git fetch" nele e repita`,
+    ];
+  }
+  return [
+    `o relatório compara com o ${base.ref} do checkout do _base, que está atrás do que o projeto recebeu: rode "git fetch" nele e passe --ref-base origin/main (o fetch sozinho não move o ${base.ref})`,
+  ];
+}
+
+const SHALLOW_EXIT =
+  'clone raso do _base: o histórico baixado não contém o commit registrado ou o desliga da ref em uso, e "git fetch" sozinho não resolve; rode "git fetch --unshallow" nele e repita';
+
+function missingExits() {
+  return [
+    'checkout do _base atrasado: rode "git fetch" nele e repita',
+    `se continuar ausente depois do fetch: ${MANUAL_FIX}`,
+  ];
+}
+
+/** Saída certa para cada causa possível, conforme o tipo do problema e a ref do `_base` em uso. */
+export function registryExits(issues, base) {
+  const types = new Set(issues.map((issue) => issue.tipo));
+  if (isShallow(base.repo)) {
+    return types.has('adiante')
+      ? [SHALLOW_EXIT, ...behindExits(base), manualExit()]
+      : [SHALLOW_EXIT];
+  }
+  return [
+    ...(types.has('ausente') ? missingExits() : []),
+    ...(types.has('adiante') ? [...behindExits(base), manualExit()] : []),
+  ];
+}
+
+export function describeRegistryIssues(issues, base) {
   const reason = {
     ausente: 'não existe no checkout do _base',
     adiante:
@@ -127,5 +175,10 @@ export function describeRegistryIssues(issues) {
     (issue) =>
       `commit ${issue.commit.slice(0, 12)} ${reason[issue.tipo]} (${issue.documentos.length} documento(s))`,
   );
-  return `${REGISTRY_PATH}: ${lines.join('; ')}. Rode "git fetch" no checkout do _base e tente de novo.`;
+  const exits = registryExits(issues, base).map((exit) => `  - ${exit}`);
+  return [
+    `${REGISTRY_PATH}: ${lines.join('; ')}.`,
+    `Ref do _base em uso: ${base.ref} (${base.sha.slice(0, 12)}). Saída:`,
+    ...exits,
+  ].join('\n');
 }

@@ -80,6 +80,9 @@ function hasDuplicatedLockedKey(entries) {
   return false;
 }
 
+const EMPTIED_FAILURE =
+  'o frontmatter ficaria vazio e o corpo que sobra começa com "---", que passaria a ser lido como frontmatter';
+
 const DUPLICATED_FAILURE =
   'o frontmatter repete uma chave travada e não há como saber qual vale';
 
@@ -123,6 +126,9 @@ export function lockFrontmatter(projectBuffer, newBuffer) {
   const entries = mergeLocked(nextEntries, projectLocked);
   const lineBreak = next.raw.includes('\r\n') ? '\r\n' : '\n';
   const body = render(entries);
+  if (body === '' && splitDocument(next.rest)) {
+    return { failure: EMPTIED_FAILURE };
+  }
   if (body === '') return { content: Buffer.from(next.rest) };
   const head = `---\n${body}\n---`;
   const rebuilt = `${head.replace(/\n/g, lineBreak)}${lineBreak}${next.rest}`;
