@@ -1118,13 +1118,14 @@ describe('registro à frente do _base e raízes sem .agent', () => {
     assert.equal(apply(w).code, 0);
   });
 
-  test('entrada sem "commit" ou com SHA abreviado é registro inválido, e nada é gravado', () => {
+  test('entrada sem "commit" ou com "commit" ou "blob" abreviado é registro inválido, e nada é gravado', () => {
     const { w } = received();
     const entry = registry(w)[FILE];
     const original = read(w, REGISTRY);
     const without = original.replace(/,\s*"commit": "[0-9a-f]+"/, '');
     const short = original.replace(entry.commit, entry.commit.slice(0, 12));
-    for (const text of [without, short]) {
+    const shortBlob = original.replace(entry.blob, entry.blob.slice(0, 12));
+    for (const text of [without, short, shortBlob]) {
       assert.notEqual(text, original);
       saveInProject(w, { [REGISTRY]: text });
       const refused = apply(w, [

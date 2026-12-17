@@ -20,6 +20,7 @@ function validEntry(entry) {
     typeof entry === 'object' &&
     typeof entry.blob === 'string' &&
     typeof entry.commit === 'string' &&
+    FULL_SHA.test(entry.blob) &&
     FULL_SHA.test(entry.commit)
   );
 }
