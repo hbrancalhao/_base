@@ -111,6 +111,15 @@ O registro só avança nos documentos trocados, mesclados, criados ou já iguais
 protegido não avançam, então o conflito reaparece a cada execução. Documento removido sai do registro. Depois de
 resolver um conflito à mão e commitar, `--registrar <caminho>` (repetível) grava a versão atual do `_base` como
 recebida; ele recusa arquivo com marcador de conflito, caminho protegido e caminho fora do escopo.
+**`--registrar` não traz nada do `_base`**: ele declara que o documento do projeto já está em dia com a versão
+atual. O que essa versão mudou e o projeto não tem nunca chega; só as versões seguintes chegam (com a atual como
+ancestral). Use-o quando você decidiu à mão o que fica, não para "aceitar" a versão nova.
+
+O registro também precisa ser coerente com o `_base` em uso. Se o commit registrado num documento não é ancestral do
+commit do `_base` (por exemplo, `origin/main` desatualizado ou `--ref-base` antigo) ou não existe no checkout, o
+`--aplicar` e o `--registrar` recusam antes de gravar e mandam rodar `git fetch` no checkout do `_base`; sem
+`--aplicar`, o relatório mostra um aviso. O registro é lido de `.agent/propagacao.json` do projeto, qualquer que seja
+`raizes`.
 
 **O registro vale antes de "cópia antiga" e "só formatação".** Se o projeto tem um documento que difere da versão
 registrada (por exemplo, reverteu para uma versão antiga do `_base`, exata ou só com espaço diferente), o script não
@@ -136,9 +145,11 @@ registro que o projeto removeu não é recriado, mesmo em grupo `criar`: fica li
 - O relatório lista as referências `.agent/...` e links que, depois do plano, apontam para arquivos inexistentes,
   separando as que o plano introduz das que já existiam e marcando se o destino existe no `_base`.
 
-### Modelo e esforço: o script nunca os altera
+### Modelo e esforço: o que o script trava
 
-Nenhuma troca nem mesclagem altera o modelo ou o esforço de um projeto, no frontmatter nem no corpo.
+O script trava o frontmatter inteiro e, no corpo, **só linhas de tabela Markdown**. Prosa, listas e diagramas que
+citem modelo ou esforço passam pela troca e pela mesclagem como qualquer outro texto: confira esses trechos no
+`git diff` da worktree antes do commit.
 
 **Frontmatter.** `model`, `effort`, `tools`, `allowed-tools`, `disallowedTools`, `permissionMode`, `hooks`,
 `mcpServers` e `memory` mantêm o valor do projeto; o resto vem do `_base`. As duas últimas entram porque
@@ -149,11 +160,24 @@ aparece repetida ou se o frontmatter do projeto tem essas chaves mas não dá pa
 linha em branco antes do `---`). Uma chave travada que o `_base` acrescenta não chega ao projeto que não a tinha, e a
 trava vale para qualquer documento do escopo que comece com `---`.
 
-**Corpo.** Linha de tabela Markdown que cite modelo (`opus`, `sonnet`, `haiku`, `fable`, `gpt-*`) também fica
-travada: se a troca ou a mesclagem alterasse, incluísse ou removesse uma linha dessas num documento que já existe no
-projeto, o documento fica na lista com o motivo "tabela de modelos" e nada é gravado. Diferença só de espaço ou de
-alinhamento na linha não conta; documento novo é criado normalmente. Para levar a mudança, edite a tabela no projeto
-e rode de novo, ou use `--registrar`.
+**Corpo.** Vale só para linha que começa e termina com `|` (tabela Markdown) e contém `opus`, `sonnet`, `haiku`,
+`fable` ou `gpt-*`. Se a troca ou a mesclagem alterasse, incluísse ou removesse uma linha dessas num documento que já
+existe no projeto, o documento fica na lista com o motivo "tabela de modelos" e nada é gravado. Diferença só de espaço
+ou de alinhamento na linha não conta; documento novo é criado normalmente. Não são cobertos: linha de tabela que só
+tem esforço (`xhigh`, `high`), outros nomes de modelo (`o3`, `gemini`, `codex`), tabela sem `|` nas pontas, prosa,
+lista e diagrama. Também conta por engano tabela dentro de bloco de código e palavra que contenha o nome ("opus" em
+"magnum opus").
+
+**O documento listado por "tabela de modelos" reaparece a cada execução** (o registro não avança em item listado) e
+fica sem receber nada do `_base`, nem as mudanças que não têm relação com a tabela, até você agir. A ordem certa:
+
+1. Decida a tabela no projeto e edite as linhas à mão (na worktree, commit no projeto).
+2. Para **receber** o resto da versão nova: deixe as linhas de modelo do projeto iguais às do `_base` na linha que
+   mudou, ou aceite a do `_base`; rode `--aplicar` de novo. Sem linha de modelo diferente a mudar, o documento passa
+   pela mesclagem normal e o registro avança.
+3. Para **manter** a tabela do projeto e descartar as mudanças da versão atual nesse documento: commite o documento
+   como você quer, rode `--registrar <documento>` e commite o `propagacao.json`. O que a versão atual mudou no
+   documento nunca chega; só as versões seguintes.
 
 ### Caminhos
 
