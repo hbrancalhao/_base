@@ -80,7 +80,7 @@ For each new/modified file, specify:
 1. Fill the YAML frontmatter with correct metadata
 2. Set `status: pending`
 3. Set `branch: <type>/WORK-XXXX-nome` with the `type` of the branch naming rule in `.agent/SOPs/git_commit_instructions.md`: spec `type: bug` → `fix/`; `feature` and `enhancement` → `feat/`; a pure refactor or migration → `refactor/` or `chore/`. Never `feature/` or `migration/`
-4. Set `base` from the "Base das PRs" row of the task type in `.agent/System/project_profile.md` (§3): spec `type: bug` → bugfix; `enhancement` and `feature` → feature; release or hotfix when the PRD or task declares it. A legacy profile with a single "Base das PRs" value counts for feature only. If the profile is missing or the row of that type is empty, ask the user
+4. Set `base` to the value the lead passed in the prompt (resolved from the "Base das PRs" row of the task type in `.agent/System/project_profile.md`, §3). If the prompt carries no `base`, do not ask the user and do not infer: stop and report it to the lead
 5. Save to `.agent/Tasks/SPEC_WORK_XXXX.md`
 
 ### Step 8: Validate
