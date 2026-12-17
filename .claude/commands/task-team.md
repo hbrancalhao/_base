@@ -75,7 +75,8 @@ TaskCreate:
     1. git fetch origin [base]
     2. git switch --no-track -c <branch desta tentativa> <partida>
        1ª tentativa: <branch desta tentativa> = campo `branch` da spec e <partida> = origin/[base]
-    3. Com blockedBy, quando a task bloqueadora estiver completed: git merge --no-edit <branch da spec bloqueadora> (uma linha por bloqueador, com o campo `branch` da spec dela escrito pelo lead; sem o merge a sua worktree não vê o código dela e o merge da sprint dá CONFLICT)
+    3. Com blockedBy, quando a task bloqueadora estiver completed, releia a SUA task (TaskGet): o lead só acrescenta ali a branch e o SHA dela depois que ela completa, e a descrição que você leu no startup não os tem. Sem branch e SHA, não edite nada: task blocked + SendMessage ao lead. Com eles: git merge --no-edit <branch da spec bloqueadora> e, logo depois, git merge-base --is-ancestor <SHA relatado pela bloqueadora> HEAD (o lead escreve a branch e o SHA aqui). Saída diferente de 0 = o merge não trouxe o código dela ("Already up to date." sai com 0 quando o nome é o da tentativa anterior, já ancestral, ou o commit dela ainda não existe): task blocked + SendMessage ao lead. Sem o merge a sua worktree não vê o código dela e o merge da sprint dá CONFLICT
+    4. Só no re-spawn: o lead escreve aqui o caminho da worktree da tentativa anterior. Leia o que ela deixou sem commit (git -C <caminho> diff e git -C <caminho> ls-files --others --exclude-standard; se o isolamento de worktree recusar o git -C, leia os arquivos direto pelo caminho), reaproveite o que servir e NUNCA edite nem remova essa worktree
     Nunca git reset --hard
 
     ## Finalizacao
@@ -119,14 +120,19 @@ Task/Agent tool:
 1. Apresente o team ao usuário (teammate × spec × status)
 2. Acompanhe via TaskList; repasse mensagens entre teammates via SendMessage quando necessário
 3. Teammate bloqueado → avalie: outro teammate resolve? Falta decisão humana? Re-spawn com contexto extra?
-4. Implementer que falhar validação 2× → escale UM tier (sonnet→opus) re-spawnando com o histórico do erro. O re-spawn é uma worktree nova e a branch da spec segue aberta na anterior (o git recusa recriá-la): troque no "Ponto de partida" a branch por `<branch da spec>-r2` (`-r3`...) e a partida pela branch da tentativa anterior; depois que a branch de sprint existir (Fases 6 e 7), pela branch de sprint. Se a bloqueadora foi re-spawnada, escreva o nome com sufixo no merge da dependente
+4. Implementer que falhar validação 2× → escale UM tier (sonnet→opus) re-spawnando com o histórico do erro. O re-spawn é uma worktree nova e a branch da spec segue aberta na anterior (o git recusa recriá-la):
+   - branch: `<branch da spec>-r2` (`-r3`...); partida: a branch da tentativa anterior
+   - o implementer só commita com tudo verde, então a tentativa que falhou 2× deixa essa branch igual a `origin/[base]` e o trabalho SEM commit na worktree dela: escreva na task da `-r2` o caminho dessa worktree (passo 4 do "Ponto de partida"). A `-rN` herda só o que a anterior commitou
+   - com a branch de sprint já existente (Fases 6 e 7), a partida é ela; no conflito de lógica da Fase 6, a branch da tentativa que ficou de fora não está na sprint: o "Ponto de partida" da `-r2` acrescenta `git merge --no-edit <branch da tentativa anterior>` para o implementer resolver o conflito
+   - se a bloqueadora foi re-spawnada, escreva o nome com sufixo no merge da dependente
+5. Quando uma bloqueadora ficar `completed`, atualize (TaskUpdate) a task da dependente com a branch e o SHA que ela relatou, para o passo 3 do "Ponto de partida"
 
 ### Fase 6: Integração (worktrees → branch de sprint)
 
 Quando todas as tasks estiverem `completed`. O lead NUNCA mescla na base: as branches dos worktrees entram numa branch de sprint, e a base só recebe o resultado pela PR (`/pr`).
 
 1. `git fetch origin [base]`; crie a branch de sprint a partir da ref remota (`<type>` é o das regras de branch de `.agent/SOPs/git_commit_instructions.md`, o predominante entre as specs: `feat`, `fix`, `refactor`...): `git switch --no-track -c <type>/sprint-WORK-XXXX-WORK-YYYY origin/[base]` (nunca da base local, que pode estar atrasada; `--no-track` evita que um `git push` puro vá para a base)
-2. Liste as worktrees e suas branches: `git worktree list` (e o relato de cada teammate); de cada spec entra só a última tentativa (a `-rN` contém a anterior)
+2. Liste as worktrees e suas branches: `git worktree list` (e o relato de cada teammate); de cada spec entra só a última tentativa (a `-rN` parte da branch da anterior e só herda o que ela commitou; o resto fica na worktree anterior)
 3. Merge de cada uma NA BRANCH DE SPRINT, NA ORDEM das dependências da Fase 2
 4. Conflito trivial (imports, barrel) → resolva você mesmo; conflito de lógica → devolva ao implementer da spec mais recente
 5. QA agregado do sprint via `qa-runner` (haiku), contra `origin/[base]` (com a branch de sprint em `HEAD`, a comparação mostra só o que o sprint muda):
@@ -163,7 +169,8 @@ Task tool:
 
 1. SendMessage `shutdown_request` para cada teammate finalizado
 2. Remova você mesmo as worktrees que sobraram, só depois de integradas e aprovadas, sem `--force`: `git worktree remove <caminho>` (recusa se houver alteração; se estiver travada, `git worktree unlock <caminho>` antes) e `git branch -d <branch>` (recusa se não integrada). Recusa = reporte ao usuário; nunca `--force` nem `-D`. O que não sair a limpeza periódica do Claude Code remove depois ([doc](https://code.claude.com/docs/en/worktrees#clean-up-subagent-and-background-session-worktrees)), exceto worktree com trabalho
-3. Confirme specs com `status: done` e apresente:
+3. Mostre ao usuário cada worktree que não foi removida (caminho e `git -C <caminho> status --short`), em especial a de uma tentativa que falhou, que guarda trabalho sem commit e que o `git worktree remove` sem `--force` recusa; decida com ele, sem apagar nada por conta própria
+4. Confirme specs com `status: done` e apresente:
 
 ```markdown
 ## Sprint Concluido
