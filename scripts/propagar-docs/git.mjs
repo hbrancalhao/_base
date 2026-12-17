@@ -138,6 +138,10 @@ export function listAllPaths(repo, ref) {
   return new Set(output.split('\0').filter(Boolean));
 }
 
+export function commitExists(repo, sha) {
+  return gitSucceeds(repo, ['cat-file', '-e', `${sha}^{commit}`]);
+}
+
 export function isAncestor(repo, ancestor, descendant) {
   return gitSucceeds(repo, [
     'merge-base',

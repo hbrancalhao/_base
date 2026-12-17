@@ -972,6 +972,215 @@ describe('tabela de modelos nos documentos', () => {
   });
 });
 
+describe('registro à frente do _base e raízes sem .agent', () => {
+  const V1 = doc();
+  const V2 = doc({ 2: 'v2' });
+  const FILE = `${A}d.md`;
+
+  function received() {
+    const w = world({
+      versions: [{ [FILE]: V1 }, { [FILE]: V2 }],
+      project: { [FILE]: V1 },
+    });
+    const first = sh(w.base, 'rev-parse', 'HEAD~1').trim();
+    apply(w);
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'recebe V2');
+    saveInProject(w, { [FILE]: V1 });
+    return { w, first };
+  }
+
+  const register = (w, extra = []) =>
+    run(w, [
+      '--registrar',
+      FILE,
+      '--projeto',
+      'loja',
+      '--destino',
+      w.worktree,
+      ...extra,
+    ]);
+
+  test('--ref-base mais antigo que o registro: --aplicar e --registrar recusam antes de gravar', () => {
+    const { w, first } = received();
+    const applied = apply(w, ['--ref-base', first]);
+    assert.equal(applied.code, 2);
+    assert.match(applied.stderr, /git fetch/);
+    assert.match(applied.stderr, /à frente/);
+    const registered = register(w, ['--ref-base', first]);
+    assert.equal(registered.code, 2);
+    assert.match(registered.stderr, /git fetch/);
+    assert.equal(read(w, FILE), V1);
+    assert.equal(sh(w.worktree, 'status', '--porcelain'), '');
+  });
+
+  test('origin/main atrasado no checkout do _base também é recusado', () => {
+    const { w, first } = received();
+    sh(w.base, 'update-ref', 'refs/remotes/origin/main', first);
+    const result = apply(w);
+    assert.equal(result.code, 2);
+    assert.match(result.stderr, /git fetch/);
+    assert.equal(read(w, FILE), V1);
+  });
+
+  test('sem --aplicar, o relatório avisa que o registro está à frente', () => {
+    const { w, first } = received();
+    const result = run(w, ['--json', '--ref-base', first, '--ref', 'propagar']);
+    assert.equal(result.code, 0);
+    const [aviso] = report(result).avisos;
+    assert.equal(aviso.tipo, 'adiante');
+    assert.deepEqual(aviso.documentos, [FILE]);
+    const text = run(w, ['--ref-base', first, '--ref', 'propagar']).stdout;
+    assert.match(text, /AVISO/);
+  });
+
+  test('commit registrado que não existe no checkout do _base é recusado e avisado', () => {
+    const { w } = received();
+    const ghost = 'a'.repeat(40);
+    const registryText = read(w, REGISTRY).replace(
+      /"commit": "[0-9a-f]+"/,
+      `"commit": "${ghost}"`,
+    );
+    saveInProject(w, { [REGISTRY]: registryText });
+    const applied = apply(w);
+    assert.equal(applied.code, 2);
+    assert.match(applied.stderr, /não existe no checkout do _base/);
+    const registered = register(w);
+    assert.equal(registered.code, 2);
+    assert.match(registered.stderr, /não existe/);
+    const aviso = report(run(w, ['--json', '--ref', 'propagar'])).avisos[0];
+    assert.equal(aviso.tipo, 'ausente');
+    assert.equal(read(w, FILE), V1);
+  });
+
+  test('registro coerente com o _base não gera aviso nem recusa', () => {
+    const { w } = received();
+    assert.equal(apply(w).code, 0);
+    assert.deepEqual(
+      report(run(w, ['--json', '--ref', 'propagar'])).avisos,
+      [],
+    );
+  });
+
+  test('o registro é lido e preservado mesmo com raizes sem .agent', () => {
+    const agent = '.claude/agents/r.md';
+    const w = world({
+      versions: [{ [agent]: V1 }, { [agent]: V2 }],
+      project: { [agent]: V1 },
+    });
+    apply(w);
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'recebe V2');
+    const entry = registry(w)[agent];
+    saveInProject(w, { [agent]: V1 });
+    w.config = { raizes: ['.claude/agents'], escopo: ['.claude/agents/**'] };
+    writeConfig(w);
+    const result = report(apply(w));
+    assert.equal(byPath(result)[agent].acao, 'nenhuma');
+    assert.equal(read(w, agent), V1);
+    assert.deepEqual(registry(w)[agent], entry);
+  });
+});
+
+describe('frontmatter que sobra vazio', () => {
+  test('o bloco só com chaves travadas some por inteiro, sem deixar "---" solto', () => {
+    const incoming = Buffer.from(
+      '---\nmodel: fable\neffort: high\n---\ncorpo\n',
+    );
+    const { content } = lockFrontmatter(
+      Buffer.from('corpo antigo\n'),
+      incoming,
+    );
+    assert.equal(content.toString(), 'corpo\n');
+  });
+
+  test('com régua "---" no corpo, o trecho seguinte não passa a ser lido como frontmatter', () => {
+    const incoming = Buffer.from('---\ntools: Bash\n---\nintro\n---\nresto\n');
+    const { content } = lockFrontmatter(Buffer.from('intro\n'), incoming);
+    assert.equal(content.toString(), 'intro\n---\nresto\n');
+    assert.equal(
+      lockFrontmatter(content, content).content.toString(),
+      content.toString(),
+    );
+  });
+
+  test('o mesmo vale com CRLF e no plano de troca', () => {
+    const crlf = Buffer.from('---\r\nmodel: fable\r\n---\r\ncorpo\r\n');
+    assert.equal(
+      lockFrontmatter(Buffer.from('x\r\n'), crlf).content.toString(),
+      'corpo\r\n',
+    );
+    const file = '.claude/agents/r.md';
+    const v1 = 'a\nb\nc\n';
+    const v2 = '---\nmodel: fable\n---\na\nb\nc\nd\n';
+    const w = world({
+      versions: [{ [file]: v1 }, { [file]: v2 }],
+      project: { [file]: v1 },
+    });
+    apply(w);
+    assert.equal(read(w, file), 'a\nb\nc\nd\n');
+  });
+});
+
+describe('documento listado por "tabela de modelos": os passos do README', () => {
+  const FILE = `${A}tiers.md`;
+  const prose = (tail = 'f') =>
+    ['a', 'b', 'c', 'd', 'e', tail].map((x) => `${x} linha`).join('\n');
+  const table = (model) =>
+    `\n| Tier | Modelo |\n|---|---|\n| 1 | \`${model}\` |\n`;
+  const V1 = `${prose()}${table('opus')}`;
+  const V2 = `${prose('f novo')}${table('fable')}`;
+  const own = (text) => text.replace('a linha', 'a do projeto');
+  const mine = `${own(prose())}${table('opus')}`;
+
+  const fixture = () => {
+    const w = world({
+      versions: [{ [FILE]: V1 }, { [FILE]: V2 }],
+      projectCommits: [{ [FILE]: V1 }, { [FILE]: mine }],
+    });
+    return w;
+  };
+  const listed = (w) => {
+    const item = byPath(report(apply(w)))['System/tiers.md'];
+    return [item.acao, item.motivo];
+  };
+
+  test('reaparece a cada execução, sem gravar nem avançar o registro', () => {
+    const w = fixture();
+    for (let i = 0; i < 2; i += 1) {
+      assert.deepEqual(listed(w), ['listar', 'tabela de modelos']);
+      assert.equal(read(w, FILE), mine);
+      assert.equal(existsSync(join(w.worktree, REGISTRY)), false);
+    }
+  });
+
+  test('passo 2: com a linha de modelo igual à do _base, o resto da versão nova chega', () => {
+    const w = fixture();
+    saveInProject(w, { [FILE]: `${own(prose())}${table('fable')}` });
+    apply(w);
+    assert.equal(read(w, FILE), `${own(prose('f novo'))}${table('fable')}`);
+    assert.equal(registry(w)[FILE].blob, blobOf(w.base, 'HEAD', FILE));
+  });
+
+  test('passo 3: --registrar mantém a tabela do projeto e descarta o que a versão atual mudou', () => {
+    const w = fixture();
+    const registered = run(w, [
+      '--registrar',
+      FILE,
+      '--projeto',
+      'loja',
+      '--destino',
+      w.worktree,
+    ]);
+    assert.equal(registered.code, 0, registered.stderr);
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'registra');
+    const item = byPath(report(apply(w)))['System/tiers.md'];
+    assert.deepEqual([item.acao, item.detalhe], ['nenhuma', 'semNovidade']);
+    assert.equal(read(w, FILE), mine);
+  });
+});
+
 describe('opções e recusas', () => {
   const simple = () =>
     world({

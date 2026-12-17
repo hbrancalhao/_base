@@ -32,7 +32,7 @@ Siga as ações em ordem até o fim, sem pedir confirmação a cada passo. Pare 
 - [o teste ou comando de aceite continua falhando por causa que a spec não explica, depois das 3 tentativas de correção do protocolo de validação do `implementer`]
 - [a ação é destrutiva ou irreversível]
 
-Terminou e conferiu os critérios de aceite: faça o commit e pare e relate, sem marcar `status: done`; o `done` entra depois dos gates (`qa-runner` e `code-reviewer`), por quem os roda. Não faça trabalho extra.
+Terminou e conferiu os critérios de aceite: faça o commit e pare e relate, sem marcar `status: done`; o `done` entra depois dos gates do fluxo, por quem os roda. Não faça trabalho extra.
 
 ## Pre-condicoes
 
@@ -137,5 +137,5 @@ npx nx affected -t lint test build --base=[base]
 
 ---
 
-**Ao concluir**: depois dos gates (`qa-runner` e `code-reviewer`), quem os roda atualiza o campo `status` no frontmatter para `done`.
+**Ao concluir**: depois dos gates do fluxo, quem os roda atualiza o campo `status` no frontmatter para `done` e faz o commit dessa mudança.
 **Se bloqueado**: atualize para `blocked` e adicione uma seção `## Bloqueio` com a descrição.
