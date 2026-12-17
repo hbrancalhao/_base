@@ -218,15 +218,21 @@ function replaceWithHead(path, fileClass, projectBuffer, context, extra = {}) {
   );
 }
 
-function classifyDiffering(path, projectBuffer, context) {
+function equivalentToHead(path, projectBuffer, context) {
   const headBuffer = context.baseBlobs.get(headBlobOf(path, context));
+  return normalizedDigest(projectBuffer) === normalizedDigest(headBuffer);
+}
+
+/** Versão que o registro diz ter sido recebida, quando o projeto mudou o documento depois dela. */
+function findRecordedAncestor(path, projectBlob, context) {
+  const recorded = context.registry.get(path)?.blob;
+  if (!recorded || recorded === projectBlob) return null;
+  if (!context.versions.get(path).has(recorded)) return null;
+  return { blob: recorded, origin: 'registro' };
+}
+
+function classifyDiffering(path, projectBuffer, context) {
   const projectDigest = normalizedDigest(projectBuffer);
-  if (projectDigest === normalizedDigest(headBuffer)) {
-    const item = entry(path, CLASS.FORMAT_ONLY, ACTION.NONE, {
-      detalhe: 'equivalente ao _base atual',
-    });
-    return advancing(item, path, context);
-  }
   const sameAfterFormatting = [...context.versions.get(path)].some(
     (blob) => normalizedDigest(context.baseBlobs.get(blob)) === projectDigest,
   );
@@ -240,6 +246,15 @@ function classifyPresent(path, projectBlob, context) {
   if (projectBlob === headBlob)
     return advancing(entry(path, CLASS.SAME, ACTION.NONE), path, context);
   const projectBuffer = context.projectBlobs.get(projectBlob);
+  if (equivalentToHead(path, projectBuffer, context)) {
+    const item = entry(path, CLASS.FORMAT_ONLY, ACTION.NONE, {
+      detalhe: 'equivalente ao _base atual',
+    });
+    return advancing(item, path, context);
+  }
+  const recorded = findRecordedAncestor(path, projectBlob, context);
+  if (recorded)
+    return classifyWithAncestor(path, projectBuffer, recorded, context);
   if (context.versions.get(path).has(projectBlob)) {
     return replaceWithHead(path, CLASS.OLD_COPY, projectBuffer, context);
   }
@@ -278,7 +293,17 @@ function missingSubstitutes(path, context, available) {
   return declared.filter((substitute) => !available.has(substitute));
 }
 
+function changedAfterReceiving(path, projectBlob, context) {
+  const recorded = context.registry.get(path)?.blob;
+  return Boolean(recorded) && recorded !== projectBlob;
+}
+
 function classifyDeleted(path, projectBlob, context, available) {
+  if (changedAfterReceiving(path, projectBlob, context)) {
+    return entry(path, CLASS.DELETED, ACTION.LIST, {
+      detalhe: 'alterado depois de recebido',
+    });
+  }
   const projectDigest = normalizedDigest(context.projectBlobs.get(projectBlob));
   const blobs = [...context.versions.get(path)];
   const identical = blobs.includes(projectBlob);

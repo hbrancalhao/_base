@@ -526,6 +526,92 @@ describe('ancestral e registro', () => {
   });
 });
 
+describe('o registro vale também para cópia antiga e só formatação', () => {
+  const V1 = doc();
+  const V2 = doc({ 2: 'v2' });
+  const FILE = `${A}d.md`;
+
+  function received() {
+    const w = world({
+      versions: [{ [FILE]: V1 }, { [FILE]: V2 }],
+      project: { [FILE]: V1 },
+    });
+    apply(w);
+    assert.equal(read(w, FILE), V2);
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'recebe V2');
+    return w;
+  }
+
+  const stays = (w, expected) => {
+    const file = byPath(report(apply(w)))['System/d.md'];
+    assert.equal(file.acao, 'nenhuma');
+    assert.equal(read(w, FILE), expected);
+    return file;
+  };
+
+  test('reversão exata para V1 com o _base em V2 não traz o trecho de volta', () => {
+    const w = received();
+    saveInProject(w, { [FILE]: V1 });
+    const file = stays(w, V1);
+    assert.equal(file.ancestral, 'registro');
+  });
+
+  test('reversão exata para V1 com V3 no _base mescla V3 e mantém a reversão', () => {
+    const w = received();
+    saveInProject(w, { [FILE]: V1 });
+    advanceBase(w, { [FILE]: doc({ 2: 'v2', 10: 'v3' }) });
+    apply(w);
+    assert.equal(read(w, FILE), doc({ 10: 'v3' }));
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'recebe V3');
+    stays(w, doc({ 10: 'v3' }));
+  });
+
+  test('reversão com diferença só de espaço não traz o trecho de volta', () => {
+    const w = received();
+    const spaced = `${V1.replace('linha 5 do documento', 'linha  5 do   documento ')}`;
+    saveInProject(w, { [FILE]: spaced });
+    stays(w, spaced);
+  });
+
+  test('o fluxo de descarte do README (checkout do documento, commit só do registro) mantém a decisão', () => {
+    const w = world({
+      versions: [{ [FILE]: V1 }, { [FILE]: V2 }],
+      project: { [FILE]: V1 },
+    });
+    apply(w);
+    sh(w.worktree, 'checkout', '--', FILE);
+    sh(w.worktree, 'add', REGISTRY);
+    sh(w.worktree, 'commit', '-q', '-m', 'só o registro');
+    assert.equal(read(w, FILE), V1);
+    stays(w, V1);
+  });
+
+  test('documento revertido e depois removido do _base fica listado, não removido', () => {
+    const w = received();
+    saveInProject(w, { [FILE]: V1 });
+    advanceBase(w, { [FILE]: null, [`${A}outro.md`]: doc() });
+    const removed = report(apply(w)).apagados[0];
+    assert.deepEqual(
+      [removed.acao, removed.detalhe],
+      ['listar', 'alterado depois de recebido'],
+    );
+    assert.equal(read(w, FILE), V1);
+  });
+
+  test('o documento recebido e intacto continua sendo trocado e removido', () => {
+    const w = received();
+    advanceBase(w, { [FILE]: doc({ 2: 'v2', 3: 'v3' }) });
+    apply(w);
+    assert.equal(read(w, FILE), doc({ 2: 'v2', 3: 'v3' }));
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'recebe V3');
+    advanceBase(w, { [FILE]: null, [`${A}outro.md`]: doc() });
+    assert.equal(report(apply(w)).apagados[0].acao, 'remover');
+  });
+});
+
 describe('apagados, substitutos e referências', () => {
   const DELETED = {
     [`${A}velho.md`]: doc({ 2: 'velho' }),
