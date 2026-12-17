@@ -1005,11 +1005,12 @@ describe('registro à frente do _base e raízes sem .agent', () => {
     const { w, first } = received();
     const applied = apply(w, ['--ref-base', first]);
     assert.equal(applied.code, 2);
-    assert.match(applied.stderr, /git fetch/);
     assert.match(applied.stderr, /à frente/);
+    assert.match(applied.stderr, /--ref-base .* é mais antigo que o registro/);
+    assert.doesNotMatch(applied.stderr, /rode "git fetch" nele e repita/);
     const registered = register(w, ['--ref-base', first]);
     assert.equal(registered.code, 2);
-    assert.match(registered.stderr, /git fetch/);
+    assert.match(registered.stderr, /--ref-base .* é mais antigo/);
     assert.equal(read(w, FILE), V1);
     assert.equal(sh(w.worktree, 'status', '--porcelain'), '');
   });
@@ -1060,6 +1061,78 @@ describe('registro à frente do _base e raízes sem .agent', () => {
       report(run(w, ['--json', '--ref', 'propagar'])).avisos,
       [],
     );
+  });
+
+  test('cada causa recebe a saída certa: ref-base antigo, origin/main atrasado, relatório com HEAD atrás', () => {
+    const { w, first } = received();
+    const explicit = apply(w, ['--ref-base', first]).stderr;
+    assert.match(explicit, /Ref do _base em uso: /);
+    assert.match(explicit, /passe uma ref que contenha o commit registrado/);
+    sh(w.base, 'update-ref', 'refs/remotes/origin/main', first);
+    const stale = apply(w).stderr;
+    assert.match(stale, /origin\/main do checkout do _base está atrás/);
+    assert.match(stale, /rode "git fetch" nele e repita/);
+    assert.doesNotMatch(stale, /--ref-base .* é mais antigo/);
+    sh(w.base, 'reset', '-q', '--hard', first);
+    const text = run(w, ['--ref-base', first, '--ref', 'propagar']).stdout;
+    assert.match(text, /Saída:/);
+    assert.match(text, /passe uma ref que contenha o commit registrado/);
+    const head = run(w, ['--ref', 'propagar']).stdout;
+    assert.match(head, /o relatório compara com o HEAD do checkout do _base/);
+    assert.match(head, /passe --ref-base origin\/main/);
+  });
+
+  test('commit ausente: checkout comum manda "git fetch" e cita o histórico reescrito; clone raso manda "--unshallow"', () => {
+    const { w } = received();
+    const ghost = 'a'.repeat(40);
+    const text = read(w, REGISTRY).replace(
+      /"commit": "[0-9a-f]+"/,
+      `"commit": "${ghost}"`,
+    );
+    saveInProject(w, { [REGISTRY]: text });
+    const common = apply(w).stderr;
+    assert.match(common, /rode "git fetch" nele e repita/);
+    assert.match(common, /histórico do _base reescrito/);
+    assert.match(common, /SHA completo de um commit do _base/);
+    assert.doesNotMatch(common, /--unshallow/);
+    advanceBase(w, { [FILE]: doc({ 2: 'v3' }) });
+    const shallow = join(w.root, 'base-rasa');
+    sh(w.root, 'clone', '-q', '--depth', '1', `file://${w.base}`, shallow);
+    const refused = apply({ ...w, base: shallow }).stderr;
+    assert.match(refused, /clone raso do _base/);
+    assert.match(refused, /git fetch --unshallow/);
+    assert.doesNotMatch(refused, /histórico do _base reescrito/);
+  });
+
+  test('a entrada corrigida à mão destrava: SHA completo de um commit existente do _base', () => {
+    const { w } = received();
+    const entry = registry(w)[FILE];
+    const ghost = 'b'.repeat(40);
+    const broken = read(w, REGISTRY).replace(entry.commit, ghost);
+    saveInProject(w, { [REGISTRY]: broken });
+    assert.equal(apply(w).code, 2);
+    const fixed = broken.replace(ghost, sh(w.base, 'rev-parse', 'HEAD').trim());
+    saveInProject(w, { [REGISTRY]: fixed });
+    assert.equal(apply(w).code, 0);
+  });
+
+  test('entrada sem "commit" ou com SHA abreviado é registro inválido, e nada é gravado', () => {
+    const { w } = received();
+    const entry = registry(w)[FILE];
+    const original = read(w, REGISTRY);
+    const without = original.replace(/,\s*"commit": "[0-9a-f]+"/, '');
+    const short = original.replace(entry.commit, entry.commit.slice(0, 12));
+    for (const text of [without, short]) {
+      assert.notEqual(text, original);
+      saveInProject(w, { [REGISTRY]: text });
+      const refused = apply(w, [
+        '--ref-base',
+        sh(w.base, 'rev-parse', 'HEAD~1').trim(),
+      ]);
+      assert.equal(refused.code, 2);
+      assert.match(refused.stderr, /"commit" com o SHA completo/);
+      assert.equal(read(w, FILE), V1);
+    }
   });
 
   test('o registro é lido e preservado mesmo com raizes sem .agent', () => {

@@ -115,11 +115,21 @@ recebida; ele recusa arquivo com marcador de conflito, caminho protegido e camin
 atual. O que essa versão mudou e o projeto não tem nunca chega; só as versões seguintes chegam (com a atual como
 ancestral). Use-o quando você decidiu à mão o que fica, não para "aceitar" a versão nova.
 
-O registro também precisa ser coerente com o `_base` em uso. Se o commit registrado num documento não é ancestral do
-commit do `_base` (por exemplo, `origin/main` desatualizado ou `--ref-base` antigo) ou não existe no checkout, o
-`--aplicar` e o `--registrar` recusam antes de gravar e mandam rodar `git fetch` no checkout do `_base`; sem
-`--aplicar`, o relatório mostra um aviso. O registro é lido de `.agent/propagacao.json` do projeto, qualquer que seja
-`raizes`.
+O registro também precisa ser coerente com o `_base` em uso, e cada entrada precisa de `blob` e de `commit` com o SHA
+completo (entrada sem `commit` ou com SHA abreviado é registro inválido). Se o commit registrado num documento não é
+ancestral do commit do `_base` ou não existe no checkout, o `--aplicar` e o `--registrar` recusam antes de gravar; sem
+`--aplicar`, o relatório mostra um aviso. A mensagem cita a ref do `_base` em uso e a saída de cada causa; `git fetch`
+não resolve todas:
+
+| Causa                                                                              | Saída                                                                                                                                                                                                                                              |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Checkout do `_base` atrasado (`origin/main` antigo)                                | `git fetch` no checkout do `_base` e repetir                                                                                                                                                                                                       |
+| Relatório sem `--aplicar`: usa o `HEAD` do checkout, que está atrás                | `git fetch` e `--ref-base origin/main` (o fetch não move o `HEAD`)                                                                                                                                                                                 |
+| `--ref-base` antigo                                                                | repetir o comando falha igual; passar uma ref que contenha o commit registrado                                                                                                                                                                     |
+| `_base` em clone raso (o commit fica fora do histórico baixado)                    | `git fetch --unshallow` no checkout do `_base`                                                                                                                                                                                                     |
+| Histórico do `_base` reescrito (o commit não existe mais, ou não é mais ancestral) | recusa permanente: editar `.agent/propagacao.json` do projeto, trocar o `commit` do documento pelo SHA completo de um commit do `_base` que contenha a versão recebida, ou apagar a entrada (o ancestral volta a vir do histórico e da semelhança) |
+
+O registro é lido de `.agent/propagacao.json` do projeto, qualquer que seja `raizes`.
 
 **O registro vale antes de "cópia antiga" e "só formatação".** Se o projeto tem um documento que difere da versão
 registrada (por exemplo, reverteu para uma versão antiga do `_base`, exata ou só com espaço diferente), o script não

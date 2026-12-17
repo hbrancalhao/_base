@@ -30,6 +30,7 @@ import { indexHistory } from './propagar-docs/historico.mjs';
 import { planProject } from './propagar-docs/classificacao.mjs';
 import {
   describeRegistryIssues,
+  registryExits,
   findRegistryIssues,
   readRegistryAt,
 } from './propagar-docs/registro.mjs';
@@ -115,7 +116,7 @@ function resolveSource(project, options) {
 function checkRegistryOrder(registry, base, options) {
   const issues = findRegistryIssues(registry, base.repo, base.sha);
   if (issues.length > 0 && options.aplicar) {
-    throw new ApplyRefusedError(describeRegistryIssues(issues));
+    throw new ApplyRefusedError(describeRegistryIssues(issues, base));
   }
   return issues;
 }
@@ -147,6 +148,7 @@ function processProject({ project, options, base, scope, config, threshold }) {
     plan,
     applied,
     warnings,
+    warningExits: warnings.length > 0 ? registryExits(warnings, base) : [],
   });
 }
 
@@ -204,7 +206,17 @@ function loadBase(options, config) {
     roots: config.roots,
     isInScope,
   });
-  return { repo, ref: chosen.ref, sha, isInScope, ...history };
+  const explicitRef = options['ref-base'] !== undefined;
+  const writing = Boolean(options.aplicar || options.registrar);
+  return {
+    repo,
+    ref: chosen.ref,
+    sha,
+    explicitRef,
+    writing,
+    isInScope,
+    ...history,
+  };
 }
 
 function runProject(context, project) {
