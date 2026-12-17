@@ -125,36 +125,36 @@ npx nx g @nx/js:library \
 **Create files:**
 
 ```typescript
-// dtos/[entity].dto.ts
-export interface [Entity]Dto {
+// interfaces/[entity].interface.ts (the frontend consumes only interfaces, enums, types and Zod schemas)
+export interface [Entity] {
   id: string;
   // TODO: Add entity fields
   createdAt: Date;
   updatedAt: Date;
 }
+export type Create[Entity] = Omit<[Entity], 'id' | 'createdAt' | 'updatedAt'>;
+export type Update[Entity] = Partial<Create[Entity]>;
+
+// dtos/[entity].dto.ts (backend only: the frontend never imports *.dto.ts; with class-validator, make it `class [Entity]Dto implements [Entity]`)
+import { [Entity] } from '../interfaces/[entity].interface';
+export type [Entity]Dto = [Entity];
 
 // dtos/create-[entity].dto.ts
-import { [Entity]Dto } from './[entity].dto';
-export type Create[Entity]Dto = Omit<[Entity]Dto, 'id' | 'createdAt' | 'updatedAt'>;
+import { Create[Entity] } from '../interfaces/[entity].interface';
+export type Create[Entity]Dto = Create[Entity];
 
 // dtos/update-[entity].dto.ts
-import { Create[Entity]Dto } from './create-[entity].dto';
-export type Update[Entity]Dto = Partial<Create[Entity]Dto>;
-
-// interfaces/[entity].interface.ts
-import { [Entity]Dto } from '../dtos/[entity].dto';
-export type [Entity] = [Entity]Dto;
+import { Update[Entity] } from '../interfaces/[entity].interface';
+export type Update[Entity]Dto = Update[Entity];
 
 // interfaces/[entity]-repository.interface.ts
-import { [Entity]Dto } from '../dtos/[entity].dto';
-import { Create[Entity]Dto } from '../dtos/create-[entity].dto';
-import { Update[Entity]Dto } from '../dtos/update-[entity].dto';
+import { [Entity], Create[Entity], Update[Entity] } from './[entity].interface';
 
 export abstract class I[Entity]Repository {
-  abstract findAll(): Promise<[Entity]Dto[]>;
-  abstract findById(id: string): Promise<[Entity]Dto | null>;
-  abstract create(dto: Create[Entity]Dto): Promise<[Entity]Dto>;
-  abstract update(id: string, dto: Update[Entity]Dto): Promise<[Entity]Dto>;
+  abstract findAll(): Promise<[Entity][]>;
+  abstract findById(id: string): Promise<[Entity] | null>;
+  abstract create(dto: Create[Entity]): Promise<[Entity]>;
+  abstract update(id: string, dto: Update[Entity]): Promise<[Entity]>;
   abstract delete(id: string): Promise<void>;
 }
 
@@ -188,16 +188,16 @@ npx nx g @nx/angular:library \
 // application/[entity].facade.ts
 import { Injectable, inject, signal, computed } from '@angular/core';
 
-import { [Entity]Dto } from '@project/[entity]/domain/dtos/[entity].dto';
+import { [Entity] } from '@project/[entity]/domain/interfaces/[entity].interface';
 import { [Entity]Repository } from '../infrastructure/[entity].repository';
 
 @Injectable({ providedIn: 'root' })
 export class [Entity]Facade {
   private readonly repository = inject([Entity]Repository);
 
-  private readonly _items = signal<[Entity]Dto[]>([]);
+  private readonly _items = signal<[Entity][]>([]);
   private readonly _loading = signal(false);
-  private readonly _selected = signal<[Entity]Dto | null>(null);
+  private readonly _selected = signal<[Entity] | null>(null);
 
   readonly items = this._items.asReadonly();
   readonly loading = this._loading.asReadonly();
@@ -222,29 +222,27 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
-import { [Entity]Dto } from '@project/[entity]/domain/dtos/[entity].dto';
-import { Create[Entity]Dto } from '@project/[entity]/domain/dtos/create-[entity].dto';
-import { Update[Entity]Dto } from '@project/[entity]/domain/dtos/update-[entity].dto';
+import { [Entity], Create[Entity], Update[Entity] } from '@project/[entity]/domain/interfaces/[entity].interface';
 
 @Injectable({ providedIn: 'root' })
 export class [Entity]Repository {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = '/api/[entity-plural]';
 
-  async findAll(): Promise<[Entity]Dto[]> {
-    return firstValueFrom(this.http.get<[Entity]Dto[]>(this.baseUrl));
+  async findAll(): Promise<[Entity][]> {
+    return firstValueFrom(this.http.get<[Entity][]>(this.baseUrl));
   }
 
-  async findById(id: string): Promise<[Entity]Dto | null> {
-    return firstValueFrom(this.http.get<[Entity]Dto>(`${this.baseUrl}/${id}`));
+  async findById(id: string): Promise<[Entity] | null> {
+    return firstValueFrom(this.http.get<[Entity]>(`${this.baseUrl}/${id}`));
   }
 
-  async create(dto: Create[Entity]Dto): Promise<[Entity]Dto> {
-    return firstValueFrom(this.http.post<[Entity]Dto>(this.baseUrl, dto));
+  async create(dto: Create[Entity]): Promise<[Entity]> {
+    return firstValueFrom(this.http.post<[Entity]>(this.baseUrl, dto));
   }
 
-  async update(id: string, dto: Update[Entity]Dto): Promise<[Entity]Dto> {
-    return firstValueFrom(this.http.patch<[Entity]Dto>(`${this.baseUrl}/${id}`, dto));
+  async update(id: string, dto: Update[Entity]): Promise<[Entity]> {
+    return firstValueFrom(this.http.patch<[Entity]>(`${this.baseUrl}/${id}`, dto));
   }
 
   async delete(id: string): Promise<void> {
