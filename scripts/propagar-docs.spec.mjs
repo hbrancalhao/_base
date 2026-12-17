@@ -37,7 +37,9 @@ const { indexHistory } = await import('./propagar-docs/historico.mjs');
 const { ConfigError, loadConfig, missingConfigMessage } = await import(
   './propagar-docs/config.mjs'
 );
-const { lockFrontmatter } = await import('./propagar-docs/frontmatter.mjs');
+const { LOCKED_KEYS, lockFrontmatter } = await import(
+  './propagar-docs/frontmatter.mjs'
+);
 const { UnsafePathError, resolveInside } = await import(
   './propagar-docs/caminhos.mjs'
 );
@@ -765,6 +767,86 @@ describe('frontmatter travado', () => {
     const mine = Buffer.from(V2.replace('description: v2', 'description: meu'));
     const incoming = Buffer.from(V2);
     assert.equal(lockFrontmatter(mine, incoming).content, incoming);
+  });
+});
+
+describe('cada chave travada do frontmatter', () => {
+  const EXPECTED_KEYS = [
+    'model',
+    'effort',
+    'tools',
+    'allowed-tools',
+    'disallowedTools',
+    'permissionMode',
+    'hooks',
+    'mcpServers',
+    'memory',
+  ];
+  const doc2 = (lines) => `---\nname: rev\n${lines}\n---\ncorpo\n`;
+
+  test('a lista travada é exatamente a esperada', () => {
+    assert.deepEqual([...LOCKED_KEYS].sort(), [...EXPECTED_KEYS].sort());
+  });
+
+  for (const key of EXPECTED_KEYS) {
+    test(`${key}: o valor do projeto vence, o de entrada some e a chave que o projeto não tem não entra`, () => {
+      const mine = Buffer.from(doc2(`${key}: do-projeto`));
+      const incoming = Buffer.from(doc2(`${key}: do-base`));
+      const kept = lockFrontmatter(mine, incoming).content.toString();
+      assert.equal(kept, doc2(`${key}: do-projeto`));
+      const without = Buffer.from(`---\nname: rev\n---\ncorpo\n`);
+      const dropped = lockFrontmatter(without, incoming).content.toString();
+      assert.doesNotMatch(dropped, new RegExp(`${key}:`));
+    });
+  }
+
+  test('bloco aninhado (hooks e mcpServers) é mantido inteiro', () => {
+    const block =
+      'mcpServers:\n  - x:\n      command: run\nhooks:\n  Stop:\n    - a';
+    const mine = Buffer.from(doc2(block));
+    const incoming = Buffer.from(doc2('mcpServers:\n  - y\nhooks: {}'));
+    assert.equal(
+      lockFrontmatter(mine, incoming).content.toString(),
+      doc2(block),
+    );
+  });
+
+  test('chave travada duplicada, no projeto ou na entrada, é falha e vira conflito no plano', () => {
+    const dup = doc2('model: a\nmodel: b');
+    const plain = doc2('model: a');
+    assert.match(
+      lockFrontmatter(Buffer.from(dup), Buffer.from(plain)).failure,
+      /repete/,
+    );
+    assert.match(
+      lockFrontmatter(Buffer.from(plain), Buffer.from(dup)).failure,
+      /repete/,
+    );
+    const file = '.claude/agents/rev.md';
+    const w = world({
+      versions: [
+        { [file]: plain },
+        { [file]: doc2('model: a').replace('corpo', 'novo') },
+      ],
+      project: { [file]: dup },
+    });
+    const item = byPath(report(run(w, ['--json'])))[file];
+    assert.equal(item.acao, 'listar');
+  });
+
+  test('falha fechada na mesclagem quando o resultado perde o frontmatter que o projeto trava', () => {
+    const file = '.claude/agents/rev.md';
+    const body = 'a\nb\nc\nd\ne\nf\ng\n';
+    const v1 = `---\nname: rev\nmodel: opus\n---\n${body}`;
+    const w = world({
+      versions: [{ [file]: v1 }, { [file]: body }],
+      projectCommits: [{ [file]: v1 }, { [file]: `${v1}extra do projeto\n` }],
+    });
+    const item = byPath(report(run(w, ['--json'])))[file];
+    assert.deepEqual([item.acao, item.detalhe], ['listar', 'conflito']);
+    assert.match(item.motivo, /frontmatter/);
+    apply(w);
+    assert.match(read(w, file), /model: opus/);
   });
 });
 

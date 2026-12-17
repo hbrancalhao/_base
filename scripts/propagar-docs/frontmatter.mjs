@@ -1,4 +1,5 @@
-const LOCKED_KEYS = [
+/** Chaves de frontmatter que escolhem modelo, esforço ou dão permissão, ferramenta ou comando. */
+export const LOCKED_KEYS = [
   'model',
   'effort',
   'tools',
@@ -6,6 +7,8 @@ const LOCKED_KEYS = [
   'disallowedTools',
   'permissionMode',
   'hooks',
+  'mcpServers',
+  'memory',
 ];
 const KEY_LINE = /^["']?([A-Za-z_][\w-]*)["']?[ \t]*:(?:\s|$)/;
 const LOCKED_LINE = new RegExp(
@@ -59,11 +62,6 @@ function mergeLocked(newEntries, projectLocked) {
   return kept;
 }
 
-/**
- * Mantém o valor do projeto em `model`, `effort`, `tools` (e `allowed-tools`, `disallowedTools`),
- * `permissionMode` e `hooks`. Uma chave que só o `_base` define não chega ao projeto que não a tem.
- * Devolve `{ content }` ou `{ failure }` quando o frontmatter não permite a troca segura.
- */
 function looksLikeUnreadableFrontmatter(text) {
   const head = text.replace(/^\uFEFF/, '').trimStart();
   return (
@@ -72,6 +70,23 @@ function looksLikeUnreadableFrontmatter(text) {
   );
 }
 
+function hasDuplicatedLockedKey(entries) {
+  const seen = new Set();
+  for (const { key } of entries) {
+    if (!LOCKED_KEYS.includes(key)) continue;
+    if (seen.has(key)) return true;
+    seen.add(key);
+  }
+  return false;
+}
+
+const DUPLICATED_FAILURE =
+  'o frontmatter repete uma chave travada e não há como saber qual vale';
+
+/**
+ * Mantém o valor do projeto nas chaves de `LOCKED_KEYS`. Uma chave que só o `_base` define não chega ao projeto que não a tem.
+ * Devolve `{ content }` ou `{ failure }` quando o frontmatter não permite a troca segura.
+ */
 export function lockFrontmatter(projectBuffer, newBuffer) {
   const projectText = projectBuffer.toString('utf8');
   const project = splitDocument(projectText);
@@ -85,6 +100,12 @@ export function lockFrontmatter(projectBuffer, newBuffer) {
   const projectLocked = project
     ? lockedEntries(groupEntries(project.block))
     : new Map();
+  if (project && hasDuplicatedLockedKey(groupEntries(project.block))) {
+    return { failure: DUPLICATED_FAILURE };
+  }
+  if (next && hasDuplicatedLockedKey(groupEntries(next.block))) {
+    return { failure: DUPLICATED_FAILURE };
+  }
   if (!next) {
     if (projectLocked.size === 0) return { content: newBuffer };
     return {
