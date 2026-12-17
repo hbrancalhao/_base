@@ -72,7 +72,7 @@ TaskCreate:
     ## Finalizacao
     1. npx nx affected -t lint test build --base=[base] — tudo verde
     2. Commit convencional: git add [arquivos] && git commit -m "feat(scope): WORK-XXXX descricao"
-    3. TaskUpdate → completed; SPEC_WORK_XXXX.md frontmatter → status: done
+    3. TaskUpdate → completed; relate o SHA do commit e o resultado da validação ao lead. NÃO marque `status: done` na spec: o lead marca depois dos gates (qa-runner e code-reviewer)
   activeForm: "Implementing WORK-XXXX"
 ```
 
@@ -144,7 +144,7 @@ Task tool:
 ```
 
 - `REQUEST_CHANGES` (critical/high) → reabra a task e re-spawne o implementer com os findings
-- `APPROVE` → prossiga
+- `APPROVE` → marque `status: done` no frontmatter de cada spec do sprint e prossiga
 
 ### Fase 8: Encerramento
 
