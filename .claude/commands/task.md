@@ -38,7 +38,7 @@ Task tool:
     [conteudo completo do SPEC_WORK_XXXX.md — ou da task legada]
 
     ## Base
-    [base] = [valor resolvido: campo `base` da spec; no modo legado, "Base das PRs" do project_profile.md §3]
+    [base] = [valor resolvido: campo `base` da spec; no modo legado, a linha do tipo da task em "Base das PRs" do project_profile.md §3; vazia: pergunte]
 
     ## Finalizacao
     1. npx nx affected -t lint test build --base=[base] — tudo verde

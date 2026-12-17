@@ -6,7 +6,7 @@ status: pending | in_progress | done | blocked
 created: YYYY-MM-DD
 source_prd: DEV_PRD_WORK_XXXX.md
 branch: feature/WORK-XXXX-nome
-base: <branch base conforme o perfil do projeto, §3>
+base: <branch base da linha do tipo da tarefa em "Base das PRs", perfil do projeto §3>
 ---
 
 # SPEC: WORK-XXXX [Título]

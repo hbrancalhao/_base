@@ -14,7 +14,7 @@ Pipeline de validação pós-implementação. Você é o lead (Opus, advisor Fab
 
 ### 0. Base e range
 
-O range é o da tarefa inteira, `origin/[base]...HEAD`, e não `HEAD~1` (que só enxerga o último commit). `[base]` é o campo `base` da spec em curso ou, sem spec, "Base das PRs" de `.agent/System/project_profile.md` §3; campo vazio: pergunte. Rode `git fetch origin [base]` antes.
+O range é o da tarefa inteira, `origin/[base]...HEAD`, e não `HEAD~1` (que só enxerga o último commit). `[base]` é o campo `base` da spec em curso ou, sem spec, a linha do tipo de trabalho em "Base das PRs" de `.agent/System/project_profile.md` §3; linha vazia: pergunte. Rode `git fetch origin [base]` antes.
 
 ### 1. QA Pipeline — `qa-runner` (haiku)
 

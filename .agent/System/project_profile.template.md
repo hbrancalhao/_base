@@ -41,7 +41,10 @@
 
 | Campo | Valor |
 |---|---|
-| Base das PRs | `<branch>` |
+| Base das PRs (feature) | `<branch>` |
+| Base das PRs (bugfix) | `<branch>` |
+| Base das PRs (release) | `<branch>` ou `não se aplica` |
+| Base das PRs (hotfix) | `<branch>` ou `não se aplica` |
 | Branch de produção | `<branch>` ou `não se aplica` |
 | O merge na base já publica? | `<sim, em qual ambiente>` ou `<não>` |
 | Método de merge (feature, release, backmerge) | `<método por tipo>` |
@@ -51,6 +54,8 @@
 | O fluxo automático de bots atende este repositório? | `<sim, com quais limites>` ou `<não>` |
 | Limites da automação (PRs simultâneas, issues por dia, prioridade entre projetos) | `<limites>` |
 | Agenda das rodadas automáticas (fila, varreduras, revisão do painel) | `<rotina, horário e fuso>` |
+
+**Base por tipo de trabalho.** O agente usa a linha do tipo da tarefa: `bug` da spec → bugfix; `enhancement` e `feature` → feature; release e hotfix quando a task ou o PRD os declara (não são tipo de spec). Linha vazia: pergunte ao dono, sem inferir pela branch padrão nem pelo nome da branch. Perfil antigo com uma linha só, "Base das PRs", vale para feature; bugfix, release e hotfix, sem linha própria, continuam perguntando.
 
 ## 4. Ambientes e deploy
 

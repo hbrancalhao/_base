@@ -79,7 +79,7 @@ Toda branch de trabalho usa o mesmo `type` do Conventional Commits, seguido do n
 
 - `type`: `feat`, `fix`, `chore`, `docs`, `refactor`, `perf`, `test`, `ci`, `security`, `hotfix` (incidente) ou `design`.
 - Nunca use prefixo de usuário ou de ferramenta (`<usuario>/...`, `claude/...`, `codex/...`). Worktree criada por ferramenta que impõe prefixo deve receber o nome explícito na criação (ex.: `orca worktree create --branch fix/449-disabled-submit-button`).
-- Base: a declarada no perfil do projeto (`.agent/System/project_profile.md`, §3); sem perfil, a branch padrão do repositório.
+- Base: a linha do tipo de trabalho (feature, bugfix, release ou hotfix) em "Base das PRs" do perfil do projeto (`.agent/System/project_profile.md`, §3); sem perfil, a branch padrão do repositório; linha vazia, pergunte.
 
 #### ✅ Exemplos
 

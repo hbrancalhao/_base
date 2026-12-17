@@ -22,7 +22,7 @@ When `$ARGUMENTS` contains a PR number or "review".
 
 ### Step 1: Verify Branch State
 
-`[base]` é a branch de destino da PR: o campo `base` da spec ou, sem spec, "Base das PRs" de `.agent/System/project_profile.md` §3. Campo vazio ou perfil ausente: pergunte; não infira pelo nome da branch padrão. A PR de um `/task-team` sai da branch de sprint (head) para `[base]`.
+`[base]` é a branch de destino da PR: o campo `base` da spec ou, sem spec, a linha do tipo de trabalho (feature, bugfix, release ou hotfix) em "Base das PRs" de `.agent/System/project_profile.md` §3. Linha vazia ou perfil ausente: pergunte; não infira pelo nome da branch padrão. A PR de um `/task-team` sai da branch de sprint (head) para `[base]`.
 
 ```bash
 git fetch origin [base]

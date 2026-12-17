@@ -68,7 +68,7 @@ TaskCreate:
     [conteudo completo do SPEC_WORK_XXXX.md]
 
     ## Base
-    [base] = campo `base` do frontmatter da spec (sem o campo: "Base das PRs" do project_profile.md §3)
+    [base] = campo `base` do frontmatter da spec (sem o campo: a linha do tipo da spec em "Base das PRs" do project_profile.md §3; vazia: pergunte)
 
     ## Finalizacao
     1. npx nx affected -t lint test build --base=[base] — tudo verde

@@ -54,7 +54,7 @@ Antes de apresentar, revise CADA spec gerada (você é o gate):
 1. Paths citados existem no codebase (ou estão marcados como `criar`)? Spot-check com Glob
 2. Ações seguem ordem de dependência (domain → data-access → feature)?
 3. Seção de testes cobre todos os arquivos novos/modificados?
-4. Frontmatter completo (branch, base, status: pending)?
+4. Frontmatter completo (branch, base, status: pending)? A `base` vem da linha do tipo em "Base das PRs" do perfil (§3); linha vazia → o `spec-writer` pergunta, e você não a preenche por inferência
 
 Spec reprovada → re-spawne o `spec-writer` com o problema apontado. Máx 2 tentativas; depois escale para opus com o histórico.
 

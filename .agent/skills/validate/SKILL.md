@@ -5,7 +5,7 @@ description: Run the post-implementation QA and code-review gates for affected c
 
 # Post-implementation validation workflow
 
-1. Accept `affected` (default), `all`, or one project scope. The range is the whole task, `origin/[base]...HEAD`, never `HEAD~1`: `[base]` is the spec `base` or, without a spec, "Base das PRs" of `.agent/System/project_profile.md` §3 (ask when empty); run `git fetch origin [base]` first.
+1. Accept `affected` (default), `all`, or one project scope. The range is the whole task, `origin/[base]...HEAD`, never `HEAD~1`: `[base]` is the spec `base` or, without a spec, the row of the work type in "Base das PRs" of `.agent/System/project_profile.md` §3 (ask when empty); run `git fetch origin [base]` first.
 2. Spawn `qa-runner` and `code-reviewer` in parallel. QA runs lint, test, and build; review inspects `git diff origin/[base]...HEAD`.
 3. When that diff creates a lib or changes tags, `project.json`, or the boundary rules (`eslint.config.*`, `tsconfig.base.json`, `nx.json`), also run the `arch-validator` skill (it is a skill, not a subagent type); otherwise the Nx lint in step 2 covers the boundaries.
 4. Report PASS or FAIL with the QA table, review verdict, architecture result when run, and all blocking findings.
