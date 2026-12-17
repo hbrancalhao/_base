@@ -35,8 +35,10 @@ Analyze staged changes and create a conventional commit.
 
 5. **Run pre-commit validations**:
    ```bash
-   npx nx affected -t lint test build --base=HEAD~1
+   npx nx affected -t lint test --base=origin/[base]
+   npx nx affected -t build --base=origin/[base] --exclude=<excluidos>
    ```
+   `[base]`: campo `base` da spec ou a linha do tipo de trabalho em "Base das PRs" de `.agent/System/project_profile.md` §3 (vazia: pergunte); `git fetch origin [base]` antes. `<excluidos>`: "Projetos fora do build afetado" (§2), sem `--exclude` se `nenhum` ou vazio. A base é a da tarefa, não `HEAD~1`, para o commit não validar só o último.
 
 6. **Create commit** only if validations pass:
    ```bash

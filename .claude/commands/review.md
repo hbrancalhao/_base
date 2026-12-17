@@ -14,8 +14,11 @@ Invoke the code reviewer agent on recent changes.
 
 ### 1. Get Changed Files
 
+`[base]` é o campo `base` da spec em curso ou, sem spec, a linha do tipo de trabalho em "Base das PRs" de `.agent/System/project_profile.md` §3 (linha vazia: pergunte); rode `git fetch origin [base]` antes. O diff é o da tarefa inteira, não só o último commit, e inclui a árvore de trabalho.
+
 ```bash
-git diff --name-only HEAD~1
+git diff --name-only $(git merge-base origin/[base] HEAD)
+git ls-files -o --exclude-standard   # arquivos novos ainda não rastreados
 ```
 
 ### 2. Invoke Code Reviewer (opus)
@@ -25,7 +28,7 @@ Task tool:
   subagent_type: code-reviewer
   description: "Review changes"
   prompt: |
-    Review the diff: $ARGUMENTS (default: git diff HEAD~1).
+    Review the diff: $ARGUMENTS (default: git diff $(git merge-base origin/[base] HEAD), mais os arquivos novos não rastreados).
     Focus: all standards (TypeScript, Angular, Architecture).
     Return verdict + findings by severity.
 ```
