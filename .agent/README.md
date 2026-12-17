@@ -149,7 +149,7 @@ stack:
 1. Read relevant System/ docs
 2. Check/Create PRD in Tasks/
 3. Implement following patterns
-4. Verify: pnpm nx affected -t lint && pnpm nx affected -t test
+4. Verify: npx nx affected -t lint && npx nx affected -t test
 5. Commit following SOPs/git_commit_instructions.md
 ```
 
@@ -169,10 +169,10 @@ stack:
 pnpm start                          # Serve web + api
 
 # Verification (run before commit)
-pnpm nx affected -t lint test build --base=main
+npx nx affected -t lint test build --base=main
 
 # Generate libs (@[projeto]: copie o prefixo dos aliases do tsconfig.base.json do projeto)
-pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[scope]/feature-[name] --tags=type:feature,scope:[scope]
+npx nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[scope]/feature-[name] --tags=type:feature,scope:[scope]
 ```
 
 ---

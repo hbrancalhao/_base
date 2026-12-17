@@ -59,7 +59,7 @@ export class UserCardComponent {
 - **Serviços:** `@Service()` em vez de `@Injectable({ providedIn: 'root' })` em singleton novo. Serviço existente não precisa migrar.
 - **HTTP:** `withFetch()` está depreciado (`FetchBackend` é o padrão). Progresso de upload exige `withXhr()`.
 - **Roteador:** `paramsInheritanceStrategy` passou a `'always'`; `'emptyOnly'` restaura o comportamento antigo.
-- **HTTP, opção de progresso:** `reportProgress` está depreciado desde a 22.0; use `reportUploadProgress` e `reportDownloadProgress` (`@deprecated 22.0` nos tipos de `@angular/common` 22.2.1).
+- **HTTP, opção de progresso:** nas opções do `HttpClient` e em `HttpRequest`, `reportProgress` está depreciado desde a 22.0; use `reportUploadProgress` e `reportDownloadProgress` (`@deprecated 22.0` nos tipos de `@angular/common` 22.2.1). `httpResource` não muda: `HttpResourceRequest.reportProgress` não está depreciado e ele não tem `reportUploadProgress` nem `reportDownloadProgress`.
 - **Removidos:** `ComponentFactoryResolver`, `provideRoutes`, `HammerModule` e `HAMMER_GESTURE_CONFIG`; `ChangeDetectorRef.checkNoChanges()`.
 
 ```typescript
@@ -82,19 +82,27 @@ export class UserStore {
 
 ## 4. Migração v21 para v22 (resumo)
 
-A ordem importa. A migração `change-detection-eager` do `ng update` (`@angular/core` 22.2.1) insere `changeDetection: ChangeDetectionStrategy.Eager` em todo componente que **não** declara estratégia e troca `ChangeDetectionStrategy.Default` por `Eager`; `OnPush` fica como está. Por isso o `ng update` roda primeiro: se você remover o `OnPush` antes, todo componente vira `Eager` e perde o desempenho que tinha.
+A ordem importa. A migração `change-detection-eager` (`@angular/core` 22.2.1), executada pelo `nx migrate --run-migrations`, insere `changeDetection: ChangeDetectionStrategy.Eager` em todo componente que **não** declara estratégia e troca `ChangeDetectionStrategy.Default` por `Eager`; `OnPush` fica como está. Por isso as migrações rodam primeiro: se você remover o `OnPush` antes, todo componente vira `Eager` e perde o desempenho que tinha.
 
 | Passo | Ação |
 | --- | --- |
 | 1 | Se o projeto está numa 21.x anterior à 21.2, subir antes para a última 21.x: a 21.0 só aceita TypeScript `<6.0` e a 21.2.27 aceita `>=5.9 <6.1` (a 21.1 não foi conferida) |
 | 2 | Substituir o que a v22 removeu: `ComponentFactoryResolver`, `provideRoutes`, Hammer e `checkNoChanges()`; com o projeto ainda compilando na v21 |
-| 3 | Conferir `Node` e `TypeScript` das versões da seção 3 e rodar `ng update @angular/core @angular/cli` (confira o [guia oficial de atualização](https://angular.dev/update-guide)); suba o TypeScript para 6.0 junto com o `@angular/core` 22, na mesma instalação |
+| 3 | Conferir `Node` e `TypeScript` das versões da seção 3. Workspace Nx não tem `angular.json`: atualize com `npx nx migrate <versão do Nx>`, instale com o gerenciador do projeto e rode `npx nx migrate --run-migrations` (ver abaixo). Suba o TypeScript para 6.0 junto com o `@angular/core` 22, na mesma instalação |
 | 4 | Remover `changeDetection: ChangeDetectionStrategy.OnPush` dos componentes: o padrão da v22 cobre |
 | 5 | Revisar cada `ChangeDetectionStrategy.Eager` que a migração inseriu; remova onde o componente já funciona com `OnPush` (sem mutação direta de campo no template) e mantenha só onde ainda depende da estratégia antiga |
-| 6 | `withFetch()`: remover; adicionar `withXhr()` onde houver progresso de upload. `reportProgress` nas requisições: trocar por `reportUploadProgress` e `reportDownloadProgress` |
+| 6 | `withFetch()`: remover; adicionar `withXhr()` onde houver progresso de upload. `reportProgress` nas chamadas do `HttpClient` e em `HttpRequest`: trocar por `reportUploadProgress` e `reportDownloadProgress`; em `httpResource`, manter |
 | 7 | Rotas com parâmetros herdados: conferir `paramsInheritanceStrategy` |
 
-Outras migrações do `@angular/core` 22 que o `ng update` executa e que mudam o projeto:
+Como atualizar no passo 3 (workspace Nx):
+
+1. `npx nx migrate <versão do Nx>` atualiza o `package.json` e gera `migrations.json`; nada é instalado ainda. O `@nx/angular` do Nx alvo declara os `@angular/*` que ele usa (o 23.1.0 move `@angular/core` e `@angular/cli` para `~22.0.0`), e o `nx migrate` também lê o `ng-update` do `@angular/core` (código do `nx` 23.3.3). Confira o `package.json` antes de instalar.
+2. Instale as dependências com o gerenciador do projeto.
+3. `npx nx migrate --run-migrations` roda as migrações do Nx e as do `@angular/core` listadas abaixo. Depois apague o `migrations.json`.
+
+**Angular 22 exige Nx 23.1 ou mais novo**: o `@nx/angular` 22.3.3 e o 23.0.x declaram `@angular/build`, `@schematics/angular` e `@angular-devkit/*` em `<22.0.0`; a partir do 23.1.0 o intervalo é `>=20.0.0 <23.0.0`. Versão do Nx por versão do Angular (matriz oficial do Nx): 22.0 pede Nx `>=23.1.0`, 22.1 pede `>=23.2.0` e 22.2 pede `>=24.0.0`. Fontes: [Nx e Angular](https://nx.dev/docs/kb/angular-nx-version-matrix) e [Automate Updating Dependencies](https://nx.dev/docs/features/automate-updating-dependencies).
+
+Outras migrações do `@angular/core` 22 que o `nx migrate --run-migrations` executa e que mudam o projeto:
 
 - `strict-templates-default`: acrescenta `strictTemplates: false` no `tsconfig.json` quando o campo não existe, para manter o comportamento anterior. Em projeto que já usa `strictTemplates: true`, nada muda; revise se `false` não rebaixou a checagem de templates.
 - `safe-optional-chaining`: envolve expressões com encadeamento opcional de templates em `$safeNavigationMigration()`, marcador que faz o compilador manter o comportamento antigo de devolver `null` (código da migração, `@angular/core` 22.2.1). Revise e remova o invólucro onde o comportamento novo serve.

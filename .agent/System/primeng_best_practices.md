@@ -206,4 +206,4 @@ A v22 assume raiz de 16px (a v21 assumia 14px). Projeto com raiz de 14px precisa
 - [ ] `pBadge` trocado por `p-overlaybadge`.
 - [ ] Sem `showTransitionOptions` nem `hideTransitionOptions`.
 - [ ] Conferir o preset de fonte (16px ou `compat`).
-- [ ] `pnpm nx run-many -t lint test build` verde.
+- [ ] `npx nx run-many -t lint test build` verde.

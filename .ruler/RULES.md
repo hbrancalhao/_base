@@ -783,7 +783,7 @@ O prefixo `@[projeto]` é marcador: copie o prefixo dos aliases do `tsconfig.bas
 ### 8.1 Nova Feature
 
 ```bash
-pnpm nx g @nx/angular:library --directory=libs/[escopo]/feature-[name] --name=[escopo]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[escopo]/feature-[name] --tags=type:feature,scope:[escopo]
+npx nx g @nx/angular:library --directory=libs/[escopo]/feature-[name] --name=[escopo]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[escopo]/feature-[name] --tags=type:feature,scope:[escopo]
 ```
 
 - [ ] Adicionar tags: `scope:[escopo]`, `type:feature`
@@ -796,22 +796,23 @@ pnpm nx g @nx/angular:library --directory=libs/[escopo]/feature-[name] --name=[e
 ```bash
 # Criar as 3 libs padrão
 
-pnpm nx g @nx/angular:library --directory=libs/[entidade]/data-access --name=[entidade]-data-access --unitTestRunner=jest --importPath=@[projeto]/[entidade]/data-access --tags=type:data-access,scope:[entidade]
+npx nx g @nx/angular:library --directory=libs/[entidade]/data-access --name=[entidade]-data-access --unitTestRunner=jest --importPath=@[projeto]/[entidade]/data-access --tags=type:data-access,scope:[entidade]
 
-pnpm nx g @nx/js:library --directory=libs/[entidade]/domain --bundler=none --linter=eslint --name=[entidade]-domain --unitTestRunner=jest --minimal=true --importPath=@[projeto]/[entidade]/domain --tags=type:domain,scope:[entidade]
+npx nx g @nx/js:library --directory=libs/[entidade]/domain --bundler=none --linter=eslint --name=[entidade]-domain --unitTestRunner=jest --minimal=true --importPath=@[projeto]/[entidade]/domain --tags=type:domain,scope:[entidade]
 
-pnpm nx g @nx/js:library --directory=libs/[entidade]/data-source --bundler=none --linter=eslint --name=[entidade]-data-source --unitTestRunner=jest --minimal=true --importPath=@[projeto]/[entidade]/data-source --tags=type:data-source,scope:[entidade]
+npx nx g @nx/js:library --directory=libs/[entidade]/data-source --bundler=none --linter=eslint --name=[entidade]-data-source --unitTestRunner=jest --minimal=true --importPath=@[projeto]/[entidade]/data-source --tags=type:data-source,scope:[entidade]
 ```
 
 - [ ] Criar DTOs e interfaces em domain
 - [ ] Criar facade e repository em data-access (facade em /application e repository em /infrastructure)
+- [ ] Apagar o componente padrão que o gerador cria em `libs/[entidade]/data-access/src/lib/[entidade]-data-access/` (`.ts`, `.html`, `.css` e `.spec.ts`; o `index.ts` não o exporta): data-access não tem componente, e o `--dry-run` do `@nx/angular:library` 22.3.3 não mostra opção que o evite (`--standalone=false` gera um módulo no lugar)
 - [ ] Criar controller/service em data-source
 - [ ] Adicionar tags corretas em cada lib
 
 ### 8.3 Nova UI Lib
 
 ```bash
-pnpm nx g @nx/angular:library --directory=libs/shared/ui-[name] --name=shared-ui-[name] --unitTestRunner=jest --importPath=@[projeto]/shared/ui-[name] --tags=type:ui,scope:shared
+npx nx g @nx/angular:library --directory=libs/shared/ui-[name] --name=shared-ui-[name] --unitTestRunner=jest --importPath=@[projeto]/shared/ui-[name] --tags=type:ui,scope:shared
 ```
 
 - [ ] Adicionar tags: `scope:shared`, `type:ui`

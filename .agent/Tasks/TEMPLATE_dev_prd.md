@@ -99,7 +99,7 @@ Cada critério é um comando com resultado esperado. O relato da implementação
 
 | # | Comando | Resultado esperado |
 |---|---------|--------------------|
-| 1 | `pnpm nx test <projeto>` | [ex.: todos os testes passam, incluindo os novos] |
+| 1 | `npx nx test <projeto>` | [ex.: todos os testes passam, incluindo os novos] |
 | 2 | [comando] | [resultado observável] |
 
 ---

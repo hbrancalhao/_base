@@ -337,11 +337,16 @@ export class ProductListComponent {
 ### Responsive Dialog
 
 ```typescript
+import { Component, inject } from '@angular/core';
+
+import { ButtonModule } from 'primeng/button';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 
 @Component({
   selector: 'app-parent',
-  providers: [DialogService]
+  imports: [ButtonModule],
+  providers: [DialogService],
+  template: `<p-button label="Edit user" (onClick)="openDialog()" />`
 })
 export class ParentComponent {
   #dialogService = inject(DialogService);
