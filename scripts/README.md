@@ -4,12 +4,175 @@ Scripts para gerenciar a estrutura de contextos de IA.
 
 **Scripts disponíveis**:
 
-| Script | Propósito |
-|--------|-----------|
-| `setup.sh --update` | Atualiza projeto existente com a base (roda de dentro do alvo) |
-| `sync-context.sh` | Sincroniza estrutura completa para um alvo (roda do _base) |
-| `init-context.sh` | Inicializa estrutura em projeto novo (baixa do GitHub) |
-| `update-ai-guard.sh` | Aplica APENAS AI-Guard (performance + segurança + arquitetura) |
+| Script               | Propósito                                                                                           |
+| -------------------- | --------------------------------------------------------------------------------------------------- |
+| `propagar-docs.mjs`  | **Atualiza a documentação (`.agent/`) dos projetos** sem apagar o que é do projeto (roda do \_base) |
+| `setup.sh --update`  | Atualiza projeto existente com a base (roda de dentro do alvo)                                      |
+| `sync-context.sh`    | Sincroniza estrutura completa para um alvo (roda do \_base)                                         |
+| `init-context.sh`    | Inicializa estrutura em projeto novo (baixa do GitHub)                                              |
+| `update-ai-guard.sh` | Aplica APENAS AI-Guard (performance + segurança + arquitetura)                                      |
+
+## Documentação: use `propagar-docs.mjs`
+
+Para atualizar os documentos de `.agent/` nos projetos, use só `propagar-docs.mjs`.
+`sync-context.sh` e `setup.sh --update` não servem para isso:
+
+- copiam por cima de quase tudo e apagam o que o projeto alterou no documento;
+- mantêm sem atualizar os arquivos da lista de preservados (linhas 181 a 189 do `sync-context.sh`): `AGENTS.md`, `CLAUDE.md`, `MODELS.md`, `DESIGN.md`, `.ruler/*`, `.claude/CLAUDE.md`, `.agent/README.md`, `model_hierarchy.md`, `barrel_best_practices.md`, `libs_architecture_pattern.md`, `12-FRONTEND-PATTERNS.md`, `angular_best_practices.md` e `project_architecture.md`. A mesma lista está nos hooks `setup/update.sh` de `.claude` e de `.codex`. Quando o arquivo já existe no projeto, esses scripts nunca o atualizam;
+- não removem documento apagado do `_base`.
+
+Os dois scripts continuam úteis para o resto da estrutura (`.claude`, `.codex`, `.ruler`, `.mcp.json`).
+Eles não chamam a classificação do `propagar-docs.mjs`: ela lê objetos do Git (a ref do projeto, não o
+checkout) e depende da configuração por projeto, e trocar o comportamento dos dois scripts é uma mudança
+maior do que esta. Se um dia precisarem convergir, o ponto de partida é `scripts/propagar-docs/`.
+
+## propagar-docs.mjs
+
+```bash
+# Relatório dos projetos da configuração local (não altera nada)
+node scripts/propagar-docs.mjs
+
+# Um projeto, em JSON, depois de atualizar as refs remotas
+node scripts/propagar-docs.mjs --projeto loja --fetch --json
+
+# Aplica numa worktree do projeto (limpa e fora das branches protegidas); não faz commit, push nem PR
+node scripts/propagar-docs.mjs --projeto loja --aplicar --destino ~/worktrees/loja-docs
+
+# Depois de resolver um conflito à mão e commitar: registra a versão atual do _base para o documento
+node scripts/propagar-docs.mjs --projeto loja --registrar .agent/System/x.md --destino ~/worktrees/loja-docs
+```
+
+### Configuração local (fora do Git)
+
+O script lê `scripts/propagar-docs.config.local.json`, que o `.gitignore` ignora: a lista de projetos, os
+caminhos e as branches de cada um não entram no repositório. Sem esse arquivo o script para e explica o que fazer:
+
+```bash
+cp scripts/propagar-docs.config.example.json scripts/propagar-docs.config.local.json
+# edite os projetos (nome, caminho, refRemota, branchesProtegidas, excluir, criar)
+```
+
+`--config <arquivo>` aponta para outro arquivo. O exemplo versionado usa só projetos fictícios.
+
+- `raizes` e `escopo`: o que o `_base` propaga (`.agent`, `.ruler/RULES.md`, `.claude/CLAUDE.md`,
+  `.github/copilot-instructions.md`, `.claude/commands`, `.claude/skills` e `.claude/agents`). `.codex/agents` fica fora.
+- `grupos`: nome para lista de globs. `tudo` é obrigatório.
+- `substituicoes`: documento que saiu do `_base` para a lista dos que o substituem (ver "Apagados").
+- `projetos[]`: `nome`, `caminho` (aceita `~/`), `refRemota`, `branchesProtegidas` (lista; o `--aplicar` recusa
+  qualquer uma delas), `incluir` (grupos, padrão `["tudo"]`), `excluir` (grupos que o projeto não recebe) e
+  `criar` (grupos cujos ausentes são criados).
+- A exclusão vale para trocar, mesclar e criar. O apagado no `_base` é removido mesmo em grupo excluído, desde que a
+  cópia seja igual a uma versão do histórico e os substitutos declarados existam no projeto.
+
+`.github/copilot-instructions.md` é gerado pelo ruler a partir de `.ruler/RULES.md` (`output_path` do
+`ruler.toml`). O script propaga os dois como arquivos comuns; se o projeto rodar o ruler depois, o gerado volta a ser
+derivado do `RULES.md` que ele tem.
+
+### Como compara
+
+Sem `--aplicar`, o script relata e compara o `_base` (`HEAD` do checkout em que o script está, ou `--ref-base`) com a
+ref remota do projeto (`refRemota`; `--ref` troca), sem ler o checkout do projeto. Com `--aplicar` ou `--registrar`:
+
+- o destino é a raiz de uma worktree do projeto (mesmo repositório de `caminho`, limpa, em branch fora de
+  `branchesProtegidas`, nunca o checkout principal nem um subdiretório); a comparação usa o `HEAD` dela;
+- a base é `origin/main` do `_base`; `--ref-base` só aceita commit que ela contém, e `--ref` é erro;
+- antes de gravar, o plano inteiro é recusado se algum alvo tiver link simbólico no caminho ou se um documento a
+  criar já existir (inclusive ignorado pelo Git).
+
+Cada documento do `escopo` do `_base` (menos `System/bots/**`) cai em uma classe:
+
+| Classe                       | Critério                                                                            | Ação                                                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| igual                        | mesmo blob do `_base`                                                               | nenhuma                                                                                                |
+| cópia antiga                 | o blob já existiu naquele caminho no histórico do `_base`                           | troca                                                                                                  |
+| só formatação                | igual a uma versão do histórico sem espaço, linha em branco e alinhamento de tabela | troca; se for equivalente à versão atual, nenhuma                                                      |
+| modificado                   | mudou no projeto e há ancestral confiável                                           | mesclagem de três vias (`git merge-file`); sem conflito aplica, com conflito só lista                  |
+| sem ancestral confiável      | modificado; a versão mais parecida é a atual do `_base`                             | só lista                                                                                               |
+| mesmo nome, origem diferente | modificado; nenhuma versão do `_base` passa do limite de semelhança                 | só lista                                                                                               |
+| apagado no `_base`           | o caminho não existe mais no `_base` e o projeto ainda o tem                        | remove se for igual a uma versão do histórico (ou só diferir na formatação); se foi alterado, só lista |
+| ausente                      | o projeto não tem o documento                                                       | lista; cria só se o grupo estiver em `criar` do projeto                                                |
+| fora do grupo                | o grupo está em `excluir` do projeto                                                | nenhuma (lista os que o projeto já tem)                                                                |
+
+### Ancestral e registro de propagação
+
+A mesclagem de três vias precisa da versão do `_base` que o projeto recebeu. A ordem de busca:
+
+1. o registro `.agent/propagacao.json` do projeto (por documento, o blob da versão recebida e o commit de origem; sem
+   nome de projeto), gravado pelo `--aplicar` e versionado junto com o commit do projeto;
+2. a versão mais recente daquele caminho no histórico do projeto que também existe no histórico do `_base`;
+3. a versão do `_base` mais parecida (Dice entre linhas normalizadas; empate fica com a mais antiga, que expõe o
+   conflito). Se a mais parecida é a atual, o documento é listado como "sem ancestral confiável" em vez de mesclado.
+
+O limite de semelhança é `limiteDeSemelhanca` (padrão 0,6; `--limite` sobrescreve e precisa ser um número de 0 a 1).
+Com ancestral do registro ou do histórico, um documento muito distante dele continua mesclável, mas um conflito
+sai marcado como `muitoDivergente`; "origem diferente" só aparece quando nenhuma das três buscas acha ancestral.
+
+O registro só avança nos documentos trocados, mesclados, criados ou já iguais à versão atual. Conflito, lista e
+protegido não avançam, então o conflito reaparece a cada execução. Documento removido sai do registro. Depois de
+resolver um conflito à mão e commitar, `--registrar <caminho>` (repetível) grava a versão atual do `_base` como
+recebida; ele recusa arquivo com marcador de conflito, caminho protegido e caminho fora do escopo.
+
+**O registro vale antes de "cópia antiga" e "só formatação".** Se o projeto tem um documento que difere da versão
+registrada (por exemplo, reverteu para uma versão antiga do `_base`, exata ou só com espaço diferente), o script não
+troca pela versão atual: usa a versão registrada como ancestral e mescla. O que o projeto desfez não volta e o que o
+`_base` mudou em outro trecho chega. Só o documento igual ao atual (ou equivalente a ele sem espaço) fica antes.
+Pela mesma razão, um apagado no `_base` que o projeto mudou depois de receber vira lista ("alterado depois de
+recebido"), não remoção. O ancestral da execução seguinte é a versão do `_base` recebida, não a mesclada.
+
+O registro guarda a versão do `_base` recebida, não o que foi gravado. Se você descartar uma mesclagem na worktree
+(`git checkout -- <doc>`) e commitar o `propagacao.json` junto, a decisão vale: o documento não volta a ser trocado
+nem mesclado com o trecho descartado, mesmo que a cópia fique igual a uma versão antiga. Um documento com entrada no
+registro que o projeto removeu não é recriado, mesmo em grupo `criar`: fica listado. Um `propagacao.json` inválido
+(JSON, formato, link simbólico ou sem permissão de escrita) interrompe a execução antes de gravar qualquer arquivo.
+`--registrar` também recusa documento de grupo que o projeto não recebe.
+
+### Apagados, substitutos e referências
+
+- `substituicoes` declara que um documento apagado tem substitutos. Enquanto algum deles não existir no projeto
+  (nem for criado no mesmo plano), o apagado fica na árvore e aparece como "substituto ausente". O grupo `substitutos`
+  da configuração de exemplo, em `criar`, traz o substituto e remove o antigo no mesmo plano.
+- Cada apagado removido lista quem ainda o cita, por caminho (link relativo, caminho completo ou nome do arquivo
+  quando é único), considerando o projeto depois do plano; só os itens realmente removidos saem da busca.
+- O relatório lista as referências `.agent/...` e links que, depois do plano, apontam para arquivos inexistentes,
+  separando as que o plano introduz das que já existiam e marcando se o destino existe no `_base`.
+
+### Modelo e esforço: o script nunca os altera
+
+Nenhuma troca nem mesclagem altera o modelo ou o esforço de um projeto, no frontmatter nem no corpo.
+
+**Frontmatter.** `model`, `effort`, `tools`, `allowed-tools`, `disallowedTools`, `permissionMode`, `hooks`,
+`mcpServers` e `memory` mantêm o valor do projeto; o resto vem do `_base`. As duas últimas entram porque
+`mcpServers` pode executar comando e `memory` concede Read, Write e Edit (página de subagentes da documentação do
+Claude Code). A trava falha fechada: o documento é listado como conflito, sem gravar, se o documento novo não tem
+frontmatter e o projeto define essas chaves, se o resultado da mesclagem perde o frontmatter, se uma chave travada
+aparece repetida ou se o frontmatter do projeto tem essas chaves mas não dá para lê-lo com segurança (por exemplo,
+linha em branco antes do `---`). Uma chave travada que o `_base` acrescenta não chega ao projeto que não a tinha, e a
+trava vale para qualquer documento do escopo que comece com `---`.
+
+**Corpo.** Linha de tabela Markdown que cite modelo (`opus`, `sonnet`, `haiku`, `fable`, `gpt-*`) também fica
+travada: se a troca ou a mesclagem alterasse, incluísse ou removesse uma linha dessas num documento que já existe no
+projeto, o documento fica na lista com o motivo "tabela de modelos" e nada é gravado. Diferença só de espaço ou de
+alinhamento na linha não conta; documento novo é criado normalmente. Para levar a mudança, edite a tabela no projeto
+e rode de novo, ou use `--registrar`.
+
+### Caminhos
+
+Todo caminho vindo da árvore do `_base` ou do projeto, da configuração (`raizes`, `escopo`, `foraDoEscopo`, `grupos`,
+`substituicoes`) e da linha de comando (`--registrar`) é recusado com erro se tiver segmento `..`, `.` ou vazio, for
+absoluto ou tiver quebra de linha no nome. O destino resolvido precisa ficar dentro da worktree ao gravar, remover e
+mudar permissão. O git roda com `GIT_LITERAL_PATHSPECS=1`: o nome do documento não é padrão de busca.
+
+### Proteções
+
+O script nunca cria, troca, mescla nem remove `project_profile.md`, `Tasks/` fora dos modelos `TEMPLATE_*`,
+`Plans/`, ADRs, `.mcp.json`, `.codex/config.toml`, `settings*.json`, `AGENTS.md`, `MODELS.md`,
+`System/model_hierarchy.md`, `.agent/propagacao.json` (só o script o grava) e `System/bots/**`. A lista fica em
+`scripts/propagar-docs/protecao.mjs`, vale também para remoção e aparece no relatório como `protegido`. Arquivo que
+só existe no projeto não entra no universo.
+
+"Só formatação" ignora todo espaço e quebra de linha, inclusive a indentação dentro de bloco de código. Confira o
+`git diff` da worktree antes do commit. Arquivo binário ou mesclagem que falha vira conflito com `motivo`, sem
+interromper o projeto. Rodar de novo depois do commit não muda nada.
 
 ## Instruções do checkout
 
@@ -51,15 +214,15 @@ Atualiza projetos existentes com a configuração mais recente do `_base`. Difer
 
 ### Opções
 
-| Flag | Descrição |
-|------|-----------|
-| `--base <path>` | Caminho para o repositório _base (auto-detectado se omitido) |
-| `--target <path>` | Caminho do projeto alvo (default: raiz do projeto atual) |
-| `--dry-run` | Mostra o que seria feito sem fazer alterações |
-| `--force` | Sobrescreve todos os arquivos sem criar backups |
-| `--no-mcp` | Não sincroniza `.mcp.json` nem `.codex/config.toml` |
-| `--no-tasks` | Não sincroniza .agent/Tasks/ (exceto templates TEMPLATE_*) |
-| `--verbose` | Mostra progresso detalhado arquivo por arquivo |
+| Flag              | Descrição                                                     |
+| ----------------- | ------------------------------------------------------------- |
+| `--base <path>`   | Caminho para o repositório \_base (auto-detectado se omitido) |
+| `--target <path>` | Caminho do projeto alvo (default: raiz do projeto atual)      |
+| `--dry-run`       | Mostra o que seria feito sem fazer alterações                 |
+| `--force`         | Sobrescreve todos os arquivos sem criar backups               |
+| `--no-mcp`        | Não sincroniza `.mcp.json` nem `.codex/config.toml`           |
+| `--no-tasks`      | Não sincroniza .agent/Tasks/ (exceto templates TEMPLATE\_\*)  |
+| `--verbose`       | Mostra progresso detalhado arquivo por arquivo                |
 
 ### O que é sincronizado
 
@@ -130,15 +293,15 @@ Sincroniza a estrutura de contextos para um projeto existente.
 
 ### Opções
 
-| Flag | Descrição |
-|------|-----------|
-| `--dry-run` | Mostra o que seria feito sem fazer alterações |
-| `--force` | Sobrescreve todos os arquivos sem perguntar |
-| `--no-mcp` | Não sincroniza `.mcp.json` nem `.codex/config.toml` |
-| `--no-tasks` | Não sincroniza .agent/Tasks/ (exceto README) |
-| `--minimal` | Apenas arquivos essenciais (commands, hooks, base rules) |
-| `--verbose` | Mostra progresso detalhado |
-| `--help` | Mostra ajuda |
+| Flag         | Descrição                                                |
+| ------------ | -------------------------------------------------------- |
+| `--dry-run`  | Mostra o que seria feito sem fazer alterações            |
+| `--force`    | Sobrescreve todos os arquivos sem perguntar              |
+| `--no-mcp`   | Não sincroniza `.mcp.json` nem `.codex/config.toml`      |
+| `--no-tasks` | Não sincroniza .agent/Tasks/ (exceto README)             |
+| `--minimal`  | Apenas arquivos essenciais (commands, hooks, base rules) |
+| `--verbose`  | Mostra progresso detalhado                               |
+| `--help`     | Mostra ajuda                                             |
 
 ### O que é sincronizado
 
@@ -270,7 +433,8 @@ git commit -m "chore: sync AI context structure from base"
 
 ### Atualizar Projeto
 
-Quando a base for atualizada, há duas opções:
+Documentação (`.agent/`): `node scripts/propagar-docs.mjs` (ver acima). Para o resto da estrutura,
+quando a base for atualizada, há duas opções:
 
 ```bash
 # Opção 1: De dentro do projeto alvo (recomendado)
@@ -291,16 +455,16 @@ cd ~/projects/meu-projeto
 Edite `.agent/README.md`:
 
 ```yaml
-project: "@meu-projeto/source"
+project: '@meu-projeto/source'
 type: Nx Monorepo
-package_manager: pnpm  # ou npm, yarn, bun
+package_manager: pnpm # ou npm, yarn, bun
 
 stack:
-  frontend: React 19+      # ou Angular, Vue, etc
-  backend: Express 5+      # ou NestJS, Fastify, etc
-  ui: shadcn/ui            # ou PrimeNG, MUI, etc
+  frontend: React 19+ # ou Angular, Vue, etc
+  backend: Express 5+ # ou NestJS, Fastify, etc
+  ui: shadcn/ui # ou PrimeNG, MUI, etc
   css: Tailwind 4+
-  test: Vitest             # ou Jest
+  test: Vitest # ou Jest
 ```
 
 ### 2. MCPs
@@ -321,10 +485,12 @@ Servidor iniciado com `npx` leva `--prefix ~/.npm` antes dos demais argumentos: 
 Em `.agent/System/`, mantenha apenas docs relevantes:
 
 **Para React:**
+
 - Remova: `angular_*.md`, `primeng_*.md`, `nestjs_*.md`
 - Adicione: `react_best_practices.md`, `nextjs_reference.md`
 
 **Para Angular:**
+
 - Mantenha: `angular_*.md`, `primeng_*.md`
 - Remova: `react_*.md`
 

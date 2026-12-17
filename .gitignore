@@ -68,3 +68,6 @@ Thumbs.db
 
 # Claude Code local settings (per-machine permissions)
 .claude/settings.local.json
+
+# Configuração local do propagar-docs (projetos reais; não versionar)
+scripts/propagar-docs.config.local.json
