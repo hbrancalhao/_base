@@ -88,10 +88,10 @@ O comando vai:
 1. Listar specs pendentes em `.agent/Tasks/`
 2. Converter conflitos de arquivos em dependencias (`blockedBy`) — specs conflitantes rodam no mesmo team, em cadeia
 3. Criar tasks compartilhadas com `TaskCreate` (spec completa + context pack) — o team e implicito na sessao (nao existe TeamCreate)
-4. Spawnar um teammate `implementer` (sonnet) por spec com `isolation: worktree`
+4. Spawnar um teammate `implementer` (sonnet) por spec com `isolation: worktree`; a worktree nasce da branch padrão, não de `[base]`, então cada task traz o "Ponto de partida": `git switch --no-track -c <branch da spec> origin/[base]` e, com `blockedBy`, `git merge --no-edit <branch do bloqueador>` antes do primeiro edit (sem `reset --hard`)
 5. Monitorar progresso e repassar mensagens; escalar 1 tier apos 2 falhas
-6. Integrar: `git fetch`, branch de sprint criada de `origin/[base]` e merge dos worktrees nela na ordem das dependências (o lead nunca mescla na base) + QA agregado via `qa-runner` (haiku) contra `origin/[base]`
-7. Review gate via `code-reviewer` (opus) sobre `git diff origin/[base]...HEAD`; `done`/`blocked` commitados na branch de sprint (só de spec versionada: `git check-ignore -q`; nunca `git add -f`); shutdown + cleanup e PR da sprint para a base (`/pr`)
+6. Integrar: `git fetch`, branch de sprint criada de `origin/[base]` (`git switch --no-track -c`) e merge dos worktrees nela na ordem das dependências (o lead nunca mescla na base) + QA agregado via `qa-runner` (haiku) contra `origin/[base]`
+7. Review gate via `code-reviewer` (opus) sobre `git diff origin/[base]...HEAD`; `done`/`blocked` commitados na branch de sprint (só de spec versionada: `git check-ignore -q`; nunca `git add -f`); shutdown, remoção das worktrees que sobraram pelo lead (`git worktree remove`, `git branch -d`, nunca `--force`) e PR da sprint para a base (`/pr`)
 
 **Controles durante execucao:**
 - `Shift+Down`: alternar entre teammates

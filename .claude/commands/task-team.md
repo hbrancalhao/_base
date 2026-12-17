@@ -38,7 +38,7 @@ Pergunte: "Quais specs deseja implementar em paralelo? (todas / numeros / cancel
 
 1. Leia cada spec selecionada por completo
 2. Extraia "Arquivos a Criar" e "Arquivos a Modificar" e cruze os paths
-3. Todas as specs do team têm o mesmo `base` (frontmatter)? Specs com `base` diferente NÃO cabem na mesma branch de sprint: rode um `/task-team` por base
+3. Todas as specs do team têm o mesmo `base` (frontmatter)? Specs com `base` diferente NÃO cabem na mesma branch de sprint: rode um `/task-team` por base. Resolva `[base]` AGORA, antes de qualquer spawn: o campo `base` da spec ou, sem o campo, a linha do tipo da spec em "Base das PRs" do `project_profile.md` §3; linha vazia ou perfil ausente: pergunte ao usuário você mesmo (o teammate não pergunta)
 4. Specs que tocam o mesmo arquivo NÃO saem do team — viram cadeia sequencial via `blockedBy` (o implementer espera bloqueadores no startup):
 
 ```markdown
@@ -68,14 +68,21 @@ TaskCreate:
     [conteudo completo do SPEC_WORK_XXXX.md]
 
     ## Base
-    [base] = campo `base` do frontmatter da spec (sem o campo: a linha do tipo da spec em "Base das PRs" do project_profile.md §3; vazia: pergunte)
+    [base] = <branch literal, resolvida pelo lead na Fase 2>. O teammate não decide nem pergunta a base: base ausente ou inválida → task blocked + SendMessage ao lead
+
+    ## Ponto de partida (antes do primeiro edit)
+    A worktree do teammate nasce da branch padrão do repositório, não de [base]. Alinhe sem reset (a worktree ainda não tem commit nem alteração):
+    1. git fetch origin [base]
+    2. git switch --no-track -c <branch da spec> origin/[base]   (no re-spawn, troque origin/[base] pela branch de sprint que o lead informar)
+    3. Com blockedBy: quando o bloqueador estiver completed, git merge --no-edit <branch do bloqueador> (uma por bloqueador; a branch está no relato da task dele). Sem isso a sua worktree não vê o código dele e o merge da sprint dá CONFLICT
+    <branch da spec> = campo `branch` do frontmatter da spec. Nunca git reset --hard
 
     ## Finalizacao
     1. git fetch origin [base]; npx nx affected -t lint test --base=origin/[base] e
        npx nx affected -t build --base=origin/[base] --exclude=<excluidos> — tudo verde
        (<excluidos> = "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio)
     2. Commit convencional: git add [arquivos] && git commit -m "feat(scope): WORK-XXXX descricao"
-    3. TaskUpdate → completed; relate o SHA do commit e o resultado da validação ao lead. NÃO marque `status: done` na spec: o lead marca depois dos gates (qa-runner e code-reviewer)
+    3. TaskUpdate → completed; relate a branch, o SHA do commit e o resultado da validação ao lead (o bloqueado precisa da branch). NÃO marque `status: done` na spec: o lead marca depois dos gates (qa-runner e code-reviewer)
   activeForm: "Implementing WORK-XXXX"
 ```
 
@@ -104,20 +111,21 @@ Task/Agent tool:
 
 - `isolation: worktree` é OBRIGATÓRIO com ≥ 2 teammates (cada um commita na própria branch/worktree)
 - NÃO passe `model` — vem do frontmatter do implementer (sonnet)
+- A worktree do subagente parte da branch padrão do repositório ([documentação de worktrees](https://code.claude.com/docs/en/worktrees#choose-the-base-branch)), não de `[base]`: o alinhamento é o "Ponto de partida" da task, sem `reset --hard`
 
 ### Fase 5: Monitoramento
 
 1. Apresente o team ao usuário (teammate × spec × status)
 2. Acompanhe via TaskList; repasse mensagens entre teammates via SendMessage quando necessário
 3. Teammate bloqueado → avalie: outro teammate resolve? Falta decisão humana? Re-spawn com contexto extra?
-4. Implementer que falhar validação 2× → escale UM tier (sonnet→opus) re-spawnando com o histórico do erro
+4. Implementer que falhar validação 2× → escale UM tier (sonnet→opus) re-spawnando com o histórico do erro. O re-spawn parte da branch de sprint (informe o nome na task), não de `origin/[base]`
 
 ### Fase 6: Integração (worktrees → branch de sprint)
 
 Quando todas as tasks estiverem `completed`. O lead NUNCA mescla na base: as branches dos worktrees entram numa branch de sprint, e a base só recebe o resultado pela PR (`/pr`).
 
-1. `git fetch origin [base]`; crie a branch de sprint a partir da ref remota (`<type>` é o das regras de branch de `.agent/SOPs/git_commit_instructions.md`, o predominante entre as specs: `feat`, `fix`, `refactor`...): `git switch -c <type>/sprint-WORK-XXXX-WORK-YYYY origin/[base]` (nunca da base local, que pode estar atrasada)
-2. Liste as branches dos worktrees (`git branch --list` / output dos teammates)
+1. `git fetch origin [base]`; crie a branch de sprint a partir da ref remota (`<type>` é o das regras de branch de `.agent/SOPs/git_commit_instructions.md`, o predominante entre as specs: `feat`, `fix`, `refactor`...): `git switch --no-track -c <type>/sprint-WORK-XXXX-WORK-YYYY origin/[base]` (nunca da base local, que pode estar atrasada; `--no-track` evita que um `git push` puro vá para a base)
+2. Liste as worktrees e suas branches: `git worktree list` (e o relato de cada teammate)
 3. Merge de cada uma NA BRANCH DE SPRINT, NA ORDEM das dependências da Fase 2
 4. Conflito trivial (imports, barrel) → resolva você mesmo; conflito de lógica → devolva ao implementer da spec mais recente
 5. QA agregado do sprint via `qa-runner` (haiku), contra `origin/[base]` (com a branch de sprint em `HEAD`, a comparação mostra só o que o sprint muda):
@@ -153,7 +161,8 @@ Task tool:
 ### Fase 8: Encerramento
 
 1. SendMessage `shutdown_request` para cada teammate finalizado
-2. Confirme specs com `status: done` e apresente:
+2. Remova você mesmo as worktrees que sobraram, só depois de integradas e aprovadas, sem `--force`: `git worktree remove <caminho>` (recusa se houver alteração; se estiver travada, `git worktree unlock <caminho>` antes) e `git branch -d <branch>` (recusa se não integrada). Recusa = reporte ao usuário; nunca `--force` nem `-D`. O que não sair a limpeza periódica do Claude Code remove depois ([doc](https://code.claude.com/docs/en/worktrees#clean-up-subagent-and-background-session-worktrees)), exceto worktree com trabalho
+3. Confirme specs com `status: done` e apresente:
 
 ```markdown
 ## Sprint Concluido
