@@ -169,7 +169,8 @@ stack:
 pnpm start                          # Serve web + api
 
 # Verification (run before commit)
-npx nx affected -t lint test build --base=main
+npx nx affected -t lint test --base=origin/[base]
+npx nx affected -t build --base=origin/[base] --exclude=<excluidos>   # <excluidos>: "Projetos fora do build afetado" (project_profile.md §2); sem --exclude se "nenhum" ou vazio
 
 # Generate libs (o formato do alias vem do tsconfig.base.json: ver a nota abaixo)
 npx nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[scope]/feature-[name] --tags=type:feature,scope:[scope]

@@ -101,7 +101,7 @@ nx lint [project] --fix=false
 nx graph --focus=[project] --print | jq -c '.graph.dependencies | map_values(map(.target))'
 
 # Check affected projects
-nx show projects --affected --base=main
+nx show projects --affected --base=origin/[base]
 ```
 
 ---

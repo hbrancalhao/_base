@@ -107,7 +107,7 @@ npx nx g @nx/js:library \
 
 **Command:**
 ```bash
-npx nx show projects --affected --base=main
+npx nx show projects --affected --base=origin/[base]
 ```
 
 ---
@@ -222,7 +222,7 @@ npx nx graph --print | jq -c '.graph.dependencies | map_values(map(.target))'
 npx nx graph --focus=[project] --print | jq -c '.graph.dependencies | map_values(map(.target))'
 
 # Affected projects only
-npx nx show projects --affected --base=main
+npx nx show projects --affected --base=origin/[base]
 ```
 
 Keep the `jq` filter: in a large repository the raw JSON is too long and gets cut. If the package manager prints a header before the JSON, use its silent mode (for example, `pnpm -s nx`). If `jq` reports a parse error, run the command without the filter to read the Nx message.

@@ -113,7 +113,7 @@ npx nx graph --print | jq -c '.graph.dependencies | map_values(map(.target))'
 # Focus on specific project
 npx nx graph --focus=[project] --print | jq -c '.graph.dependencies | map_values(map(.target))'
 
-npx nx show projects --affected --base=main     # Affected only
+npx nx show projects --affected --base=origin/[base]     # Affected only
 npx nx show projects                            # List projects
 ```
 

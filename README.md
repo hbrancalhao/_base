@@ -445,7 +445,8 @@ Crie `.claude/settings.local.json` para configurações pessoais (não commitado
 pnpm start                          # Serve web + api
 
 # Verificação
-pnpm nx affected -t lint test build --base=main
+pnpm nx affected -t lint test --base=origin/[base]
+pnpm nx affected -t build --base=origin/[base] --exclude=<excluidos>   # <excluidos>: "Projetos fora do build afetado" (project_profile.md §2); sem --exclude se "nenhum" ou vazio
 
 # Gerar libs (o formato do alias vem do tsconfig.base.json: ver a nota abaixo)
 pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --importPath=@[projeto]/[scope]/feature-[name] --unitTestRunner=jest --tags=type:feature,scope:[scope]

@@ -407,11 +407,11 @@ commands:
   
   # Step 3: Build & Test
   verify:
-    - cmd: "npx nx affected -t lint --base=main"
+    - cmd: "npx nx affected -t lint --base=origin/[base]"
       description: "Lint affected projects"
-    - cmd: "npx nx affected -t test --base=main"
+    - cmd: "npx nx affected -t test --base=origin/[base]"
       description: "Test affected projects"
-    - cmd: "npx nx affected -t build --base=main"
+    - cmd: "npx nx affected -t build --base=origin/[base] --exclude=<excluidos>"
       description: "Build affected projects"
   
   # Step 4: Run locally
@@ -1044,7 +1044,7 @@ describe('[Name]PageComponent', () => {
 **Test Commands**:
 ​```bash
 # Run tests for affected projects only
-npx nx affected -t test --base=main
+npx nx affected -t test --base=origin/[base]
 
 # Run specific lib tests with coverage
 npx nx test [scope]-feature-[name] --coverage
@@ -1112,8 +1112,8 @@ npx nx run-many --target=test --configuration=ci
 
 ### Testing
 - [ ] Unit test coverage > 80%
-- [ ] All tests pass: `npx nx affected -t test --base=main`
-- [ ] No lint errors: `npx nx affected -t lint --base=main`
+- [ ] All tests pass: `npx nx affected -t test --base=origin/[base]`
+- [ ] No lint errors: `npx nx affected -t lint --base=origin/[base]`
 
 ### Documentation
 - [ ] Public API exported in `index.ts`
@@ -1122,7 +1122,7 @@ npx nx run-many --target=test --configuration=ci
 - [ ] Affected docs in `.agent/` and their indexes updated (if applicable)
 
 ### Deployment
-- [ ] Builds successfully: `npx nx affected -t build --base=main`
+- [ ] Builds successfully: `npx nx affected -t build --base=origin/[base] --exclude=<excluidos>`
 - [ ] Deployed to staging environment
 - [ ] Acceptance testing passed
 - [ ] Deployed to production
@@ -1239,7 +1239,8 @@ npx nx g @nx/angular:component libs/[scope]/feature-[name]/src/lib/[name]/[name]
 npx nx g @nx/angular:service [name] --project=[scope]-data-access --path=libs/[scope]/data-access/src/lib/services --type=service
 
 # Verify changes
-npx nx affected -t lint test build --base=main
+npx nx affected -t lint test --base=origin/[base]
+npx nx affected -t build --base=origin/[base] --exclude=<excluidos>   # <excluidos>: "Projetos fora do build afetado" (project_profile.md §2); sem --exclude se "nenhum" ou vazio
 
 # Serve applications
 npx nx serve web
