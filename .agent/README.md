@@ -144,6 +144,16 @@ stack:
 4. /task-team                  → Implementa em paralelo
 ```
 
+### Antes do primeiro `/task-team` ou `/pr`: `.gitignore` do projeto
+
+O Claude Code cria as worktrees dos subagentes em `.claude/worktrees/` ([documentação de worktrees](https://code.claude.com/docs/en/worktrees): "Add `.claude/worktrees/` to your `.gitignore`"). Sem a linha, uma worktree que sobra aparece como `?? .claude/`, trava o `/validate` e o `/pr` (árvore suja) e um `git add -A` grava nela um gitlink. Acrescente ao `.gitignore` do projeto:
+
+```
+.claude/worktrees/
+```
+
+`.agent/Tasks/` não precisa ser ignorado: a checagem de árvore limpa do `/validate` e do `/pr` deixa de fora os PRDs e os `audit-reports/` não rastreados, e só avisa de arquivo rastreado ali que foi alterado e não commitado.
+
 ### Manual (sem orquestração)
 ```
 1. Read relevant System/ docs

@@ -16,7 +16,7 @@ Pipeline de validação pós-implementação. Você é o lead (Opus, advisor Fab
 
 O range é o da tarefa inteira, `origin/[base]...HEAD`, e não `HEAD~1` (que só enxerga o último commit). `[base]` é o campo `base` da spec em curso ou, sem spec, a linha do tipo de trabalho em "Base das PRs" de `.agent/System/project_profile.md` §3; linha vazia: pergunte. Rode `git fetch origin [base]` antes.
 
-O range só enxerga commits. Antes de qualquer passo, exija a árvore limpa: `git status --porcelain` vazio (arquivo novo não rastreado conta). Se não estiver, pare e peça o commit: sem ele o diff do review e o gatilho do passo 3 saem vazios ou incompletos, enquanto o QA do passo 1 (`nx affected`) enxerga o trabalho local e poderia dar PASS sem revisão.
+O range só enxerga commits. Antes de qualquer passo, rode `git status --porcelain -- ':(top)' ':(top,exclude).agent/Tasks/'` e `git status --porcelain -uno -- ':(top).agent/Tasks/'` (de qualquer diretório). A primeira deixa `.agent/Tasks/` de fora: PRDs e relatórios de `audit-reports/` não rastreados não entram no diff de código nem podem travar o fluxo. A segunda (`-uno`) lista só o que já é rastreado em `.agent/Tasks/` e foi alterado (`README.md`, `TEMPLATE_spec.md`, spec versionada), que é conteúdo da tarefa. Saídas vazias: siga. Com arquivos listados (arquivo novo não rastreado conta), pare: mostre a lista ao usuário, commite só os arquivos da tarefa (`git add <arquivo>`, um a um) e pergunte sobre os outros. Nunca `git add -A`, `git clean`, `git stash`, `git reset` nem descarte. Sem o commit, o diff do review e o gatilho do passo 3 saem vazios ou incompletos, enquanto o QA do passo 1 (`nx affected`) enxerga o trabalho local e poderia dar PASS sem revisão.
 
 ### 1. QA Pipeline — `qa-runner` (haiku)
 
