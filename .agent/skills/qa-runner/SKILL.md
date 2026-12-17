@@ -21,8 +21,9 @@ nx lint [project-name]
 nx test [project-name]
 nx build [project-name]
 
-# All projects
-nx run-many -t lint test build --parallel=3
+# All projects (build apart, so the exclusion does not drop lint and test)
+nx run-many -t lint test --parallel=3
+nx run-many -t build --parallel=3 --exclude=<excluded>
 
 # Fix lint issues
 npx nx affected -t lint --base=origin/[base] --fix
@@ -63,4 +64,4 @@ npx nx affected -t lint --base=origin/[base] --fix
 
 - `npx nx affected -t lint --base=origin/[base]` passes
 - `npx nx affected -t test --base=origin/[base]` passes
-- `npx nx affected -t build --base=origin/[base]` passes
+- `npx nx affected -t build --base=origin/[base] --exclude=<excluded>` passes (omit `--exclude` when `nenhum`/empty)
