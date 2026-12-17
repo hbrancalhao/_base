@@ -19,7 +19,8 @@
 
 ```bash
 # Full validation pipeline (recommended before commit)
-npx nx affected -t lint test build --base=main
+npx nx affected -t lint test --base=origin/[base]
+npx nx affected -t build --base=origin/[base] --exclude=<excluded>   # <excluded>: "Projetos fora do build afetado" of `.agent/System/project_profile.md` §2; omit when `nenhum`/empty
 
 # Specific project validation
 nx lint [project-name]
@@ -29,10 +30,11 @@ nx build [project-name]
 # All projects (full workspace)
 nx run-many -t lint
 nx run-many -t test
-nx run-many -t build
+nx run-many -t build --exclude=<excluded>
 
-# With parallel execution
-nx run-many -t lint test build --parallel=3
+# With parallel execution (build apart, so the exclusion does not drop lint and test)
+nx run-many -t lint test --parallel=3
+nx run-many -t build --parallel=3 --exclude=<excluded>
 ```
 
 ---
@@ -63,10 +65,12 @@ nx run-many -t lint test build --parallel=3
 
 **Execution:**
 ```bash
-npx nx affected -t lint --base=main && \
-npx nx affected -t test --base=main && \
-npx nx affected -t build --base=main
+npx nx affected -t lint --base=origin/[base] && \
+npx nx affected -t test --base=origin/[base] && \
+npx nx affected -t build --base=origin/[base] --exclude=<excluded>
 ```
+
+`<excluded>`: "Projetos fora do build afetado" of `.agent/System/project_profile.md` §2; omit `--exclude` when `nenhum`/empty.
 
 ---
 
@@ -83,7 +87,7 @@ npx nx affected -t build --base=main
 
 **Execution:**
 ```bash
-npx nx affected -t lint --base=main --fix
+npx nx affected -t lint --base=origin/[base] --fix
 ```
 
 ---
@@ -121,7 +125,8 @@ nx build user-feature-profile
 
 **Execution:**
 ```bash
-nx run-many -t lint test build --parallel=3
+nx run-many -t lint test --parallel=3
+nx run-many -t build --parallel=3 --exclude=<excluded>
 ```
 
 ---
@@ -220,9 +225,9 @@ nx run-many -t lint test build --parallel=3
 ## Pre-Commit Checklist
 
 ```markdown
-- [ ] `npx nx affected -t lint --base=main` passes
-- [ ] `npx nx affected -t test --base=main` passes
-- [ ] `npx nx affected -t build --base=main` passes
+- [ ] `npx nx affected -t lint --base=origin/[base]` passes
+- [ ] `npx nx affected -t test --base=origin/[base]` passes
+- [ ] `npx nx affected -t build --base=origin/[base] --exclude=<excluded>` passes (omit `--exclude` when `nenhum`/empty)
 - [ ] No TypeScript errors
 - [ ] No console warnings in tests
 - [ ] Coverage thresholds met

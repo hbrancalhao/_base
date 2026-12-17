@@ -211,10 +211,10 @@ Task:
        ↓
 qa-runner (haiku)          lint, test, build agregado
        ↓
-code-reviewer (opus)       review gate → merge/commit
+code-reviewer (opus)       review gate → /pr (a base só recebe PR)
 ```
 
-Manual pipeline (ad-hoc, sem spec): `@nx-operator` (haiku) → `@coder` (sonnet) → `@test-writer` (sonnet) → `qa-runner` (haiku) → `@git-operator` (haiku), sempre com review do lead ao final.
+Manual pipeline (ad-hoc, sem spec): `@nx-operator` (haiku) → `@coder` (sonnet) → `@test-writer` (sonnet) → `@git-operator` (haiku, commita) → `qa-runner` (haiku), sempre com review do lead ao final. O commit vem antes dos gates: o review e o `/validate` comparam `origin/[base]...HEAD`, que só enxerga commits (o `/validate` exige `git status --porcelain` vazio).
 
 ---
 
@@ -342,7 +342,7 @@ Task 2 (subagent_type: Plan):
 2. **Spawn by subagent_type** - Project agents by name (model comes from frontmatter); never `general-purpose` + "read the agent definition"
 3. **Follow the model hierarchy** - fable only plans/synthesizes, opus investigates and reviews, sonnet executes, haiku does mechanical work (`.agent/System/model_hierarchy.md`)
 4. **Parallel when possible** - ≥ 2 independent units → team with one teammate each; dependencies → `blockedBy`
-5. **Always gate** - `qa-runner` (haiku) + `code-reviewer` (opus) before any done/merge
+5. **Always gate** - `qa-runner` (haiku) + review before any done/merge: `code-reviewer` (opus), except in `/task`, where a diff up to ~300 lines (`origin/[base]...HEAD`) is reviewed by the lead
 6. **Context pack in every spawn** - `.agent/Prompts/_context/` (tech_stack + critical_rules + doc_references, 1 batch)
 
 ---

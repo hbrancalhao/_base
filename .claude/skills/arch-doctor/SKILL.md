@@ -235,8 +235,8 @@ grep -rn "jwt.*secret\|JWT_SECRET" libs/ --include="*.ts" | grep -v ".env\|proce
 ### 11. Module Boundaries (10)
 
 ```bash
-# Run Nx lint for boundary enforcement
-npx nx affected -t lint --base=main 2>&1 | grep "boundary"
+# Run Nx lint for boundary enforcement (the rule id is enforce-module-boundaries; "boundary" does not match it)
+npx nx affected -t lint --base=origin/[base] 2>&1 | grep "enforce-module-boundaries"
 
 # Check tags on all project.json
 find libs/ -name "project.json" -exec grep -L '"tags"' {} \;

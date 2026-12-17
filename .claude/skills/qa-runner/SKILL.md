@@ -14,18 +14,20 @@ Execute full quality validation pipeline: lint, test, and build.
 
 ```bash
 # Affected projects (recommended before commit)
-npx nx affected -t lint test build --base=main
+npx nx affected -t lint test --base=origin/[base]
+npx nx affected -t build --base=origin/[base] --exclude=<excluded>   # <excluded>: "Projetos fora do build afetado" of `.agent/System/project_profile.md` §2; omit when `nenhum`/empty
 
 # Specific project
 nx lint [project-name]
 nx test [project-name]
 nx build [project-name]
 
-# All projects
-nx run-many -t lint test build --parallel=3
+# All projects (build apart, so the exclusion does not drop lint and test)
+nx run-many -t lint test --parallel=3
+nx run-many -t build --parallel=3 --exclude=<excluded>
 
 # Fix lint issues
-npx nx affected -t lint --base=main --fix
+npx nx affected -t lint --base=origin/[base] --fix
 ```
 
 ## Invocation Pattern
@@ -61,6 +63,6 @@ npx nx affected -t lint --base=main --fix
 
 ## Pre-Commit Checklist
 
-- `npx nx affected -t lint --base=main` passes
-- `npx nx affected -t test --base=main` passes
-- `npx nx affected -t build --base=main` passes
+- `npx nx affected -t lint --base=origin/[base]` passes
+- `npx nx affected -t test --base=origin/[base]` passes
+- `npx nx affected -t build --base=origin/[base] --exclude=<excluded>` passes (omit `--exclude` when `nenhum`/empty)

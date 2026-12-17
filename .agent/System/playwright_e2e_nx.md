@@ -2,6 +2,8 @@
 
 Como instalar, configurar e rodar testes e2e com Playwright em monorepo Nx usando o plugin `@nx/playwright`.
 
+> **Regra de precedência:** se o projeto já tem e2e com README próprio (por exemplo, `apps/<projeto>-e2e/README.md`), vale o README dele: comandos, variáveis, ambiente e dados de teste. Este guia cobre o que o README do projeto não diz e serve de base para quem ainda não tem e2e.
+
 > **Aplica-se a:** Nx 22 e 24 (o 23 não foi conferido) com `@nx/playwright` (peer `@playwright/test ^1.36`).
 > **Conferido em:** 2026-12-16, no código e nos esquemas de `@nx/playwright` 22.3.3 (pacote npm) e 24.1.1 (pacote npm; o 23 não foi conferido). Nas duas, o plugin cria `e2e`, `e2e-ci--<spec>`, `e2e-ci` e `e2e-ci--merge-reports` (`@nx/playwright:merge-reports`, com `expectedSuites`). Em outras versões, confira os nomes de targets e opções com `nx show project <proj> --json`.
 > **Fontes:** [Nx: plugin Playwright](https://nx.dev/docs/technologies/test-tools/playwright/introduction) · [Playwright](https://playwright.dev/docs/intro)

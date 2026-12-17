@@ -115,11 +115,21 @@ recebida; ele recusa arquivo com marcador de conflito, caminho protegido e camin
 atual. O que essa versão mudou e o projeto não tem nunca chega; só as versões seguintes chegam (com a atual como
 ancestral). Use-o quando você decidiu à mão o que fica, não para "aceitar" a versão nova.
 
-O registro também precisa ser coerente com o `_base` em uso. Se o commit registrado num documento não é ancestral do
-commit do `_base` (por exemplo, `origin/main` desatualizado ou `--ref-base` antigo) ou não existe no checkout, o
-`--aplicar` e o `--registrar` recusam antes de gravar e mandam rodar `git fetch` no checkout do `_base`; sem
-`--aplicar`, o relatório mostra um aviso. O registro é lido de `.agent/propagacao.json` do projeto, qualquer que seja
-`raizes`.
+O registro também precisa ser coerente com o `_base` em uso, e cada entrada precisa de `blob` e de `commit` com o SHA
+completo (entrada sem `commit` ou com SHA abreviado é registro inválido). Se o commit registrado num documento não é
+ancestral do commit do `_base` ou não existe no checkout, o `--aplicar` e o `--registrar` recusam antes de gravar; sem
+`--aplicar`, o relatório mostra um aviso. A mensagem cita a ref do `_base` em uso e a saída de cada causa; `git fetch`
+não resolve todas:
+
+| Causa                                                                                                           | Saída                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Checkout do `_base` atrasado (`origin/main` antigo)                                                             | `git fetch` no checkout do `_base` e repetir                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Relatório sem `--aplicar`: usa o `HEAD` do checkout, que está atrás                                             | `git fetch` e `--ref-base origin/main` (o fetch não move o `HEAD`)                                                                                                                                                                                                                                                                                                                                                                                    |
+| `--ref-base` antigo                                                                                             | repetir o comando falha igual; passar uma ref que contenha o commit registrado                                                                                                                                                                                                                                                                                                                                                                        |
+| `_base` em clone raso (o commit fica fora do histórico baixado, ou o histórico cortado o desliga da ref em uso) | `git fetch --unshallow` no checkout do `_base` (vem primeiro, antes de qualquer `git fetch`)                                                                                                                                                                                                                                                                                                                                                          |
+| Histórico do `_base` reescrito (o commit não existe mais, ou não é mais ancestral)                              | recusa permanente: editar `.agent/propagacao.json` do projeto e trocar o `commit` do documento pelo SHA completo de um commit do `_base` que contenha o `blob` da entrada (o mais antigo de `git log --format=%H --find-object=<blob> origin/main -- <documento>` serve). Apagar a entrada também destrava, mas o registro deixa de valer para o documento: o que o projeto desfez pode voltar e um documento que o projeto removeu pode ser recriado |
+
+O registro é lido de `.agent/propagacao.json` do projeto, qualquer que seja `raizes`.
 
 **O registro vale antes de "cópia antiga" e "só formatação".** Se o projeto tem um documento que difere da versão
 registrada (por exemplo, reverteu para uma versão antiga do `_base`, exata ou só com espaço diferente), o script não
@@ -165,16 +175,18 @@ trava vale para qualquer documento do escopo que comece com `---`.
 existe no projeto, o documento fica na lista com o motivo "tabela de modelos" e nada é gravado. Diferença só de espaço
 ou de alinhamento na linha não conta; documento novo é criado normalmente. Não são cobertos: linha de tabela que só
 tem esforço (`xhigh`, `high`), outros nomes de modelo (`o3`, `gemini`, `codex`), tabela sem `|` nas pontas, prosa,
-lista e diagrama. Também conta por engano tabela dentro de bloco de código e palavra que contenha o nome ("opus" em
-"magnum opus").
+lista e diagrama. Também conta por engano tabela dentro de bloco de código e palavra inteira usada em outro sentido ("opus" em
+"magnum opus"; "opuscule" não conta, porque a busca é por palavra inteira).
 
 **O documento listado por "tabela de modelos" reaparece a cada execução** (o registro não avança em item listado) e
 fica sem receber nada do `_base`, nem as mudanças que não têm relação com a tabela, até você agir. A ordem certa:
 
 1. Decida a tabela no projeto e edite as linhas à mão (na worktree, commit no projeto).
-2. Para **receber** o resto da versão nova: deixe as linhas de modelo do projeto iguais às do `_base` na linha que
-   mudou, ou aceite a do `_base`; rode `--aplicar` de novo. Sem linha de modelo diferente a mudar, o documento passa
-   pela mesclagem normal e o registro avança.
+2. Para **receber** o resto da versão nova: copie do `_base` a linha de modelo que mudou **e as linhas vizinhas que
+   o `_base` mudou junto com ela** (por exemplo, o parágrafo acrescentado logo abaixo da tabela); rode `--aplicar` de
+   novo. Igualar só a linha de modelo não basta: a mudança do `_base` cobre a linha e a vizinha como um trecho só, e o
+   documento sai como conflito, sem gravar, a cada execução. Se ainda sobrar conflito, resolva à mão, commite e use
+   `--registrar` (passo 3). Sem conflito, o documento passa pela mesclagem normal e o registro avança.
 3. Para **manter** a tabela do projeto e descartar as mudanças da versão atual nesse documento: commite o documento
    como você quer, rode `--registrar <documento>` e commite o `propagacao.json`. O que a versão atual mudou no
    documento nunca chega; só as versões seguintes.

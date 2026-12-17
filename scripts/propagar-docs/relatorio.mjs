@@ -71,6 +71,7 @@ export function summarizeProject({
   plan,
   applied,
   warnings = [],
+  warningExits = [],
 }) {
   const items = plan.items;
   const universe = items.filter((item) => item.classe !== CLASS.DELETED);
@@ -124,6 +125,7 @@ export function summarizeProject({
     },
     registro: summarizeRegistry(plan.registry, items),
     avisos: warnings,
+    avisosSaidas: warningExits,
     referenciasQuebradas: plan.referenciasQuebradas,
     arquivos: items.map(stripContent),
     aplicados: applied,
@@ -152,11 +154,13 @@ function formatWarnings(report) {
   return report.avisos.length === 0
     ? []
     : [
-        '  AVISO: o registro de propagação não bate com o _base em uso; rode "git fetch" nele:',
+        '  AVISO: o registro de propagação não bate com o _base em uso:',
         ...report.avisos.map(
           (issue) =>
             `    - commit ${issue.commit.slice(0, 12)} ${issue.tipo === 'ausente' ? 'não existe no checkout do _base' : 'não é ancestral do commit em uso'} (${issue.documentos.length} documento(s))`,
         ),
+        '    Saída:',
+        ...report.avisosSaidas.map((exit) => `    - ${exit}`),
       ];
 }
 

@@ -37,7 +37,7 @@ O sistema de orquestracao permite analisar, planejar e implementar multiplas tas
   /task (1 spec) ou /task-team (>= 2, worktrees) [implementer sonnet]
         |
         v
-  [Gates: qa-runner (haiku) -> code-reviewer (opus) -> merge]
+  [Gates contra origin/[base]: qa-runner (haiku) -> code-reviewer (opus; no /task, diff <= ~300 linhas: lead) -> /pr]
         |
         v
   [Cleanup: PRDs deletadas, specs marcadas done]
@@ -88,10 +88,10 @@ O comando vai:
 1. Listar specs pendentes em `.agent/Tasks/`
 2. Converter conflitos de arquivos em dependencias (`blockedBy`) — specs conflitantes rodam no mesmo team, em cadeia
 3. Criar tasks compartilhadas com `TaskCreate` (spec completa + context pack) — o team e implicito na sessao (nao existe TeamCreate)
-4. Spawnar um teammate `implementer` (sonnet) por spec com `isolation: worktree`
+4. Spawnar um teammate `implementer` (sonnet) por spec com `isolation: worktree`; a worktree nasce da branch padrão, não de `[base]`, então cada task traz o "Ponto de partida": `git switch --no-track -c <branch da spec> origin/[base]` e, com `blockedBy`, `git merge --no-edit <branch da spec bloqueadora>` (nome literal escrito pelo lead) antes do primeiro edit (sem `reset --hard`); o re-spawn usa `<branch da spec>-r2` partindo da tentativa anterior ou da branch de sprint
 5. Monitorar progresso e repassar mensagens; escalar 1 tier apos 2 falhas
-6. Integrar: merge dos worktrees na base + QA agregado via `qa-runner` (haiku)
-7. Review gate via `code-reviewer` (opus); shutdown + cleanup ao finalizar
+6. Integrar: `git fetch`, branch de sprint criada de `origin/[base]` (`git switch --no-track -c`) e merge dos worktrees nela na ordem das dependências (o lead nunca mescla na base) + QA agregado via `qa-runner` (haiku) contra `origin/[base]`
+7. Review gate via `code-reviewer` (opus) sobre `git diff origin/[base]...HEAD`; `done`/`blocked` commitados na branch de sprint (só de spec versionada: `git check-ignore -q`; nunca `git add -f`); shutdown, remoção das worktrees que sobraram pelo lead (`git worktree remove`, `git branch -d`, nunca `--force`) e PR da sprint para a base (`/pr`)
 
 **Controles durante execucao:**
 - `Shift+Down`: alternar entre teammates
