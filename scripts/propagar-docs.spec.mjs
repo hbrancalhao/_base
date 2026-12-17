@@ -1104,6 +1104,15 @@ describe('frontmatter que sobra vazio', () => {
     );
   });
 
+  test('se o corpo que sobra começa com um bloco "---", o documento é listado em vez de ser reinterpretado', () => {
+    const incoming = Buffer.from(
+      '---\nmodel: fable\n---\n---\nmodel: x\n---\ncorpo\n',
+    );
+    const result = lockFrontmatter(Buffer.from('corpo antigo\n'), incoming);
+    assert.equal(result.content, undefined);
+    assert.match(result.failure, /começa com "---"/);
+  });
+
   test('o mesmo vale com CRLF e no plano de troca', () => {
     const crlf = Buffer.from('---\r\nmodel: fable\r\n---\r\ncorpo\r\n');
     assert.equal(
