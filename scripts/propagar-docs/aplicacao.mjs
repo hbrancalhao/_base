@@ -1,5 +1,7 @@
 import {
+  accessSync,
   chmodSync,
+  constants,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -143,9 +145,22 @@ function assertNoSymlinkOnPath(root, path) {
   }
 }
 
+function assertPermission(target) {
+  let existing = target;
+  while (!lstatSync(existing, { throwIfNoEntry: false })) {
+    existing = dirname(existing);
+  }
+  try {
+    accessSync(existing, constants.W_OK);
+  } catch {
+    throw new ApplyRefusedError(`Sem permissão de escrita em ${target}.`);
+  }
+}
+
 function assertSafeTarget(root, item) {
   assertWritable(item.caminho);
   assertNoSymlinkOnPath(root, item.caminho);
+  assertPermission(resolveInside(root, item.caminho));
   const target = resolveInside(root, item.caminho);
   if (
     item.acao === ACTION.CREATE &&
@@ -157,9 +172,15 @@ function assertSafeTarget(root, item) {
   }
 }
 
+function assertRegistryTarget(worktree, registry) {
+  if (!registry || !registryChanged(registry.antes, registry.depois)) return;
+  const root = resolve(worktree);
+  assertNoSymlinkOnPath(root, REGISTRY_PATH);
+  assertPermission(resolveInside(root, REGISTRY_PATH));
+}
+
 function writeRegistry(worktree, registry) {
   if (!registryChanged(registry.antes, registry.depois)) return [];
-  assertNoSymlinkOnPath(resolve(worktree), REGISTRY_PATH);
   const file = resolveInside(worktree, REGISTRY_PATH);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, serializeRegistry(registry.depois));
@@ -172,6 +193,7 @@ export function applyPlan(worktree, items, registry) {
     (item) => WRITING_ACTIONS.has(item.acao) || item.acao === ACTION.REMOVE,
   );
   acting.forEach((item) => assertSafeTarget(resolve(worktree), item));
+  assertRegistryTarget(worktree, registry);
   for (const item of acting) {
     if (item.acao === ACTION.REMOVE) remove(worktree, item.caminho);
     else write(worktree, item.caminho, item.content, item.mode);
@@ -221,5 +243,7 @@ export function registerDocuments(worktree, paths, base, filters) {
   for (const path of normalized) {
     after.set(path, { blob: base.headTree.get(path).blob, commit: base.sha });
   }
-  return writeRegistry(worktree, { antes: before, depois: after });
+  const registry = { antes: before, depois: after };
+  assertRegistryTarget(worktree, registry);
+  return writeRegistry(worktree, registry);
 }

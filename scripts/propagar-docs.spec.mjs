@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {
+  appendFileSync,
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -1213,6 +1215,47 @@ describe('contenção de caminhos', () => {
     commit(w.base, { [`${A}xy.md`]: doc({ 1: 'mudou' }) }, 'muda xy');
     const history = readPathHistory(w.base, 'HEAD', `${A}x*.md`);
     assert.equal(history.length, 1);
+  });
+});
+
+describe('o registro é validado antes da primeira gravação', () => {
+  const FILE = `${A}d.md`;
+  const stale = () =>
+    world({
+      versions: [{ [FILE]: doc() }, { [FILE]: doc({ 2: 'v2' }) }],
+      project: { [FILE]: doc() },
+    });
+
+  test('link simbólico ignorado no lugar do registro: nada é gravado', () => {
+    const w = stale();
+    mkdirSync(join(w.worktree, '.agent'), { recursive: true });
+    symlinkSync(join(w.root, 'fora.json'), join(w.worktree, REGISTRY));
+    appendFileSync(join(w.repo, '.git/info/exclude'), `${REGISTRY}\n`);
+    assert.equal(sh(w.worktree, 'status', '--porcelain'), '');
+    const result = apply(w);
+    assert.equal(result.code, 2);
+    assert.match(result.stderr, /Link simbólico/);
+    assert.equal(read(w, FILE), doc());
+    assert.equal(existsSync(join(w.root, 'fora.json')), false);
+  });
+
+  test('registro sem permissão de escrita: nada é gravado', (t) => {
+    if (process.getuid?.() === 0) return t.skip('root ignora permissões');
+    const w = stale();
+    saveInProject(w, { [REGISTRY]: '{"versao":1,"documentos":{}}\n' });
+    chmodSync(join(w.worktree, REGISTRY), 0o444);
+    t.after(() => chmodSync(join(w.worktree, REGISTRY), 0o644));
+    const result = apply(w);
+    assert.equal(result.code, 2);
+    assert.match(result.stderr, /permissão/);
+    assert.equal(read(w, FILE), doc());
+  });
+
+  test('registro inválido: nada é gravado', () => {
+    const w = stale();
+    saveInProject(w, { [REGISTRY]: '{"versao":1,\n' });
+    assert.equal(apply(w).code, 2);
+    assert.equal(read(w, FILE), doc());
   });
 });
 
