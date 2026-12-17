@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { unsafePathReason } from './caminhos.mjs';
 import { globMatcher } from './texto.mjs';
 
 export const DEFAULT_SIMILARITY_THRESHOLD = 0.6;
@@ -52,7 +53,29 @@ function normalizeProject(raw, groups) {
   return project;
 }
 
+function assertSafeEntries(entries, owner) {
+  for (const entry of entries) {
+    const reason = unsafePathReason(entry);
+    if (reason) {
+      throw new ConfigError(`${owner}: ${JSON.stringify(entry)} — ${reason}.`);
+    }
+  }
+}
+
+function assertSafeConfig(raw) {
+  assertSafeEntries(raw.raizes ?? [], 'raizes');
+  assertSafeEntries(raw.escopo ?? [], 'escopo');
+  assertSafeEntries(raw.foraDoEscopo ?? [], 'foraDoEscopo');
+  for (const [name, globs] of Object.entries(raw.grupos ?? {})) {
+    assertSafeEntries(globs, `grupos.${name}`);
+  }
+  for (const [old, next] of Object.entries(raw.substituicoes ?? {})) {
+    assertSafeEntries([old, ...next], 'substituicoes');
+  }
+}
+
 export function parseConfig(raw) {
+  assertSafeConfig(raw);
   const groups = raw.grupos ?? {};
   assertGroups(['tudo'], groups, 'grupos');
   return {

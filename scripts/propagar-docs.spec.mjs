@@ -36,6 +36,11 @@ const { ConfigError, loadConfig, missingConfigMessage } = await import(
   './propagar-docs/config.mjs'
 );
 const { lockFrontmatter } = await import('./propagar-docs/frontmatter.mjs');
+const { UnsafePathError, resolveInside } = await import(
+  './propagar-docs/caminhos.mjs'
+);
+const { parseConfig } = await import('./propagar-docs/config.mjs');
+const { readPathHistory } = await import('./propagar-docs/git.mjs');
 
 const A = '.agent/System/';
 const REGISTRY = '.agent/propagacao.json';
@@ -1069,6 +1074,145 @@ describe('travas de segurança do registro e do frontmatter', () => {
     const result = report(apply(w));
     assert.equal(byPath(result)['System/extra.md'].acao, 'listar');
     assert.equal(existsSync(join(w.worktree, `${A}extra.md`)), false);
+  });
+});
+
+describe('contenção de caminhos', () => {
+  const blob = (repo, text) =>
+    execFileSync('git', ['-C', repo, 'hash-object', '-w', '--stdin'], {
+      input: text,
+      encoding: 'utf8',
+    }).trim();
+  const tree = (repo, lines) =>
+    execFileSync('git', ['-C', repo, 'mktree', '-z'], {
+      input: `${lines.join('\0')}\0`,
+      encoding: 'utf8',
+    }).trim();
+
+  /** Publica em origin/main um commit cuja árvore tem `.agent/<segmento>/escape.md`. */
+  function hostileBase(w, segment, file = 'escape.md') {
+    const id = blob(w.base, 'fora\n');
+    const inner = tree(w.base, [`100644 blob ${id}\t${file}`]);
+    const agent = tree(w.base, [`040000 tree ${inner}\t${segment}`]);
+    const root = tree(w.base, [`040000 tree ${agent}\t.agent`]);
+    const head = sh(w.base, 'rev-parse', 'HEAD').trim();
+    const commit = sh(
+      w.base,
+      'commit-tree',
+      root,
+      '-p',
+      head,
+      '-m',
+      'hostil',
+    ).trim();
+    sh(w.base, 'update-ref', 'HEAD', commit);
+    publish(w.base);
+  }
+
+  const simple = () =>
+    world({
+      versions: [{ [`${A}d.md`]: doc() }],
+      project: { [`${A}d.md`]: doc() },
+    });
+
+  test('árvore do _base com segmento ".." é recusada no relatório e no --aplicar, sem gravar fora da worktree', () => {
+    const w = simple();
+    hostileBase(w, '..');
+    for (const result of [run(w, ['--json']), apply(w)]) {
+      assert.equal(result.code, 2);
+      assert.match(result.stderr, /segmento "\.\." não permitido/);
+    }
+    assert.equal(existsSync(join(w.root, 'escape.md')), false);
+    assert.equal(existsSync(join(w.root, 'worktree/../escape.md')), false);
+    assert.equal(sh(w.worktree, 'status', '--porcelain'), '');
+  });
+
+  test('nome com quebra de linha na árvore é recusado com erro, não ignorado', () => {
+    const w = simple();
+    hostileBase(w, 'System', 'a\nb.md');
+    const result = run(w, ['--json']);
+    assert.equal(result.code, 2);
+    assert.match(result.stderr, /quebra de linha/);
+  });
+
+  test('o destino resolvido precisa ficar dentro da worktree ao gravar, remover e mudar permissão', () => {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), 'propagar-docs-in-')));
+    roots.push(dir);
+    mkdirSync(join(dir, 'wt'));
+    for (const caminho of [
+      '../escape.md',
+      'a/../../escape.md',
+      '/tmp/x.md',
+      './x.md',
+      'a//b.md',
+    ]) {
+      for (const item of [
+        { caminho, acao: 'criar', content: Buffer.from('x'), mode: '100755' },
+        { caminho, acao: 'remover' },
+      ]) {
+        assert.throws(
+          () => applyPlan(join(dir, 'wt'), [item]),
+          (error) =>
+            error instanceof UnsafePathError ||
+            error instanceof ProtectedPathError,
+          caminho,
+        );
+      }
+    }
+    assert.equal(existsSync(join(dir, 'escape.md')), false);
+    assert.throws(() => resolveInside(join(dir, 'wt'), '..'), UnsafePathError);
+    assert.equal(
+      resolveInside(join(dir, 'wt'), '.agent/x.md'),
+      join(dir, 'wt/.agent/x.md'),
+    );
+  });
+
+  test('a configuração recusa segmentos ".." e caminhos absolutos em raízes, escopo, grupos e substituições', () => {
+    const base = { projetos: [] };
+    for (const bad of [
+      { raizes: ['.agent/../x'] },
+      { escopo: ['/etc/**'] },
+      { foraDoEscopo: ['../**'] },
+      { grupos: { tudo: ['..'] } },
+      { substituicoes: { '.agent/a.md': ['../b.md'] } },
+    ]) {
+      assert.throws(
+        () => parseConfig({ ...base, grupos: { tudo: ['.agent/**'] }, ...bad }),
+        ConfigError,
+        JSON.stringify(bad),
+      );
+    }
+  });
+
+  test('--registrar recusa caminho com "..", absoluto ou vazio', () => {
+    const w = simple();
+    for (const path of [
+      '../x.md',
+      '.agent/../../x.md',
+      '/etc/passwd',
+      'a//b.md',
+    ]) {
+      const result = run(w, [
+        '--registrar',
+        path,
+        '--projeto',
+        'loja',
+        '--destino',
+        w.worktree,
+      ]);
+      assert.equal(result.code, 2, path);
+      assert.match(result.stderr, /não permitido|absoluto/, path);
+    }
+  });
+
+  test('o histórico trata o caminho como literal, sem expandir curingas', () => {
+    const w = world({
+      versions: [{ [`${A}x*.md`]: doc(), [`${A}xy.md`]: doc({ 1: 'outro' }) }],
+      project: { [`${A}x.md`]: doc() },
+    });
+    commit(w.base, { [`${A}xy.md`]: doc({ 1: 'mudou' }) }, 'muda xy');
+    const history = readPathHistory(w.base, 'HEAD', `${A}x*.md`);
+    assert.equal(history.length, 1);
   });
 });
 

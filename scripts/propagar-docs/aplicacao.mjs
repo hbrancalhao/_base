@@ -11,6 +11,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { assertSafePath, resolveInside } from './caminhos.mjs';
 import { ACTION } from './classificacao.mjs';
 import { gitSucceeds, gitText } from './git.mjs';
 import { assertWritable, isProtected } from './protecao.mjs';
@@ -108,7 +109,7 @@ export function assertApplicable(project, worktree) {
 
 function write(worktree, path, content, mode) {
   assertWritable(path);
-  const file = join(worktree, path);
+  const file = resolveInside(worktree, path);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, content);
   if (mode === '100755') chmodSync(file, 0o755);
@@ -116,7 +117,7 @@ function write(worktree, path, content, mode) {
 
 function removeEmptyParents(worktree, path) {
   const root = resolve(worktree);
-  let dir = dirname(resolve(root, path));
+  let dir = dirname(resolveInside(root, path));
   while (dir !== root && readdirSync(dir).length === 0) {
     rmdirSync(dir);
     dir = dirname(dir);
@@ -125,13 +126,14 @@ function removeEmptyParents(worktree, path) {
 
 function remove(worktree, path) {
   assertWritable(path);
-  rmSync(join(worktree, path), { force: true });
+  rmSync(resolveInside(worktree, path), { force: true });
   removeEmptyParents(worktree, path);
 }
 
 const WRITING_ACTIONS = new Set([ACTION.REPLACE, ACTION.MERGE, ACTION.CREATE]);
 
 function assertNoSymlinkOnPath(root, path) {
+  assertSafePath(path, 'destino');
   let current = root;
   for (const segment of path.split('/')) {
     current = join(current, segment);
@@ -144,7 +146,7 @@ function assertNoSymlinkOnPath(root, path) {
 function assertSafeTarget(root, item) {
   assertWritable(item.caminho);
   assertNoSymlinkOnPath(root, item.caminho);
-  const target = join(root, item.caminho);
+  const target = resolveInside(root, item.caminho);
   if (
     item.acao === ACTION.CREATE &&
     lstatSync(target, { throwIfNoEntry: false })
@@ -158,7 +160,7 @@ function assertSafeTarget(root, item) {
 function writeRegistry(worktree, registry) {
   if (!registryChanged(registry.antes, registry.depois)) return [];
   assertNoSymlinkOnPath(resolve(worktree), REGISTRY_PATH);
-  const file = join(worktree, REGISTRY_PATH);
+  const file = resolveInside(worktree, REGISTRY_PATH);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, serializeRegistry(registry.depois));
   return [{ caminho: REGISTRY_PATH, acao: 'registrar' }];
@@ -186,6 +188,7 @@ export function applyPlan(worktree, items, registry) {
 const CONFLICT_MARKER = /^(?:<{7}|>{7})(?: |$)/m;
 
 function assertRegistrable(worktree, path, base, filters) {
+  assertSafePath(path, 'linha de comando');
   if (!base.headTree.has(path) || !base.isInScope(path)) {
     throw new ApplyRefusedError(`${path} não é um documento do _base.`);
   }
@@ -196,7 +199,7 @@ function assertRegistrable(worktree, path, base, filters) {
   }
   assertNoSymlinkOnPath(resolve(worktree), path);
   if (isProtected(path)) throw new ApplyRefusedError(`${path} é protegido.`);
-  const file = join(worktree, path);
+  const file = resolveInside(worktree, path);
   if (!existsSync(file))
     throw new ApplyRefusedError(`${path} não existe no destino.`);
   const text = readFileSync(file, 'utf8');

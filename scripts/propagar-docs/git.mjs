@@ -1,7 +1,13 @@
 import { spawnSync } from 'node:child_process';
+import { assertSafePath } from './caminhos.mjs';
 
 const MAX_BUFFER = 1024 * 1024 * 1024;
-const GIT_ENV = { ...process.env, GIT_OPTIONAL_LOCKS: '0', LC_ALL: 'C' };
+const GIT_ENV = {
+  ...process.env,
+  GIT_OPTIONAL_LOCKS: '0',
+  GIT_LITERAL_PATHSPECS: '1',
+  LC_ALL: 'C',
+};
 
 export class GitError extends Error {}
 
@@ -48,7 +54,9 @@ function parseTreeEntries(output) {
     const meta = record.slice(0, tab);
     const path = record.slice(tab + 1);
     const [mode, type, blob] = meta.split(' ');
-    if (type === 'blob') entries.set(path, { blob, mode });
+    if (type !== 'blob') continue;
+    assertSafePath(path, 'árvore do repositório');
+    entries.set(path, { blob, mode });
   }
   return entries;
 }

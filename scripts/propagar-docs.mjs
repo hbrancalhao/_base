@@ -25,6 +25,7 @@ import {
   readTree,
   resolveCommit,
 } from './propagar-docs/git.mjs';
+import { UnsafePathError } from './propagar-docs/caminhos.mjs';
 import { indexHistory } from './propagar-docs/historico.mjs';
 import { planProject } from './propagar-docs/classificacao.mjs';
 import { formatProject, summarizeProject } from './propagar-docs/relatorio.mjs';
@@ -259,6 +260,7 @@ export function main(
         error instanceof UsageError ||
         error instanceof ConfigError ||
         error instanceof ApplyRefusedError ||
+        error instanceof UnsafePathError ||
         error instanceof GitError
       )
     )
