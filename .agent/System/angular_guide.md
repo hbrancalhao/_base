@@ -86,11 +86,11 @@ A ordem importa. A migração `change-detection-eager` (`@angular/core` 22.2.1),
 
 | Passo | Ação |
 | --- | --- |
-| 1 | Se o projeto está numa 21.x anterior à 21.2, subir antes para a última 21.x: a 21.0 só aceita TypeScript `<6.0` e a 21.2.27 aceita `>=5.9 <6.1` (a 21.1 não foi conferida) |
+| 1 | Projeto sem Nx e numa 21.x anterior à 21.2: subir antes para a última 21.x (a 21.0 só aceita TypeScript `<6.0` e a 21.2.27 aceita `>=5.9 <6.1`; a 21.1 não foi conferida). Em workspace Nx, pule este passo: a subida do Nx e do Angular é o `nx migrate` do passo 3. Para parar na 21.2, o Nx precisa estar em `>=22.6.0` |
 | 2 | Substituir o que a v22 removeu: `ComponentFactoryResolver`, `provideRoutes`, Hammer e `checkNoChanges()`; com o projeto ainda compilando na v21 |
 | 3 | Conferir `Node` e `TypeScript` das versões da seção 3. Workspace Nx não tem `angular.json`: atualize com `npx nx migrate <versão do Nx>`, instale com o gerenciador do projeto e rode `npx nx migrate --run-migrations` (ver abaixo). Suba o TypeScript para 6.0 junto com o `@angular/core` 22, na mesma instalação |
 | 4 | Remover `changeDetection: ChangeDetectionStrategy.OnPush` dos componentes: o padrão da v22 cobre |
-| 5 | Revisar cada `ChangeDetectionStrategy.Eager` que a migração inseriu; remova onde o componente já funciona com `OnPush` (sem mutação direta de campo no template) e mantenha só onde ainda depende da estratégia antiga |
+| 5 | Revisar cada `ChangeDetectionStrategy.Eager` que a migração inseriu (numa migração de teste o `lint` falhou por causa deles; rode-o antes de remover); remova onde o componente já funciona com `OnPush` (sem mutação direta de campo no template) e mantenha só onde ainda depende da estratégia antiga |
 | 6 | `withFetch()`: remover; adicionar `withXhr()` onde houver progresso de upload. `reportProgress` nas chamadas do `HttpClient` e em `HttpRequest`: trocar por `reportUploadProgress` e `reportDownloadProgress`; em `httpResource`, manter |
 | 7 | Rotas com parâmetros herdados: conferir `paramsInheritanceStrategy` |
 
@@ -98,9 +98,9 @@ Como atualizar no passo 3 (workspace Nx):
 
 1. `npx nx migrate <versão do Nx>` atualiza o `package.json` e gera `migrations.json`; nada é instalado ainda. O `@nx/angular` do Nx alvo declara os `@angular/*` que ele usa (o 23.1.0 move `@angular/core` e `@angular/cli` para `~22.0.0`), e o `nx migrate` também lê o `ng-update` do `@angular/core` (código do `nx` 23.3.3). Confira o `package.json` antes de instalar.
 2. Instale as dependências com o gerenciador do projeto.
-3. `npx nx migrate --run-migrations` roda as migrações do Nx e as do `@angular/core` listadas abaixo. Depois apague o `migrations.json`.
+3. `npx nx migrate --run-migrations` roda as migrações do Nx e as do `@angular/core` listadas abaixo. Depois apague o `migrations.json` e revise as tarefas de prompt que a migração pode deixar em `tools/ai-migrations/` (uma migração de teste deixou 3).
 
-**Angular 22 exige Nx 23.1 ou mais novo**: o `@nx/angular` 22.3.3 e o 23.0.x declaram `@angular/build`, `@schematics/angular` e `@angular-devkit/*` em `<22.0.0`; a partir do 23.1.0 o intervalo é `>=20.0.0 <23.0.0`. Versão do Nx por versão do Angular (matriz oficial do Nx): 22.0 pede Nx `>=23.1.0`, 22.1 pede `>=23.2.0` e 22.2 pede `>=24.0.0`. Fontes: [Nx e Angular](https://nx.dev/docs/kb/angular-nx-version-matrix) e [Automate Updating Dependencies](https://nx.dev/docs/features/automate-updating-dependencies).
+**Angular 22 exige Nx 23.1 ou mais novo**: o `@nx/angular` 22.3.3 e o 23.0.x declaram `@angular/build`, `@schematics/angular` e `@angular-devkit/*` em `<22.0.0`; a partir do 23.1.0 o intervalo é `>=20.0.0 <23.0.0`. Versão do Nx por versão do Angular (matriz oficial do Nx): 22.0 pede Nx `>=23.1.0`, 22.1 pede `>=23.2.0` e 22.2 pede `>=24.0.0`. O `nx migrate` não leva sozinho à 22.2: o `@nx/angular` 24.1.1 declara `@angular/core` só até `~22.1.0`; para a 22.2, suba o Angular à mão depois de migrar o Nx. Fontes: [Nx e Angular](https://nx.dev/docs/kb/angular-nx-version-matrix) e [Automate Updating Dependencies](https://nx.dev/docs/features/automate-updating-dependencies).
 
 Outras migrações do `@angular/core` 22 que o `nx migrate --run-migrations` executa e que mudam o projeto:
 
