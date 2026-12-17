@@ -28,6 +28,11 @@ import {
 import { UnsafePathError } from './propagar-docs/caminhos.mjs';
 import { indexHistory } from './propagar-docs/historico.mjs';
 import { planProject } from './propagar-docs/classificacao.mjs';
+import {
+  describeRegistryIssues,
+  findRegistryIssues,
+  readRegistryAt,
+} from './propagar-docs/registro.mjs';
 import { formatProject, summarizeProject } from './propagar-docs/relatorio.mjs';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
@@ -107,14 +112,24 @@ function resolveSource(project, options) {
   return { repo: project.caminho, ref: options.ref ?? project.refRemota };
 }
 
+function checkRegistryOrder(registry, base, options) {
+  const issues = findRegistryIssues(registry, base.repo, base.sha);
+  if (issues.length > 0 && options.aplicar) {
+    throw new ApplyRefusedError(describeRegistryIssues(issues));
+  }
+  return issues;
+}
+
 function processProject({ project, options, base, scope, config, threshold }) {
   if (options.aplicar) assertApplicable(project, resolve(options.destino));
   const source = resolveSource(project, options);
   const refSha = resolveCommit(source.repo, source.ref);
   const tree = readTree(source.repo, refSha, config.roots);
+  const registry = readRegistryAt(source.repo, refSha);
+  const warnings = checkRegistryOrder(registry, base, options);
   const plan = planProject({
     base,
-    project: { repo: source.repo, ref: refSha, tree },
+    project: { repo: source.repo, ref: refSha, tree, registry },
     filters: buildProjectFilters(project, config.groups),
     isInScope: scope,
     threshold,
@@ -131,6 +146,7 @@ function processProject({ project, options, base, scope, config, threshold }) {
     mode,
     plan,
     applied,
+    warnings,
   });
 }
 

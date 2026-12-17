@@ -70,6 +70,7 @@ export function summarizeProject({
   mode,
   plan,
   applied,
+  warnings = [],
 }) {
   const items = plan.items;
   const universe = items.filter((item) => item.classe !== CLASS.DELETED);
@@ -122,6 +123,7 @@ export function summarizeProject({
         .map((i) => i.caminho),
     },
     registro: summarizeRegistry(plan.registry, items),
+    avisos: warnings,
     referenciasQuebradas: plan.referenciasQuebradas,
     arquivos: items.map(stripContent),
     aplicados: applied,
@@ -144,6 +146,18 @@ function formatList(title, lines) {
   return lines.length === 0
     ? []
     : [`  ${title}:`, ...lines.map((line) => `    - ${line}`)];
+}
+
+function formatWarnings(report) {
+  return report.avisos.length === 0
+    ? []
+    : [
+        '  AVISO: o registro de propagação não bate com o _base em uso; rode "git fetch" nele:',
+        ...report.avisos.map(
+          (issue) =>
+            `    - commit ${issue.commit.slice(0, 12)} ${issue.tipo === 'ausente' ? 'não existe no checkout do _base' : 'não é ancestral do commit em uso'} (${issue.documentos.length} documento(s))`,
+        ),
+      ];
 }
 
 function formatLists(report) {
@@ -212,5 +226,10 @@ function formatBroken(references) {
 
 export function formatProject(report) {
   const title = `${report.nome} (${report.ref} @ ${report.refSha.slice(0, 8)}, ${report.modo})`;
-  return [title, ...formatCounts(report), ...formatLists(report)].join('\n');
+  return [
+    title,
+    ...formatWarnings(report),
+    ...formatCounts(report),
+    ...formatLists(report),
+  ].join('\n');
 }
