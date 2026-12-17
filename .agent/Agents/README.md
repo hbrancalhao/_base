@@ -214,7 +214,7 @@ qa-runner (haiku)          lint, test, build agregado
 code-reviewer (opus)       review gate → /pr (a base só recebe PR)
 ```
 
-Manual pipeline (ad-hoc, sem spec): `@nx-operator` (haiku) → `@coder` (sonnet) → `@test-writer` (sonnet) → `qa-runner` (haiku) → `@git-operator` (haiku), sempre com review do lead ao final.
+Manual pipeline (ad-hoc, sem spec): `@nx-operator` (haiku) → `@coder` (sonnet) → `@test-writer` (sonnet) → `@git-operator` (haiku, commita) → `qa-runner` (haiku), sempre com review do lead ao final. O commit vem antes dos gates: o review e o `/validate` comparam `origin/[base]...HEAD`, que só enxerga commits (o `/validate` exige `git status --porcelain` vazio).
 
 ---
 

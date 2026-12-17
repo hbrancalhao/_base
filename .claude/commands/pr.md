@@ -36,6 +36,9 @@ fi
 
 # Check commits ahead of the base
 git log origin/[base]..HEAD --oneline
+
+# A PR só leva commits: árvore suja (arquivo novo conta) = pare e peça o commit
+test -z "$(git status --porcelain)" || { echo "Error: commit or discard local changes first"; exit 1; }
 ```
 
 ### Step 2: Run Validations
