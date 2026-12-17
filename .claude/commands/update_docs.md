@@ -11,7 +11,8 @@ Analyze the current codebase and update the documentation that owns the subject,
 | `.agent/System/project_profile.md` | Everything specific to this project: branches, environments, migrations, QA, locks |
 | `.agent/SOPs/` | Procedures |
 | `.agent/Tasks/` | PRDs and specs |
-| `.ruler/RULES.md` | Core rules; source of the generated `CLAUDE.md` and Copilot instructions |
+| `.ruler/RULES.md` | Core rules; source of the ruler outputs (see "Core rules and mirrors") |
+| `.claude/CLAUDE.md`, `.github/copilot-instructions.md` | Tracked mirrors of `.ruler/RULES.md`, adjusted in the same commit |
 
 ## Workflow
 
@@ -26,12 +27,18 @@ Analyze the current codebase and update the documentation that owns the subject,
 | UI rules, tokens, dark mode | `DESIGN.md` and `System/dark_mode_reference.md` |
 | Branches, environments, deploy, QA | `System/project_profile.md` |
 | New procedure | `SOPs/<name>.md`, using the template in `SOPs/README.md` |
-| Core rule | `.ruler/RULES.md`, then run `pnpm dlx @intellectronica/ruler apply` |
+| Core rule | `.ruler/RULES.md`, then the mirrors (see "Core rules and mirrors") |
 | Bug fix or small component | Usually nothing |
 
 4. Update the index of the folder you changed and `.agent/README.md` when a document is added, renamed or removed.
 5. Check every relative link affected by the change.
 6. Report the updated files and the remaining gaps.
+
+## Core rules and mirrors
+
+`pnpm dlx @intellectronica/ruler apply` (config in `.ruler/ruler.toml`) writes `/CLAUDE.md`, `/GEMINI.md` and `.codex/ruler-instructions.md`, which Git ignores (`.gitignore`, "Ruler Generated Files"). It also targets `.github/copilot-instructions.md` and `.gemini/settings.json`, which are tracked here despite the ignore rule: review `git diff` on them before committing, because the tool rewrites the whole file.
+
+`.claude/CLAUDE.md` is not a ruler output: it is tracked and edited by hand (its first line only names `.ruler/RULES.md` as the source). When you change `.ruler/RULES.md`, adjust `.claude/CLAUDE.md` and `.github/copilot-instructions.md` in the same commit, in the same passages, and compare them with `diff`.
 
 ## Conventions
 
