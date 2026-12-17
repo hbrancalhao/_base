@@ -388,6 +388,8 @@ tsconfig_paths:
 # ============================================
 commands:
   # Step 1: Generate libraries
+  # O formato inteiro de --importPath vem dos aliases do tsconfig.base.json (com prefixo: @acme/order/domain; sem prefixo: @order/domain).
+  # --unitTestRunner e o prefixo npx/pnpm vêm de .agent/System/project_profile.md §2 (runner por tipo de projeto, gerenciador de pacotes).
   generate:
     - cmd: "npx nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[scope]/feature-[name] --tags=type:feature,scope:[scope]"
       description: "Create feature library"
@@ -1145,10 +1147,6 @@ npx nx run-many --target=test --configuration=ci
 | 1.1.0 | YYYY-MM-DD | @username | Updated after technical review |
 ```
 
-> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
-
-> **Runner e gerenciador vêm do perfil.** `--unitTestRunner=jest` e o prefixo `npx` são os do exemplo: use o runner do tipo de projeto ("Runner de testes por tipo de projeto") e o gerenciador de pacotes (`pnpm nx g ...`, `yarn nx g ...`) registrados em `.agent/System/project_profile.md` §2. Sem registro, infira do `nx.json` (`generators`) e do lockfile e declare a suposição.
-
 ---
 
 ## 📂 Available PRDs & Templates
@@ -1251,4 +1249,4 @@ pnpm start  # Both simultaneously
 
 > **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
 
-> **Runner e gerenciador vêm do perfil.** `--unitTestRunner=jest` e o prefixo `npx` são os do exemplo: use o runner do tipo de projeto ("Runner de testes por tipo de projeto") e o gerenciador de pacotes (`pnpm nx g ...`, `yarn nx g ...`) registrados em `.agent/System/project_profile.md` §2. Sem registro, infira do `nx.json` (`generators`) e do lockfile e declare a suposição.
+> **Runner e gerenciador vêm do perfil.** O runner de testes (`--unitTestRunner=jest` nos exemplos, nos geradores que o aceitam) e o prefixo do gerenciador (`npx` ou `pnpm`, conforme o bloco) são os do exemplo: use o runner do tipo de projeto ("Runner de testes por tipo de projeto") e o gerenciador de pacotes (`pnpm nx g ...`, `yarn nx g ...`) registrados em `.agent/System/project_profile.md` §2. Sem registro, infira do `nx.json` (`generators`) e do lockfile e declare a suposição.
