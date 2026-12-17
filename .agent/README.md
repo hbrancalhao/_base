@@ -171,9 +171,11 @@ pnpm start                          # Serve web + api
 # Verification (run before commit)
 npx nx affected -t lint test build --base=main
 
-# Generate libs (@[projeto]: copie o prefixo dos aliases do tsconfig.base.json do projeto)
+# Generate libs (o formato do alias vem do tsconfig.base.json: ver a nota abaixo)
 npx nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[scope]/feature-[name] --tags=type:feature,scope:[scope]
 ```
+
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
 
 ---
 

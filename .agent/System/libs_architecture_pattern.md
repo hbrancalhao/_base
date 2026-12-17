@@ -393,6 +393,8 @@ libs/shared/utils/
 }
 ```
 
+O prefixo do exemplo (`@[projeto]/[escopo]/[tipo]`) não é universal: há repositórios sem ele, com `@[escopo]/[tipo]` (por exemplo, `@order/domain`). Vale a forma dos aliases que o `tsconfig.base.json` já tem.
+
 ---
 
 ## 7. Tags para Enforce Module Boundaries
@@ -470,7 +472,9 @@ Cada lib deve ter tags em seu `project.json`:
 npx nx g @nx/angular:library --directory=libs/[escopo]/feature-[name] --name=[escopo]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[escopo]/feature-[name] --tags=type:feature,scope:[escopo]
 ```
 
-O nome não é posicional (`nx g @nx/angular:library feature-x --directory=...` falha com "Schema does not support positional arguments"); use `--directory` e `--name`. `--importPath` define o alias do `tsconfig.base.json`; o prefixo `@[projeto]` é marcador: copie o prefixo dos aliases do `tsconfig.base.json` do projeto. Acrescente `--dry-run` para ver o que será criado.
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
+
+O nome não é posicional (`nx g @nx/angular:library feature-x --directory=...` falha com "Schema does not support positional arguments"); use `--directory` e `--name`. `--importPath` define o alias do `tsconfig.base.json` (formato na nota abaixo). Acrescente `--dry-run` para ver o que será criado.
 
 - [ ] Adicionar tags: `scope:[escopo]`, `type:feature`
 - [ ] Criar facade local se necessário
@@ -485,6 +489,8 @@ npx nx g @nx/angular:library --directory=libs/[entidade]/data-access --name=[ent
 npx nx g @nx/js:library --directory=libs/[entidade]/domain --name=[entidade]-domain --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@[projeto]/[entidade]/domain --tags=type:domain,scope:[entidade]
 npx nx g @nx/js:library --directory=libs/[entidade]/data-source --name=[entidade]-data-source --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@[projeto]/[entidade]/data-source --tags=type:data-source,scope:[entidade]
 ```
+
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
 
 Feature e data-access usam `@nx/angular:library`. Testado numa worktree temporária (Nx 22.3.3, `jest`): com `@nx/js:library --minimal` o spec de componente (`TestBed`) e o de serviço com `inject()` falham em `nx test` com `TS2307: Cannot find module '@angular/core/testing'`; com `@nx/angular:library` os dois passam no mesmo workspace, com o Angular instalado; logo, a causa é a configuração de `ts-jest` e TypeScript que o `@nx/js:library` gera, e não a falta do pacote. Domain e data-source não importam Angular e seguem com `@nx/js:library`.
 
@@ -501,6 +507,8 @@ Feature e data-access usam `@nx/angular:library`. Testado numa worktree temporá
 ```bash
 npx nx g @nx/angular:library --directory=libs/shared/ui-[name] --name=shared-ui-[name] --unitTestRunner=jest --importPath=@[projeto]/shared/ui-[name] --tags=type:ui,scope:shared
 ```
+
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
 
 - [ ] Adicionar tags: `scope:shared`, `type:ui`
 - [ ] Componentes DEVEM ser presentational (dumb)

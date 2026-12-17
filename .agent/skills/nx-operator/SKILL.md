@@ -48,6 +48,8 @@ npx nx g @nx/angular:library \
   --tags="type:feature,scope:[scope]"
 ```
 
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
+
 ### Data-Access Library
 ```bash
 npx nx g @nx/angular:library \
@@ -57,6 +59,8 @@ npx nx g @nx/angular:library \
   --unitTestRunner=jest \
   --tags="type:data-access,scope:[scope]"
 ```
+
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
 
 ### Domain Library
 ```bash
@@ -69,6 +73,8 @@ npx nx g @nx/js:library \
   --tags="type:domain,scope:[scope]"
 ```
 
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
+
 ### UI Library
 ```bash
 npx nx g @nx/angular:library \
@@ -78,6 +84,8 @@ npx nx g @nx/angular:library \
   --unitTestRunner=jest \
   --tags="type:ui,scope:shared"
 ```
+
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
 
 ### Component
 ```bash

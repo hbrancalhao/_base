@@ -1007,7 +1007,7 @@ export const validateLogin = (data: unknown) => {
 # Gerar novo app React Native (o diretório é o argumento posicional; use --name para o nome do projeto)
 pnpm nx g @nx/react-native:app --directory=apps/mobile --name=mobile
 
-# Gerar biblioteca mobile (@[projeto]: copie o prefixo dos aliases do tsconfig.base.json do projeto)
+# Gerar biblioteca mobile (o formato do alias vem do tsconfig.base.json: ver a nota abaixo)
 pnpm nx g @nx/react-native:lib --directory=libs/mobile/domain --name=mobile-domain --importPath=@[projeto]/mobile/domain
 
 # Gerar componente (o caminho do arquivo é o argumento posicional; não existe --project)
@@ -1030,6 +1030,8 @@ pnpm nx test mobile-ui --coverage
 # Lint
 pnpm nx lint mobile
 ```
+
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
 
 ### 11.2 Scripts package.json
 

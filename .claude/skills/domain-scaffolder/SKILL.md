@@ -120,6 +120,8 @@ npx nx g @nx/js:library \
   --tags="type:domain,scope:[entity]"
 ```
 
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
+
 **Create files:**
 
 ```typescript
@@ -173,6 +175,8 @@ npx nx g @nx/angular:library \
   --importPath=@[projeto]/[entity]/data-access \
   --tags="type:data-access,scope:[entity]"
 ```
+
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
 
 **Create files:**
 
@@ -259,6 +263,8 @@ npx nx g @nx/js:library \
   --tags="type:data-source,scope:[entity]"
 ```
 
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
+
 ### 5. Generate Feature Library (if requested)
 
 ```bash
@@ -269,6 +275,8 @@ npx nx g @nx/angular:library \
   --importPath=@[projeto]/[entity]/feature-[name] \
   --tags="type:feature,scope:[entity]"
 ```
+
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
 
 ### 6. Update tsconfig.base.json
 

@@ -310,7 +310,7 @@ nx_impact:
       type: util
       changes: ["Add helper function"]
 
-  # New libs to be created (@[projeto]: copie o prefixo dos aliases do tsconfig.base.json do projeto)
+  # New libs to be created (o formato do alias vem do tsconfig.base.json, com ou sem prefixo de projeto)
   libs_to_create:
     - path: "libs/[scope]/feature-[name]"
       type: feature
@@ -1145,6 +1145,8 @@ npx nx run-many --target=test --configuration=ci
 | 1.1.0 | YYYY-MM-DD | @username | Updated after technical review |
 ```
 
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
+
 ---
 
 ## 📂 Available PRDs & Templates
@@ -1227,7 +1229,7 @@ _(No PRDs planned)_
 ## 🔑 Quick Commands Reference
 
 ```bash
-# Generate new scope structure (@[projeto]: copie o prefixo dos aliases do tsconfig.base.json do projeto)
+# Generate new scope structure (o formato do alias vem do tsconfig.base.json: ver a nota abaixo)
 npx nx g @nx/angular:library --directory=libs/[scope]/data-access --name=[scope]-data-access --unitTestRunner=jest --importPath=@[projeto]/[scope]/data-access --tags=type:data-access,scope:[scope]
 npx nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --unitTestRunner=jest --importPath=@[projeto]/[scope]/feature-[name] --tags=type:feature,scope:[scope]
 npx nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --bundler=none --linter=eslint --unitTestRunner=jest --minimal --importPath=@[projeto]/[scope]/domain --tags=type:domain,scope:[scope]
@@ -1244,3 +1246,5 @@ npx nx serve web
 npx nx serve api
 pnpm start  # Both simultaneously
 ```
+
+> **O alias vem do projeto, não do bloco.** O formato inteiro de `--importPath` vem dos aliases do `tsconfig.base.json`. Com prefixo de projeto: `--importPath=@acme/order/domain` (`@[projeto]/[escopo]/[lib]`, a forma usada nos blocos). Sem prefixo: `--importPath=@order/domain` (`@[escopo]/[lib]`). Copie a forma dos aliases existentes.
