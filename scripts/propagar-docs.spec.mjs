@@ -1122,6 +1122,65 @@ describe('frontmatter que sobra vazio', () => {
   });
 });
 
+describe('documento listado por "tabela de modelos": os passos do README', () => {
+  const FILE = `${A}tiers.md`;
+  const prose = (tail = 'f') =>
+    ['a', 'b', 'c', 'd', 'e', tail].map((x) => `${x} linha`).join('\n');
+  const table = (model) =>
+    `\n| Tier | Modelo |\n|---|---|\n| 1 | \`${model}\` |\n`;
+  const V1 = `${prose()}${table('opus')}`;
+  const V2 = `${prose('f novo')}${table('fable')}`;
+  const own = (text) => text.replace('a linha', 'a do projeto');
+  const mine = `${own(prose())}${table('opus')}`;
+
+  const fixture = () => {
+    const w = world({
+      versions: [{ [FILE]: V1 }, { [FILE]: V2 }],
+      projectCommits: [{ [FILE]: V1 }, { [FILE]: mine }],
+    });
+    return w;
+  };
+  const listed = (w) => {
+    const item = byPath(report(apply(w)))['System/tiers.md'];
+    return [item.acao, item.motivo];
+  };
+
+  test('reaparece a cada execução, sem gravar nem avançar o registro', () => {
+    const w = fixture();
+    for (let i = 0; i < 2; i += 1) {
+      assert.deepEqual(listed(w), ['listar', 'tabela de modelos']);
+      assert.equal(read(w, FILE), mine);
+      assert.equal(existsSync(join(w.worktree, REGISTRY)), false);
+    }
+  });
+
+  test('passo 2: com a linha de modelo igual à do _base, o resto da versão nova chega', () => {
+    const w = fixture();
+    saveInProject(w, { [FILE]: `${own(prose())}${table('fable')}` });
+    apply(w);
+    assert.equal(read(w, FILE), `${own(prose('f novo'))}${table('fable')}`);
+    assert.equal(registry(w)[FILE].blob, blobOf(w.base, 'HEAD', FILE));
+  });
+
+  test('passo 3: --registrar mantém a tabela do projeto e descarta o que a versão atual mudou', () => {
+    const w = fixture();
+    const registered = run(w, [
+      '--registrar',
+      FILE,
+      '--projeto',
+      'loja',
+      '--destino',
+      w.worktree,
+    ]);
+    assert.equal(registered.code, 0, registered.stderr);
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'registra');
+    const item = byPath(report(apply(w)))['System/tiers.md'];
+    assert.deepEqual([item.acao, item.detalhe], ['nenhuma', 'semNovidade']);
+    assert.equal(read(w, FILE), mine);
+  });
+});
+
 describe('opções e recusas', () => {
   const simple = () =>
     world({
