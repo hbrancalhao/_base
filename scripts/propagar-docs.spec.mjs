@@ -44,6 +44,9 @@ const { UnsafePathError, resolveInside } = await import(
   './propagar-docs/caminhos.mjs'
 );
 const { parseConfig } = await import('./propagar-docs/config.mjs');
+const { changesModelTable, modelRows } = await import(
+  './propagar-docs/modelos.mjs'
+);
 const { readPathHistory } = await import('./propagar-docs/git.mjs');
 
 const A = '.agent/System/';
@@ -847,6 +850,121 @@ describe('cada chave travada do frontmatter', () => {
     assert.match(item.motivo, /frontmatter/);
     apply(w);
     assert.match(read(w, file), /model: opus/);
+  });
+});
+
+describe('tabela de modelos nos documentos', () => {
+  const FILE = `${A}tiers.md`;
+  const head = 'cabeçalho\n';
+  const body = (n) =>
+    `${head}${['a', 'b', 'c', 'd', 'e', 'f'].map((x) => `${x}${n}`).join('\n')}\n`;
+  const table = (rows) =>
+    `| Tier | Modelo | Effort |\n|---|---|---|\n${rows.join('\n')}\n`;
+  const T1 = table(['| 1 | `opus` | `high` |', '| 3 | `sonnet` | `high` |']);
+  const T2 = table(['| 1 | `fable` | `xhigh` |', '| 3 | `sonnet` | `high` |']);
+  const lines = (n) => `${body(n)}\n`;
+
+  const fixture = (versions, projectCommits) =>
+    world({
+      versions: versions.map((text) => ({ [FILE]: text })),
+      projectCommits: projectCommits.map((text) => ({ [FILE]: text })),
+    });
+
+  test('troca de cópia antiga que altera a tabela vira lista com motivo próprio, sem gravar', () => {
+    const w = fixture(
+      [`${lines(1)}${T1}`, `${lines(1)}${T2}`],
+      [`${lines(1)}${T1}`],
+    );
+    const item = byPath(report(run(w, ['--json'])))['System/tiers.md'];
+    assert.deepEqual([item.acao, item.motivo], ['listar', 'tabela de modelos']);
+    apply(w);
+    assert.equal(read(w, FILE), `${lines(1)}${T1}`);
+  });
+
+  test('mesclagem que alteraria, incluiria ou removeria linha da tabela vira lista', () => {
+    const mine = `${lines(1).replace('a1', 'a1 do projeto')}${T1}`;
+    for (const next of [
+      T2,
+      table([
+        '| 1 | `opus` | `high` |',
+        '| 3 | `sonnet` | `high` |',
+        '| 4 | `haiku` | `-` |',
+      ]),
+      table(['| 1 | `opus` | `high` |']),
+    ]) {
+      const w = fixture(
+        [`${lines(1)}${T1}`, `${lines(1).replace('f1', 'f1 novo')}${next}`],
+        [`${lines(1)}${T1}`, mine],
+      );
+      const item = byPath(report(run(w, ['--json'])))['System/tiers.md'];
+      assert.equal(item.acao, 'listar');
+      assert.equal(item.motivo, 'tabela de modelos');
+      apply(w);
+      assert.equal(read(w, FILE), mine);
+    }
+  });
+
+  test('linhas iguais (só espaço ou alinhamento diferente) não bloqueiam a troca nem a mesclagem', () => {
+    const spaced = table([
+      '|  1  |   `opus`   | `high`  |',
+      '| 3 | `sonnet`    |   `high` |',
+    ]);
+    const replaced = fixture(
+      [`${lines(1)}${T1}`, `${lines(2)}${spaced}`],
+      [`${lines(1)}${T1}`],
+    );
+    apply(replaced);
+    assert.equal(read(replaced, FILE), `${lines(2)}${spaced}`);
+    const mine = `${lines(1).replace('a1', 'a1 do projeto')}${T1}`;
+    const merged = fixture(
+      [`${lines(1)}${T1}`, `${lines(1).replace('f1', 'f1 novo')}${spaced}`],
+      [`${lines(1)}${T1}`, mine],
+    );
+    apply(merged);
+    assert.equal(
+      read(merged, FILE),
+      `${lines(1).replace('a1', 'a1 do projeto').replace('f1', 'f1 novo')}${spaced}`,
+    );
+  });
+
+  test('documento novo com tabela de modelos é criado normalmente', () => {
+    const w = world({
+      versions: [{ [FILE]: `${lines(1)}${T1}`, [`${A}d.md`]: doc() }],
+      project: { [`${A}d.md`]: doc() },
+    });
+    writeConfig(w, { excluir: ['angular'], criar: ['tudo'] });
+    apply(w);
+    assert.equal(read(w, FILE), `${lines(1)}${T1}`);
+  });
+
+  test('só linhas de tabela que citam modelo contam', () => {
+    const text = Buffer.from(
+      [
+        'Prosa com opus e sonnet.',
+        '| a | b |',
+        '| x | `gpt-6-sol` | high |',
+        '| y |  Haiku  | low |',
+        '| z | fable |',
+        '| w | sonnet |',
+      ].join('\n'),
+    );
+    assert.deepEqual(
+      modelRows(text),
+      [
+        '|w|sonnet|',
+        '|x|`gpt-6-sol`|high|',
+        '|y|Haiku|low|',
+        '|z|fable|',
+      ].sort(),
+    );
+    assert.equal(
+      changesModelTable(text, Buffer.from(`${text}\nmais prosa\n`)),
+      false,
+    );
+    assert.equal(
+      changesModelTable(text, Buffer.from(`${text}\n| q | opus |`)),
+      true,
+    );
   });
 });
 

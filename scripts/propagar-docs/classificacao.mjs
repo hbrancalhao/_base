@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { lockFrontmatter } from './frontmatter.mjs';
 import { mergeFile, readBlobs, readPathHistory } from './git.mjs';
+import { MODEL_TABLE_FAILURE, changesModelTable } from './modelos.mjs';
 import { isProtected } from './protecao.mjs';
 import { analyzeReferences } from './auditoria.mjs';
 import { advanceRegistry, parseRegistry, REGISTRY_PATH } from './registro.mjs';
@@ -136,14 +137,17 @@ function conflictEntry(path, extra) {
   });
 }
 
-function lockedContent(projectBuffer, content) {
+function guardedContent(projectBuffer, content) {
   const locked = lockFrontmatter(projectBuffer, content);
   if (locked.failure) return { failure: `frontmatter: ${locked.failure}` };
+  if (changesModelTable(projectBuffer, locked.content)) {
+    return { failure: MODEL_TABLE_FAILURE };
+  }
   return { content: locked.content };
 }
 
 function finishMerge(path, projectBuffer, merged, extra, context) {
-  const locked = lockedContent(projectBuffer, merged.content);
+  const locked = guardedContent(projectBuffer, merged.content);
   if (locked.failure)
     return conflictEntry(path, { ...extra, motivo: locked.failure });
   const unchanged = locked.content.equals(projectBuffer);
@@ -201,7 +205,7 @@ function classifyModified(path, projectBuffer, context) {
 
 function replaceWithHead(path, fileClass, projectBuffer, context, extra = {}) {
   const headBuffer = context.baseBlobs.get(headBlobOf(path, context));
-  const locked = lockedContent(projectBuffer, headBuffer);
+  const locked = guardedContent(projectBuffer, headBuffer);
   if (locked.failure) {
     return entry(path, fileClass, ACTION.LIST, {
       detalhe: DETAIL.CONFLICT,
