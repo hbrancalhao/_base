@@ -211,7 +211,7 @@ Task:
        ↓
 qa-runner (haiku)          lint, test, build agregado
        ↓
-code-reviewer (opus)       review gate → merge/commit
+code-reviewer (opus)       review gate → /pr (a base só recebe PR)
 ```
 
 Manual pipeline (ad-hoc, sem spec): `@nx-operator` (haiku) → `@coder` (sonnet) → `@test-writer` (sonnet) → `qa-runner` (haiku) → `@git-operator` (haiku), sempre com review do lead ao final.

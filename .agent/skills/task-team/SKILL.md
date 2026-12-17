@@ -6,7 +6,8 @@ description: Implement multiple independent pending SPEC files with coordinated 
 # Multi-spec implementation workflow
 
 1. List selected pending `SPEC_WORK_*.md`; use `$task` when exactly one is selected.
-2. Read every selected spec and map overlapping paths. Sequence conflicts instead of allowing concurrent edits to the same file.
+2. Read every selected spec and map overlapping paths. Sequence conflicts instead of allowing concurrent edits to the same file. Use one `base` for the whole sprint: specs with different `base` values run as separate sprints.
 3. Spawn one `implementer` per independent spec with its full spec and context pack. Use isolated worktrees when the client supports them.
-4. Wait for every agent, integrate in dependency order, and resolve only trivial integration conflicts. Return logic conflicts to the responsible implementer.
-5. Run one aggregate `qa-runner` pass and one `code-reviewer` pass. Mark done only the integrated and approved specs when both gates pass (never the blocked ones, which stay blocked), and commit that status change.
+4. Wait for every agent. Then `git fetch origin [base]`, create a sprint branch from `origin/[base]` (never from the local base), and merge each implementer branch into it in dependency order, resolving only trivial integration conflicts. Return logic conflicts to the responsible implementer. The lead never merges into the base: it only receives the sprint through the PR.
+5. Run one aggregate `qa-runner` pass against `origin/[base]` and one `code-reviewer` pass over `git diff origin/[base]...HEAD` on the sprint branch. Mark done only the integrated and approved specs when both gates pass, record `blocked` on the ones left out, and commit that status change on the sprint branch.
+6. Close by pointing to `$pr` to open the PR from the sprint branch to `[base]`.

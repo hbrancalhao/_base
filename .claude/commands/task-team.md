@@ -38,7 +38,8 @@ Pergunte: "Quais specs deseja implementar em paralelo? (todas / numeros / cancel
 
 1. Leia cada spec selecionada por completo
 2. Extraia "Arquivos a Criar" e "Arquivos a Modificar" e cruze os paths
-3. Specs que tocam o mesmo arquivo NÃO saem do team — viram cadeia sequencial via `blockedBy` (o implementer espera bloqueadores no startup):
+3. Todas as specs do team têm o mesmo `base` (frontmatter)? Specs com `base` diferente NÃO cabem na mesma branch de sprint: rode um `/task-team` por base
+4. Specs que tocam o mesmo arquivo NÃO saem do team — viram cadeia sequencial via `blockedBy` (o implementer espera bloqueadores no startup):
 
 ```markdown
 ## Conflitos → Dependências
@@ -109,42 +110,43 @@ Task/Agent tool:
 3. Teammate bloqueado → avalie: outro teammate resolve? Falta decisão humana? Re-spawn com contexto extra?
 4. Implementer que falhar validação 2× → escale UM tier (sonnet→opus) re-spawnando com o histórico do erro
 
-### Fase 6: Integração (worktrees → branch base)
+### Fase 6: Integração (worktrees → branch de sprint)
 
-Quando todas as tasks estiverem `completed`:
+Quando todas as tasks estiverem `completed`. O lead NUNCA mescla na base: as branches dos worktrees entram numa branch de sprint, e a base só recebe o resultado pela PR (`/pr`).
 
-1. Liste as branches dos worktrees (`git branch --list` / output dos teammates)
-2. Merge na branch base NA ORDEM das dependências da Fase 2
-3. Conflito trivial (imports, barrel) → resolva você mesmo; conflito de lógica → devolva ao implementer da spec mais recente
-4. QA agregado do sprint via `qa-runner` (haiku):
+1. `git fetch origin [base]`; crie a branch de sprint a partir da ref remota: `git switch -c sprint/WORK-XXXX-WORK-YYYY origin/[base]` (nunca da base local, que pode estar atrasada)
+2. Liste as branches dos worktrees (`git branch --list` / output dos teammates)
+3. Merge de cada uma NA BRANCH DE SPRINT, NA ORDEM das dependências da Fase 2
+4. Conflito trivial (imports, barrel) → resolva você mesmo; conflito de lógica → devolva ao implementer da spec mais recente
+5. QA agregado do sprint via `qa-runner` (haiku), contra `origin/[base]` (com a branch de sprint em `HEAD`, a comparação mostra só o que o sprint muda):
 
 ```
 Task tool:
   subagent_type: qa-runner
   description: "Sprint QA"
   prompt: |
-    Run the affected pipeline against base [branch base do sprint].
+    Run the affected pipeline against base origin/[base].
     Report failures per project. Do not fix anything.
 ```
 
-Falhas → devolva ao implementer responsável (re-spawn com o QA report), depois repita o QA.
+Falhas → devolva ao implementer responsável (re-spawn com o QA report), integre a correção na branch de sprint e repita o QA.
 
 ### Fase 7: Review Gate (opus)
 
-Com QA verde, spawne `code-reviewer` sobre o diff agregado:
+Com QA verde, spawne `code-reviewer` sobre o diff agregado da branch de sprint:
 
 ```
 Task tool:
   subagent_type: code-reviewer
   description: "Sprint review"
   prompt: |
-    Review the aggregated sprint diff: git diff [base]...HEAD
+    Review the aggregated sprint diff: git diff origin/[base]...HEAD
     Specs implemented: WORK-XXXX, WORK-YYYY
     Return verdict + findings by severity.
 ```
 
-- `REQUEST_CHANGES` (critical/high) → reabra a task e re-spawne o implementer com os findings
-- `APPROVE` → marque `status: done` no frontmatter de cada spec integrada e aprovada (nunca nas `blocked`, que continuam `blocked`), faça o commit dessa mudança e prossiga
+- `REQUEST_CHANGES` (critical/high) → reabra a task e re-spawne o implementer com os findings; integre a correção na branch de sprint
+- `APPROVE` → na branch de sprint, marque `status: done` no frontmatter de cada spec integrada e aprovada e `status: blocked` nas que ficaram de fora, faça o commit dessa mudança e prossiga (o implementer grava `blocked` só na própria worktree; sem esse commit a spec segue `pending` na branch de sprint)
 
 ### Fase 8: Encerramento
 
@@ -159,7 +161,7 @@ Task tool:
 | SPEC_WORK_1234.md | done    | feat(scope): WORK-1234 ... | ✅ | ✅     |
 
 ### Proximos passos:
-- Specs done: prontas para PR (/pr)
+- Specs done: abra a PR da branch de sprint para a base (`/pr`); o lead não mescla na base
 - Specs blocked: resolver bloqueio e re-executar /task-team
 - Cleanup PRDs: /spec cleanup
 ```
@@ -171,5 +173,6 @@ Task tool:
 - SEMPRE `isolation: worktree` com ≥ 2 teammates
 - SEMPRE spawne `subagent_type: implementer` sem override de model
 - NUNCA pule os gates: qa-runner (haiku) → code-reviewer (opus) → só então o sprint está done
+- NUNCA mescle na base: integre na branch de sprint criada de `origin/[base]`; QA e review comparam com `origin/[base]`, nunca a base com ela mesma
 - NUNCA deixe conflito de arquivo sem `blockedBy` — paralelismo cego gera merge hell
 - Monitore via TaskList — não assuma que está tudo funcionando
