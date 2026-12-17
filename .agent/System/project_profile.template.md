@@ -29,7 +29,8 @@
 
 | Campo | Valor |
 |---|---|
-| Gerenciador de pacotes e instalação congelada | `<comando>` |
+| Gerenciador de pacotes e instalação congelada (o prefixo dos comandos `nx g`, `nx affected` etc. vem daqui) | `<comando>` |
+| Runner de testes por tipo de projeto (`--unitTestRunner` dos geradores) | `<runner por tipo: lib Angular, lib Nest ou js, app web, app mobile>` |
 | Lint, test e build (afetado) | `<comandos>` |
 | Projetos fora do build afetado (o `build` afetado os exclui; lint e test não) | `<projetos Nx, separados por vírgula>` ou `nenhum`; por exemplo, app cujo build publica ou roda em serviço externo |
 | E2E e smoke | `<comandos e projetos>` |
