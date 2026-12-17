@@ -289,8 +289,10 @@ Para adicionar um novo dominio (ex: `blog`):
 
 5. **Ou usar o Nx Generator customizado**:
    ```bash
-   nx generate @project/dx-dev:entity blog
+   nx generate @[projeto]/dx-dev:entity blog
    ```
+
+   `@[projeto]` é marcador: copie o prefixo dos aliases do `tsconfig.base.json` do projeto.
 
 ---
 

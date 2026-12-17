@@ -1,8 +1,8 @@
 # Guidelines de Testes Angular - Guia Completo
 
-> **Aplica-se a:** Angular 21 e 22 com Jest. Os exemplos não declaram `standalone: true` nem `changeDetection` (veja [angular_best_practices.md](./angular_best_practices.md)).
-> **Conferido em:** 2026-12-16 (`@angular/common` 21.0.9: `HttpClientTestingModule` está `@deprecated`, use `provideHttpClientTesting()`).
-> **Fontes:** [Testing overview](https://angular.dev/guide/testing) · [Testing HttpClient](https://angular.dev/guide/http/testing) · [Component harnesses](https://angular.dev/guide/testing/component-harnesses-overview) · [jest_reference.md](./jest_reference.md)
+> **Aplica-se a:** Angular 21 e 22 com Jest. Os exemplos não declaram `standalone: true` nem `changeDetection` (veja [angular_guide.md](./angular_guide.md)).
+> **Conferido em:** 2026-12-16. Revistos nesta data: a seção 6 (testes assíncronos sem zone.js, contra a página Zoneless e a da API `fakeAsync` do angular.dev), os exemplos de `TestBed` das seções 1 e 2 (componente standalone em `imports`) e o `HttpClientTestingModule` (`@angular/common` 21.0.9: `@deprecated`, use `provideHttpClientTesting()`). O restante do guia não foi reconferido.
+> **Fontes:** [Zoneless](https://angular.dev/guide/zoneless) · [API fakeAsync](https://angular.dev/api/core/testing/fakeAsync) · [Testing overview](https://angular.dev/guide/testing) · [Testing HttpClient](https://angular.dev/guide/http/testing) · [Component harnesses](https://angular.dev/guide/testing/component-harnesses-overview) · [jest_reference.md](./jest_reference.md)
 
 ## 🎯 Princípios Fundamentais
 
@@ -30,8 +30,7 @@ Testar através do DOM e efeitos colaterais garante testes menos frágeis e mais
 describe('UserListComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [UserListComponent, UserCardComponent], // ❌ Componente real
-      imports: [HttpClientModule], // ❌ Módulo real
+      imports: [UserListComponent, UserCardComponent, HttpClientModule], // ❌ Componente filho e módulo reais
       providers: [UserService] // ❌ Serviço real
     }).compileComponents();
   });
@@ -51,12 +50,16 @@ describe('UserListComponent', () => {
     } as jest.Mocked<UserService>;
 
     await TestBed.configureTestingModule({
-      declarations: [UserListComponent],
-      schemas: [NO_ERRORS_SCHEMA], // Para elementos filhos
+      imports: [UserListComponent], // componente standalone vai em imports, nunca em declarations
       providers: [
         { provide: UserService, useValue: mockUserService }
       ]
-    }).compileComponents();
+    })
+      .overrideComponent(UserListComponent, {
+        remove: { imports: [UserCardComponent] }, // tira o filho real do componente
+        add: { schemas: [NO_ERRORS_SCHEMA] } // e cala o elemento que sobra no template
+      })
+      .compileComponents();
   });
 });
 ```
@@ -73,10 +76,15 @@ describe('UserListComponent', () => {
 describe('ParentComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ParentComponent],
-      schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA], // ✅ Previne erros de elementos customizados
+      imports: [ParentComponent], // componente standalone vai em imports, nunca em declarations
       providers: [/* mocks */]
-    }).compileComponents();
+    })
+      .overrideComponent(ParentComponent, {
+        // ✅ Previne erros de elementos customizados. Em componente standalone, os schemas
+        // precisam ir no próprio componente: os do módulo de teste não o alcançam.
+        set: { schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA] }
+      })
+      .compileComponents();
   });
 });
 ```
@@ -1431,103 +1439,62 @@ describe('SearchService - INCORRETO', () => {
 
 ---
 
-## ⏱️ 6. Testes Assíncronos: fakeAsync, flush() e tick()
+## ⏱️ 6. Testes Assíncronos sem zone.js
 
-### Regra: Evite setTimeout e done - Use fakeAsync
+### Regra: sem `setTimeout` real e sem `done`; sem `fakeAsync` em projeto zoneless
 
-**Por quê?**
+`fakeAsync`, `tick`, `flush` e `waitForAsync` (de `@angular/core/testing`) dependem do `zone.js/testing`. A página da API do `fakeAsync` em angular.dev diz: "This API requires Zone.js". O app web do projeto é zoneless (`provideZonelessChangeDetection()`, `setupZonelessTestEnv` do `jest-preset-angular`; `base_rules.md`, regra 2), então essas funções falham. Só use `fakeAsync` em projeto que ainda carrega `zone.js`; guias antigos que mandam usá-lo não valem aqui.
 
-- `setTimeout` torna os testes mais lentos e imprevisíveis
-- `done` callback adiciona complexidade desnecessária
-- `fakeAsync` + `flush()` ou `tick()` permite controle total sobre o tempo de forma **síncrona**
-- Testes mais rápidos, determinísticos e fáceis de debugar
+**Por que evitar `setTimeout` e `done`?**
+
+- `setTimeout` com tempo real deixa o teste lento e intermitente
+- `done` esquece de ser chamado e vira timeout; asserção dentro de `subscribe` pode nunca rodar
+- Timers falsos e `await` dão controle total do tempo e mantêm o teste linear
 
 ### 🎯 Quando usar cada abordagem
 
-| Situação | Ferramenta Recomendada | Motivo |
-|----------|----------------------|--------|
-| Observables síncronos | `fakeAsync()` + `flush()` | Avança todo o tempo micro/macro tasks |
-| Operadores RxJS temporais (debounce, delay) | `TestScheduler` (marble testing) | Controle preciso de operadores RxJS |
-| Testes simples sem timers | Nenhuma (síncrono) | Não precisa de controle de tempo |
-| Avançar tempo específico | `fakeAsync()` + `tick(ms)` | Controle granular do tempo |
+| Situação | Ferramenta | Motivo |
+|----------|-----------|--------|
+| Observable ou Promise que já resolve | `await firstValueFrom(obs$)` | Garante a emissão antes da asserção |
+| Mudança de estado que renderiza no template | `await fixture.whenStable()` | O Angular decide quando sincronizar (angular.dev, "Testing and Debugging" em Zoneless) |
+| Timers (debounce, delay, `setTimeout` do código) | `jest.useFakeTimers()` + `await jest.advanceTimersByTimeAsync(ms)` | Avança só o tempo necessário, sem esperar |
+| Operadores RxJS temporais puros | `TestScheduler` (marble testing) | Controle preciso de operadores RxJS |
+| Sem timers nem I/O | Nenhuma (síncrono) | Não precisa de controle de tempo |
 
 ---
 
-### ❌ INCORRETO - Usando setTimeout e done
+### ❌ INCORRETO - `setTimeout` e `done`
 
 ```typescript
-describe('NotificationFacade - INCORRETO', () => {
-	let facade: NotificationFacade;
-	let mockRepository: jest.Mocked<NotificationRepository>;
+it('should load notifications successfully', (done) => {
+	mockRepository.getNotifications.mockReturnValue(of(mockNotifications));
 
-	beforeEach(() => {
-		mockRepository = {
-			getNotifications: jest.fn()
-		} as jest.Mocked<NotificationRepository>;
-
-		TestBed.configureTestingModule({
-			providers: [
-				NotificationFacade,
-				{ provide: NotificationRepository, useValue: mockRepository }
-			]
-		});
-
-		facade = TestBed.inject(NotificationFacade);
-	});
-
-	// ❌ Usando setTimeout e done
-	it('should load notifications successfully', (done) => {
-		mockRepository.getNotifications.mockReturnValue(of(mockNotifications));
-
-		facade.loadNotifications().subscribe({
-			complete: () => {
-				// ❌ setTimeout arbitrário - pode ser insuficiente ou excessivo
-				setTimeout(() => {
-					expect(facade.loadingState$()).toBe(NotificationLoadingState.SUCCESS);
-					expect(facade.isLoading$()).toBe(false);
-					expect(facade.error$()).toBeNull();
-					done(); // ❌ Callback done adiciona complexidade
-				}, 100); // ❌ Tempo mágico - por que 100ms?
-			}
-		});
-	});
-
-	// ❌ Estrutura aninhada complexa
-	it('should handle loading error', (done) => {
-		const errorMessage = 'Network error';
-		mockRepository.getNotifications.mockReturnValue(
-			throwError(() => ({ error: { message: errorMessage } }))
-		);
-
-		facade.loadNotifications().subscribe({
-			complete: () => {
-				setTimeout(() => {
-					expect(facade.loadingState$()).toBe(NotificationLoadingState.ERROR);
-					expect(facade.error$()).toBe(errorMessage);
-					done();
-				}, 100);
-			}
-		});
+	facade.loadNotifications().subscribe({
+		complete: () => {
+			// ❌ Tempo mágico: pode ser pouco, pode ser demais
+			setTimeout(() => {
+				expect(facade.loadingState$()).toBe(NotificationLoadingState.SUCCESS);
+				done(); // ❌ Se a asserção falhar antes, o teste só acusa timeout
+			}, 100);
+		}
 	});
 });
 ```
 
 **Problemas:**
-- ❌ Testes lentos (cada teste aguarda 100ms reais)
-- ❌ Tempo arbitrário pode causar falhas intermitentes
-- ❌ Estrutura de código aninhada e complexa
-- ❌ Callback `done` pode causar timeout se não chamado
-- ❌ Difícil de debugar quando falha
+- ❌ Cada teste espera 100ms reais
+- ❌ Tempo arbitrário gera falha intermitente
+- ❌ Callbacks aninhados e `done` difíceis de depurar
 
 ---
 
-### ✅ CORRETO - Usando fakeAsync e flush()
+### ✅ CORRETO - `await` com a emissão garantida
 
 ```typescript
-import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+import { firstValueFrom, of, throwError } from 'rxjs';
 
-describe('NotificationFacade - CORRETO', () => {
+describe('NotificationFacade', () => {
 	let facade: NotificationFacade;
 	let mockRepository: jest.Mocked<NotificationRepository>;
 
@@ -1546,204 +1513,88 @@ describe('NotificationFacade - CORRETO', () => {
 		facade = TestBed.inject(NotificationFacade);
 	});
 
-	// ✅ Usando fakeAsync + flush()
-	it('should load notifications successfully', fakeAsync(() => {
+	it('should load notifications successfully', async () => {
 		mockRepository.getNotifications.mockReturnValue(of(mockNotifications));
 
-		facade.loadNotifications().subscribe();
-		flush(); // ✅ Avança todos os timers pendentes instantaneamente
+		await firstValueFrom(facade.loadNotifications());
 
-		// ✅ Asserções diretas após flush
 		expect(facade.loadingState$()).toBe(NotificationLoadingState.SUCCESS);
 		expect(facade.isLoading$()).toBe(false);
 		expect(facade.error$()).toBeNull();
-	}));
+	});
 
-	// ✅ Código limpo e direto
-	it('should handle loading error', fakeAsync(() => {
+	it('should handle loading error', async () => {
 		const errorMessage = 'Network error';
 		mockRepository.getNotifications.mockReturnValue(
 			throwError(() => ({ error: { message: errorMessage } }))
 		);
 
-		facade.loadNotifications().subscribe();
-		flush(); // ✅ Processa todo o fluxo assíncrono
+		await expect(firstValueFrom(facade.loadNotifications())).rejects.toBeDefined();
 
 		expect(facade.loadingState$()).toBe(NotificationLoadingState.ERROR);
 		expect(facade.error$()).toBe(errorMessage);
-		expect(facade.isLoading$()).toBe(false);
-	}));
-});
-```
-
-**Vantagens:**
-- ✅ Testes instantâneos (não espera tempo real)
-- ✅ Código mais limpo e linear
-- ✅ Sem callbacks aninhados
-- ✅ Sem tempos arbitrários
-- ✅ Mais fácil de debugar
-
----
-
-### 🎯 flush() vs tick(ms)
-
-#### `flush()` - Avança TODO o tempo pendente
-
-```typescript
-it('should process all pending timers', fakeAsync(() => {
-	let count = 0;
-
-	setTimeout(() => count++, 100);
-	setTimeout(() => count++, 200);
-	setTimeout(() => count++, 300);
-
-	flush(); // ✅ Avança os 300ms e executa todos os timers
-
-	expect(count).toBe(3);
-}));
-```
-
-#### `tick(ms)` - Avança tempo específico
-
-```typescript
-it('should process timers incrementally', fakeAsync(() => {
-	let count = 0;
-
-	setTimeout(() => count++, 100);
-	setTimeout(() => count++, 200);
-	setTimeout(() => count++, 300);
-
-	tick(150); // ✅ Avança apenas 150ms
-	expect(count).toBe(1); // Apenas o primeiro timer (100ms)
-
-	tick(100); // ✅ Avança mais 100ms (total: 250ms)
-	expect(count).toBe(2); // Primeiro e segundo timer
-
-	tick(50); // ✅ Avança mais 50ms (total: 300ms)
-	expect(count).toBe(3); // Todos os timers
-}));
-```
-
----
-
-### 📋 Exemplos Práticos de Conversão
-
-#### Exemplo 1: Observable com finalize
-
-**❌ Antes (setTimeout + done):**
-```typescript
-it('should set loading state', (done) => {
-	mockRepository.getData.mockReturnValue(of(data));
-
-	service.loadData().subscribe({
-		complete: () => {
-			setTimeout(() => {
-				expect(service.isLoading()).toBe(false);
-				done();
-			}, 50);
-		}
 	});
 });
 ```
 
-**✅ Depois (fakeAsync + flush):**
-```typescript
-it('should set loading state', fakeAsync(() => {
-	mockRepository.getData.mockReturnValue(of(data));
-
-	service.loadData().subscribe();
-	flush();
-
-	expect(service.isLoading()).toBe(false);
-}));
-```
+Se a facade trata o erro internamente e o `Observable` completa sem erro, use `await firstValueFrom(facade.loadNotifications(), { defaultValue: null })` no lugar do `rejects`. Assertar só depois do `await` evita o falso positivo de um `subscribe` cujo callback nunca roda.
 
 ---
 
-#### Exemplo 2: Múltiplas operações assíncronas
+### 🎯 Timers falsos do Jest
 
-**❌ Antes (setTimeout + done aninhado):**
 ```typescript
-it('should load and delete notification', (done) => {
-	mockRepository.getNotifications.mockReturnValue(of(mockNotifications));
-	mockRepository.deleteNotification.mockReturnValue(of(void 0));
+describe('timers', () => {
+	beforeEach(() => jest.useFakeTimers());
+	afterEach(() => jest.useRealTimers());
 
-	facade.loadNotifications().subscribe({
-		complete: () => {
-			setTimeout(() => {
-				facade.deleteNotification('1').subscribe({
-					complete: () => {
-						setTimeout(() => {
-							expect(facade.notifications$().length).toBe(1);
-							done();
-						}, 50);
-					}
-				});
-			}, 50);
-		}
-	});
-});
-```
+	it('should debounce input', async () => {
+		service.setSearchTerm('test');
 
-**✅ Depois (fakeAsync + flush):**
-```typescript
-it('should load and delete notification', fakeAsync(() => {
-	mockRepository.getNotifications.mockReturnValue(of(mockNotifications));
-	mockRepository.deleteNotification.mockReturnValue(of(void 0));
+		await jest.advanceTimersByTimeAsync(299); // antes do debounce de 300ms
+		expect(service.results.length).toBe(0);
 
-	facade.loadNotifications().subscribe();
-	flush();
-
-	const initialCount = facade.notifications$().length;
-
-	facade.deleteNotification('1').subscribe();
-	flush();
-
-	expect(facade.notifications$().length).toBe(initialCount - 1);
-}));
-```
-
----
-
-#### Exemplo 3: Testando debounce ou delay
-
-**❌ Antes (setTimeout com tempo arbitrário):**
-```typescript
-it('should debounce input', (done) => {
-	service.setSearchTerm('test');
-
-	// ❌ Tempo maior que o debounce esperado
-	setTimeout(() => {
+		await jest.advanceTimersByTimeAsync(1); // completa os 300ms
 		expect(service.results.length).toBeGreaterThan(0);
-		done();
-	}, 500); // ❌ Por que 500ms?
+	});
+
+	it('should run every pending timer', async () => {
+		let count = 0;
+		setTimeout(() => count++, 100);
+		setTimeout(() => count++, 300);
+
+		await jest.runAllTimersAsync(); // equivalente ao flush()
+
+		expect(count).toBe(2);
+	});
 });
 ```
 
-**✅ Depois (fakeAsync + tick com tempo exato):**
-```typescript
-it('should debounce input', fakeAsync(() => {
-	service.setSearchTerm('test');
-
-	tick(299); // ✅ Antes do debounce de 300ms
-	expect(service.results.length).toBe(0); // Ainda não disparou
-
-	tick(1); // ✅ Completa os 300ms
-	expect(service.results.length).toBeGreaterThan(0); // Agora disparou
-}));
-```
+`advanceTimersByTimeAsync(ms)` faz o papel do `tick(ms)` e `runAllTimersAsync()` o do `flush()`, e também esvaziam as microtasks (Promises) entre os timers.
 
 ---
 
-### ⚠️ Limitações do fakeAsync
+### 🎯 Componente: esperar a renderização
 
-**Não funciona com:**
-- `XMLHttpRequest` real
-- Requisições HTTP reais
-- WebSockets
-- Operações de I/O reais
+```typescript
+it('should render the list after loading', async () => {
+	mockFacade.users.set(mockUsers);
 
-**Solução:** Use mocks (como `provideHttpClientTesting()`) ou `async/await` para esses casos.
+	await fixture.whenStable(); // o Angular sincroniza o template; evite forçar com detectChanges()
+
+	expect(fixture.debugElement.query(By.css('[data-testid="user-list"]'))).not.toBeNull();
+});
+```
+
+Em teste de componente que mexe em `signal`, prefira `await fixture.whenStable()` a `fixture.detectChanges()` (recomendação da página Zoneless do angular.dev). Em suíte existente, `detectChanges()` continua funcionando.
+
+---
+
+### ⚠️ Limitações
+
+- Com timers falsos ativos, o agendador zoneless (que usa timers) pode não avançar: avance os timers (`advanceTimersByTimeAsync`) antes de `await fixture.whenStable()`, ou não misture os dois no mesmo teste.
+- Timers falsos do Jest não substituem requisição real: use `HttpTestingController` (`provideHttpClientTesting()`) ou mocks.
+- `TestScheduler` não depende de zone nem de timers do Jest; use-o só para operadores RxJS temporais.
 
 ---
 
@@ -1751,18 +1602,20 @@ it('should debounce input', fakeAsync(() => {
 
 | ❌ Evitar | ✅ Usar |
 |-----------|---------|
-| `setTimeout(() => { ... }, ms)` | `fakeAsync(() => { flush(); })` |
-| `done` callback | `fakeAsync()` sem callback |
-| Tempos arbitrários (100ms, 500ms) | `tick(tempo_exato)` quando necessário |
-| Callbacks aninhados | Código linear com `flush()` |
-| `setInterval` em testes | Mock ou `tick()` em loop |
+| `setTimeout(() => { ... }, ms)` no teste | `jest.useFakeTimers()` + `advanceTimersByTimeAsync(ms)` |
+| `done` callback | `async`/`await` |
+| `fakeAsync`, `tick`, `flush`, `waitForAsync` em projeto zoneless | `await firstValueFrom(...)`, `await fixture.whenStable()`, timers falsos do Jest |
+| Tempos arbitrários (100ms, 500ms) | O tempo exato do código (`advanceTimersByTimeAsync(300)`) |
+| `setInterval` real em testes | Timers falsos com `advanceTimersByTimeAsync` |
 
 ---
 
 ### 📚 Referências
 
-- [Angular Testing Guide - fakeAsync](https://angular.dev/guide/testing/components-scenarios#fake-async)
-- [Angular Testing Utilities - tick and flush](https://angular.dev/api/core/testing/tick)
+- [Zoneless: Testing and Debugging](https://angular.dev/guide/zoneless)
+- [fakeAsync (exige Zone.js)](https://angular.dev/api/core/testing/fakeAsync)
+- [Component testing scenarios](https://angular.dev/guide/testing/components-scenarios)
+- [Jest: timer mocks](https://jestjs.io/docs/timer-mocks)
 
 ---
 
@@ -1774,6 +1627,6 @@ Testes de serviços bem estruturados garantem que sua aplicação Angular seja r
 2. **Testar comportamentos** esperados, não implementação
 3. **Cobrir casos de sucesso e erro**
 4. **Usar ferramentas específicas** para cada tipo de teste (HttpTestingController, ApolloTestingController, TestScheduler)
-5. **Preferir fakeAsync + flush()** ao invés de setTimeout + done
+5. **Preferir `await` e timers falsos** ao invés de `setTimeout` + `done` (e `fakeAsync` só com `zone.js`)
 
 Com essas práticas, seus testes serão mais confiáveis, maintíveis e úteis para detectar regressões!

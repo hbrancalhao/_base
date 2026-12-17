@@ -2,7 +2,7 @@
 
 > **Aplica-se a:** Angular 21 e 22. Nos exemplos, a linha `changeDetection: ChangeDetectionStrategy.OnPush` vale para a v21; na v22 `OnPush` é o padrão e a linha sai.
 > **Conferido em:** 2026-12-16.
-> **Fontes:** [best-practices.md (angular.dev)](https://angular.dev/assets/context/best-practices.md) · [angular_best_practices.md](../angular_best_practices.md)
+> **Fontes:** [best-practices.md (angular.dev)](https://angular.dev/assets/context/best-practices.md) · [angular_guide.md](../angular_guide.md)
 
 ## Conceito
 

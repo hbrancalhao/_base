@@ -2,7 +2,7 @@
 
 > **Aplica-se a:** Angular 21 e 22. Este documento descreve Typed Reactive Forms, a abordagem para a v21 e para formulário existente na v22. Formulário novo na v22: veja a seção "Signal Forms (v22)".
 > **Conferido em:** 2026-12-16.
-> **Fontes:** [Reactive Forms](https://angular.dev/guide/forms/reactive-forms) · [Typed Forms](https://angular.dev/guide/forms/typed-forms) · [Signal Forms](https://angular.dev/guide/forms/signals/overview) · [angular_best_practices.md](../angular_best_practices.md)
+> **Fontes:** [Reactive Forms](https://angular.dev/guide/forms/reactive-forms) · [Typed Forms](https://angular.dev/guide/forms/typed-forms) · [Signal Forms](https://angular.dev/guide/forms/signals/overview) · [angular_guide.md](../angular_guide.md)
 
 ## Conceito
 

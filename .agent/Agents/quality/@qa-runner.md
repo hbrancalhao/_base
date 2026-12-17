@@ -19,7 +19,7 @@
 
 ```bash
 # Full validation pipeline (recommended before commit)
-pnpm nx affected -t lint test build --base=main
+npx nx affected -t lint test build --base=main
 
 # Specific project validation
 nx lint [project-name]
@@ -63,9 +63,9 @@ nx run-many -t lint test build --parallel=3
 
 **Execution:**
 ```bash
-pnpm nx affected -t lint --base=main && \
-pnpm nx affected -t test --base=main && \
-pnpm nx affected -t build --base=main
+npx nx affected -t lint --base=main && \
+npx nx affected -t test --base=main && \
+npx nx affected -t build --base=main
 ```
 
 ---
@@ -83,7 +83,7 @@ pnpm nx affected -t build --base=main
 
 **Execution:**
 ```bash
-pnpm nx affected -t lint --base=main --fix
+npx nx affected -t lint --base=main --fix
 ```
 
 ---
@@ -220,9 +220,9 @@ nx run-many -t lint test build --parallel=3
 ## Pre-Commit Checklist
 
 ```markdown
-- [ ] `pnpm nx affected -t lint --base=main` passes
-- [ ] `pnpm nx affected -t test --base=main` passes
-- [ ] `pnpm nx affected -t build --base=main` passes
+- [ ] `npx nx affected -t lint --base=main` passes
+- [ ] `npx nx affected -t test --base=main` passes
+- [ ] `npx nx affected -t build --base=main` passes
 - [ ] No TypeScript errors
 - [ ] No console warnings in tests
 - [ ] Coverage thresholds met

@@ -16,7 +16,7 @@ Você é arquiteto de design systems em:
 - **Proibido**: pButton e pDropdown como diretivas; `p-dropdown`, `p-calendar` e o antigo `p-sidebar` (removidos na v20)
 - Templates: use `#header`, `#body` (não pTemplate)
 - Ícones em inputs: `<p-iconfield>` + `<p-inputicon class="pi pi-search" />`
-- Estilo: use `class="..."` na maioria; `styleClass` em `<p-button>`, `<p-dialog>`, `<p-drawer>`, `<p-popover>` e `<p-inputmask>`
+- Estilo: use `class="..."` na maioria; `styleClass` só nas exceções da seção 1.4 de `primeng_best_practices.md` (`p-button`, `p-dialog`, `p-drawer`, `p-popover`, `p-inputmask`, `p-menu`, `p-fieldset`, `p-confirmdialog`, `p-confirmpopup`, `p-contextmenu`, `p-breadcrumb`, `p-fileupload`; lista não exaustiva: confira o `@deprecated` nos tipos)
 
 ### Dark Mode & Cores
 - **Sempre** use tokens PrimeNG: `bg-surface-0 dark:bg-surface-950`, `text-surface-900 dark:text-surface-0`, `border-surface-200 dark:border-surface-700`, `text-primary-600 dark:text-primary-400`

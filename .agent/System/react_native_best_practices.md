@@ -1007,8 +1007,8 @@ export const validateLogin = (data: unknown) => {
 # Gerar novo app React Native (o diretório é o argumento posicional; use --name para o nome do projeto)
 pnpm nx g @nx/react-native:app --directory=apps/mobile --name=mobile
 
-# Gerar biblioteca mobile
-pnpm nx g @nx/react-native:lib --directory=libs/mobile/domain --name=mobile-domain --importPath=@project/mobile/domain
+# Gerar biblioteca mobile (@[projeto]: copie o prefixo dos aliases do tsconfig.base.json do projeto)
+pnpm nx g @nx/react-native:lib --directory=libs/mobile/domain --name=mobile-domain --importPath=@[projeto]/mobile/domain
 
 # Gerar componente (o caminho do arquivo é o argumento posicional; não existe --project)
 pnpm nx g @nx/react-native:component libs/mobile/ui/src/lib/button/button
@@ -1084,7 +1084,7 @@ pnpm nx lint mobile
 ### 13.1 Documentação Oficial
 - [React Native](https://reactnative.dev)
 - [React Navigation](https://reactnavigation.org)
-- [Nx React Native Plugin](https://nx.dev/nx-api/react-native)
+- [Nx React Native Plugin](https://nx.dev/docs/technologies/react/react-native/introduction)
 
 ### 13.2 Bibliotecas Recomendadas
 

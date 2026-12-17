@@ -447,9 +447,9 @@ pnpm start                          # Serve web + api
 # Verificação
 pnpm nx affected -t lint test build --base=main
 
-# Gerar libs
-pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --importPath=@project/[scope]/feature-[name] --unitTestRunner=jest --tags=type:feature,scope:[scope]
-pnpm nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --importPath=@project/[scope]/domain --bundler=none --unitTestRunner=jest --tags=type:domain,scope:[scope]
+# Gerar libs (@[projeto]: copie o prefixo dos aliases do tsconfig.base.json do projeto)
+pnpm nx g @nx/angular:library --directory=libs/[scope]/feature-[name] --name=[scope]-feature-[name] --importPath=@[projeto]/[scope]/feature-[name] --unitTestRunner=jest --tags=type:feature,scope:[scope]
+pnpm nx g @nx/js:library --directory=libs/[scope]/domain --name=[scope]-domain --importPath=@[projeto]/[scope]/domain --bundler=none --unitTestRunner=jest --tags=type:domain,scope:[scope]
 ```
 
 ---

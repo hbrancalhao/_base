@@ -5,7 +5,7 @@
 
 ## Contexto Mínimo
 - @`.agent/Prompts/_context/critical_rules.md`
-- @`.agent/System/angular_best_practices.md` (se Angular)
+- @`.agent/System/angular_guide.md` (se Angular)
 - @`.agent/System/angular_unit_testing_guide.md` (se for escrever teste)
 
 ## Prompt

@@ -23,7 +23,7 @@ Technical documentation for AI agents and developers.
 
 | Doc | Purpose | When to Read |
 |-----|---------|--------------|
-| [angular_best_practices.md](./angular_best_practices.md) | Angular 21 and 22 rules by version | Before any Angular work |
+| [angular_guide.md](./angular_guide.md) | Angular 21 and 22 rules by version | Before any Angular work |
 | [angular_references.md](./angular_references.md) | Quick Angular reference | During development |
 | [angular_unit_testing_guide.md](./angular_unit_testing_guide.md) | Jest + Angular testing | Before writing tests |
 
