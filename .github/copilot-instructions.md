@@ -819,7 +819,7 @@ npx nx g @nx/js:library --directory=libs/[entidade]/data-source --bundler=none -
 
 - [ ] Criar DTOs e interfaces em domain
 - [ ] Criar facade e repository em data-access (facade em /application e repository em /infrastructure)
-- [ ] Apagar o componente padrão que o gerador cria em `libs/[entidade]/data-access/src/lib/[entidade]-data-access/` (`.ts`, `.html`, `.css` e `.spec.ts`; o `index.ts` não o exporta): data-access não tem componente, e o `--dry-run` do `@nx/angular:library` 22.3.3 não mostra opção que o evite (`--standalone=false` gera um módulo no lugar)
+- [ ] Apagar o componente padrão que o gerador cria em `libs/[entidade]/data-access/src/lib/[entidade]-data-access/` (`.ts`, `.html`, `.css` e `.spec.ts`) e a linha de `export` dele em `libs/[entidade]/data-access/src/index.ts` (o gerador a cria, e apagar só os arquivos deixa o export quebrado): data-access não tem componente, e o `--dry-run` do `@nx/angular:library` 22.3.3 não mostra opção que o evite (`--standalone=false` gera um módulo no lugar)
 - [ ] Criar controller/service em data-source
 - [ ] Adicionar tags corretas em cada lib
 

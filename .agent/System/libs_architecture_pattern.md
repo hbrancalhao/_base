@@ -502,7 +502,7 @@ Feature e data-access usam `@nx/angular:library`. Testado numa worktree temporá
 
 - [ ] Criar DTOs em domain
 - [ ] Criar facade em data-access
-- [ ] Apagar o componente padrão que o gerador cria em `libs/[entidade]/data-access/src/lib/[entidade]-data-access/` (`.ts`, `.html`, `.css` e `.spec.ts`; o `index.ts` não o exporta): data-access não tem componente, e o `--dry-run` do `@nx/angular:library` 22.3.3 não mostra opção que o evite (`--standalone=false` gera um módulo no lugar)
+- [ ] Apagar o componente padrão que o gerador cria em `libs/[entidade]/data-access/src/lib/[entidade]-data-access/` (`.ts`, `.html`, `.css` e `.spec.ts`) e a linha de `export` dele em `libs/[entidade]/data-access/src/index.ts` (o gerador a cria, e apagar só os arquivos deixa o export quebrado): data-access não tem componente, e o `--dry-run` do `@nx/angular:library` 22.3.3 não mostra opção que o evite (`--standalone=false` gera um módulo no lugar)
 - [ ] Criar controller/service em data-source
 - [ ] Adicionar tags corretas em cada lib
 

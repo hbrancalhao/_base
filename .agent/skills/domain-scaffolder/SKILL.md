@@ -180,6 +180,8 @@ npx nx g @nx/angular:library \
 
 > **Runner e gerenciador vêm do perfil.** O runner de testes (`--unitTestRunner=jest` nos exemplos, nos geradores que o aceitam) e o prefixo do gerenciador (`npx` ou `pnpm`, conforme o bloco) são os do exemplo: use o runner do tipo de projeto ("Runner de testes por tipo de projeto") e o gerenciador de pacotes (`pnpm nx g ...`, `yarn nx g ...`) registrados em `.agent/System/project_profile.md` §2. Sem registro, infira do `nx.json` (`generators`) e do lockfile e declare a suposição.
 
+**Delete the default component:** `@nx/angular:library` also creates a component in `libs/[entity]/data-access/src/lib/[entity]-data-access/` (`.ts`, `.html`, `.css`, `.spec.ts`) and its `export` line in `libs/[entity]/data-access/src/index.ts`. Data-access has no component: delete the four files and that `export` line (deleting only the files leaves a broken export).
+
 **Create files:**
 
 ```typescript
