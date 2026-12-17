@@ -476,7 +476,7 @@ npx nx g @nx/angular:library --directory=libs/[escopo]/feature-[name] --name=[es
 
 > **Runner e gerenciador vêm do perfil.** O runner de testes (`--unitTestRunner=jest` nos exemplos, nos geradores que o aceitam) e o prefixo do gerenciador (`npx` ou `pnpm`, conforme o bloco) são os do exemplo: use o runner do tipo de projeto ("Runner de testes por tipo de projeto") e o gerenciador de pacotes (`pnpm nx g ...`, `yarn nx g ...`) registrados em `.agent/System/project_profile.md` §2. Sem registro, infira do `nx.json` (`generators`) e do lockfile e declare a suposição.
 
-O nome não é posicional (`nx g @nx/angular:library feature-x --directory=...` falha com "Schema does not support positional arguments"); use `--directory` e `--name`. `--importPath` define o alias do `tsconfig.base.json` (formato na nota abaixo). Acrescente `--dry-run` para ver o que será criado.
+O nome não é posicional (`nx g @nx/angular:library feature-x --directory=...` falha com "Schema does not support positional arguments"); use `--directory` e `--name`. `--importPath` define o alias do `tsconfig.base.json` (formato na nota acima). Acrescente `--dry-run` para ver o que será criado.
 
 - [ ] Adicionar tags: `scope:[escopo]`, `type:feature`
 - [ ] Criar facade local se necessário

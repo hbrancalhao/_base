@@ -784,8 +784,6 @@ Cada lib deve ter tags em seu `project.json`:
 
 ## 8. Checklist para Criar Nova Lib
 
-O prefixo `@[projeto]` é marcador: copie o prefixo dos aliases do `tsconfig.base.json` do projeto.
-
 ### 8.1 Nova Feature
 
 ```bash
