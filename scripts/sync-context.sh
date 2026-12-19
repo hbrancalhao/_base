@@ -245,6 +245,7 @@ sync_file() {
             ".codex/*"
             ".agent/skills/*"
             ".claudeignore"
+            ".graphifyignore"
             "CLAUDE.md"
             "AGENTS.md"
             "MODELS.md"
@@ -352,6 +353,7 @@ fi
 # Sync each context component
 print_section "Syncing root files"
 [[ -f "$BASE_DIR/.claudeignore" ]] && sync_file "$BASE_DIR/.claudeignore"
+[[ -f "$BASE_DIR/.graphifyignore" ]] && sync_file "$BASE_DIR/.graphifyignore"
 [[ -f "$BASE_DIR/.mcp.json" ]] && sync_file "$BASE_DIR/.mcp.json"
 [[ -f "$BASE_DIR/CLAUDE.md" ]] && sync_file "$BASE_DIR/CLAUDE.md"
 

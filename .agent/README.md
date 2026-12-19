@@ -57,6 +57,7 @@ stack:
 | Project Profile (`.agent/System/project_profile.md`) | Everything that varies per project (branches, environments, migrations, mobile, locks). Each repository keeps its own, copied from the model [project_profile.template.md](./System/project_profile.template.md) |
 | [Model Hierarchy](./System/model_hierarchy.md) | Model-per-role policy for agents/teams (fable/opus/sonnet/haiku) |
 | [Bot Models](./System/bots/models.md) | Model, effort and advisor of each Orca bot session; how to apply and verify |
+| [Token Efficiency](./System/token_efficiency.md) | RTK (saída de comandos), Graphify (grafo de código), menor mudança completa, contexto sempre carregado |
 | [TypeScript Clean Code](./System/typescript_clean_code.md) | Naming, functions, comments policy |
 | [Nx Architecture Rules](./System/nx_architecture_rules.md) | Lib dependencies & boundaries |
 | [Libs Architecture](./System/libs_architecture_pattern.md) | Scope/Lib structure |

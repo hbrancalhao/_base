@@ -16,6 +16,7 @@ Technical documentation for AI agents and developers.
 | [base_rules.md](./base_rules.md) | Fundamental coding rules | P0 |
 | [libs_architecture_pattern.md](./libs_architecture_pattern.md) | Nx lib structure (Scope/Lib) | P0 |
 | [nx_architecture_rules.md](./nx_architecture_rules.md) | Module boundaries & tags | P0 |
+| [token_efficiency.md](./token_efficiency.md) | RTK, Graphify, menor mudança completa, contexto carregado | P0 |
 | [typescript_clean_code.md](./typescript_clean_code.md) | Naming, functions, comments | P0 |
 | [interface-dto-architecture.md](./interface-dto-architecture.md) | DTO conventions | P0 |
 | [barrel_best_practices.md](./barrel_best_practices.md) | Import/export rules | P0 |
