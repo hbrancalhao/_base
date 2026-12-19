@@ -4,14 +4,14 @@ Scripts para gerenciar a estrutura de contextos de IA.
 
 **Scripts disponíveis**:
 
-| Script               | Propósito                                                                                           |
-| -------------------- | --------------------------------------------------------------------------------------------------- |
-| `propagar-docs.mjs`  | **Atualiza a documentação (`.agent/`) dos projetos** sem apagar o que é do projeto (roda do \_base) |
-| `setup.sh --update`  | Atualiza projeto existente com a base (roda de dentro do alvo)                                      |
-| `sync-context.sh`    | Sincroniza estrutura completa para um alvo (roda do \_base)                                         |
-| `init-context.sh`    | Inicializa estrutura em projeto novo (baixa do GitHub)                                              |
+| Script                 | Propósito                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `propagar-docs.mjs`    | **Atualiza a documentação (`.agent/`) dos projetos** sem apagar o que é do projeto (roda do \_base)                                         |
+| `setup.sh --update`    | Atualiza projeto existente com a base (roda de dentro do alvo)                                                                              |
+| `sync-context.sh`      | Sincroniza estrutura completa para um alvo (roda do \_base)                                                                                 |
+| `init-context.sh`      | Inicializa estrutura em projeto novo (baixa do GitHub)                                                                                      |
 | `setup-token-tools.sh` | Instala RTK (hook global) e Graphify na máquina; `--graph` gera o grafo de código do projeto atual. Ver `.agent/System/token_efficiency.md` |
-| `update-ai-guard.sh` | Aplica APENAS AI-Guard (performance + segurança + arquitetura)                                      |
+| `update-ai-guard.sh`   | Aplica APENAS AI-Guard (performance + segurança + arquitetura)                                                                              |
 
 ## Documentação: use `propagar-docs.mjs`
 
