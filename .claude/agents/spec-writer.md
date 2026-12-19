@@ -5,7 +5,7 @@ description: >
   prose and produces precise, actionable instructions for implementation agents.
   Triggered by /spec command after PRDs are approved.
 tools: Read, Write, Edit, Glob, Grep
-model: sonnet
+model: opus
 permissionMode: acceptEdits
 maxTurns: 15
 memory: project

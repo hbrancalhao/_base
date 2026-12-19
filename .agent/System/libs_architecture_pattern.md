@@ -198,9 +198,9 @@ libs/admin/feature-users/
 ```
 libs/user/data-access/
 ├── src/lib/
-│   ├── facades/
+│   ├── application/
 │   │   └── user.facade.ts           # State management com signals
-│   ├── repositories/
+│   ├── infrastructure/
 │   │   └── user.repository.ts       # Abstração HTTP
 │   ├── services/
 │   │   └── user-validation.service.ts
@@ -533,7 +533,7 @@ npx nx g @nx/angular:library --directory=libs/shared/ui-[name] --name=shared-ui-
 import { UserFacade } from '@project/user/data-access';
 
 // ✅ Data-access importando as interfaces do domain (o frontend não importa DTO com class-validator)
-// libs/user/data-access/src/lib/facades/user.facade.ts
+// libs/user/data-access/src/lib/application/user.facade.ts
 import { IUser, ICreateUser } from '@project/user/domain';
 
 // ✅ Feature importando UI

@@ -18,4 +18,5 @@
 | Design / UI (tokens, anti-slop) | `DESIGN.md` (raiz) |
 | DTO/Interface | `.agent/System/interface-dto-architecture.md` |
 | Barrel exports | `.agent/System/barrel_best_practices.md` |
+| Economia de tokens (RTK, Graphify, menor mudança) | `.agent/System/token_efficiency.md` |
 | Commits | `.agent/SOPs/git_commit_instructions.md` |

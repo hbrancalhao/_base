@@ -158,7 +158,7 @@ if [[ "$DRY_RUN" == false && ($CREATED -gt 0 || $UPDATED -gt 0) ]]; then
 
 ${BOLD}Próximos passos:${NC}
 
-  1. Atualize a tabela Agent Categories em ${BOLD}CLAUDE.md${NC} (e .claude/CLAUDE.md):
+  1. Atualize a tabela Agent Categories em ${BOLD}.claude/CLAUDE.md${NC} (e .ruler/RULES.md):
      - Adicione linha ${CYAN}AI-Guard${NC} com @performance-auditor, @security-auditor,
        @architecture-reviewer.
 
@@ -175,7 +175,7 @@ ${BOLD}Próximos passos:${NC}
 
   5. Commit:
      git add .claude/skills .claude/agents .claude/commands/audit-report.md \\
-             .agent/Agents/quality CLAUDE.md .claude/CLAUDE.md
+             .agent/Agents/quality .claude/CLAUDE.md .ruler/RULES.md
      git commit -m 'feat(ai-guard): add performance/security/architecture auditors'
 
 EOF

@@ -32,7 +32,8 @@ Prompts/
 ├── 01_two_way_interaction/         ← Conversacional, iterativo
 ├── 02_code_review/                 ← Entender + revisar
 ├── 03_design_prototypes/           ← Screenshot → código
-└── 04_reports_research/            ← Investigar + documentar
+├── 04_reports_research/            ← Investigar + documentar
+└── 05_canvas_landing/              ← Homepage com cena em canvas: contexto × cena (18 setores)
 ```
 
 ---
@@ -77,6 +78,13 @@ Prompts/
 | [adr-document](./04_reports_research/adr-document.md) | Registrar decisão arquitetural |
 | [learning-path](./04_reports_research/learning-path.md) | Roadmap de onboarding |
 
+### 🏙️ Canvas & Landing
+
+| Prompt | Quando |
+|--------|--------|
+| [README](./05_canvas_landing/README.md) | Entender o método, escolher entre as 18 cenas |
+| [01_prompt_mestre](./05_canvas_landing/01_prompt_mestre.md) | Gerar homepage animada e interativa trocando só a ficha de contexto |
+
 ---
 
 ## Como Usar
@@ -104,7 +112,7 @@ Prompts marcados com "sub-agentes paralelos" já trazem a divisão. O coordenado
 ## Criar Novo Prompt
 
 1. Copie `_meta/TEMPLATE_prompt.md`
-2. Coloque na categoria correta (1-4)
+2. Coloque na categoria correta (1-5)
 3. Atualize a tabela neste README
 4. Use **referências leves** (`@.agent/System/...`) em vez de copiar conteúdo
 
