@@ -32,14 +32,15 @@ stack:
 ├── Tasks/             ← PRDs, DEV_PRDs, Specs & templates
 │   ├── TEMPLATE_dev_prd.md
 │   └── TEMPLATE_spec.md
-├── Prompts/           ← Biblioteca de prompts versionados (4 categorias)
+├── Prompts/           ← Biblioteca de prompts versionados (5 categorias)
 │   ├── README.md      ← Índice completo
 │   ├── _context/      ← Blocos reutilizáveis (just-in-time)
 │   ├── _meta/         ← Princípios de context engineering + template
 │   ├── 01_two_way_interaction/
 │   ├── 02_code_review/       ← inclui explain-html ⭐
 │   ├── 03_design_prototypes/
-│   └── 04_reports_research/
+│   ├── 04_reports_research/
+│   └── 05_canvas_landing/    ← homepage com cena em canvas (18 cenas, 18 setores)
 ├── Plans/             ← Outputs persistentes (ADRs, reports, learning)
 └── SOPs/              ← Standard procedures
     └── orchestration_workflow.md
@@ -55,6 +56,8 @@ stack:
 |----------|---------|
 | Project Profile (`.agent/System/project_profile.md`) | Everything that varies per project (branches, environments, migrations, mobile, locks). Each repository keeps its own, copied from the model [project_profile.template.md](./System/project_profile.template.md) |
 | [Model Hierarchy](./System/model_hierarchy.md) | Model-per-role policy for agents/teams (fable/opus/sonnet/haiku) |
+| [Bot Models](./System/bots/models.md) | Model, effort and advisor of each Orca bot session; how to apply and verify |
+| [Token Efficiency](./System/token_efficiency.md) | RTK (saída de comandos), Graphify (grafo de código), menor mudança completa, contexto sempre carregado |
 | [TypeScript Clean Code](./System/typescript_clean_code.md) | Naming, functions, comments policy |
 | [Nx Architecture Rules](./System/nx_architecture_rules.md) | Lib dependencies & boundaries |
 | [Libs Architecture](./System/libs_architecture_pattern.md) | Scope/Lib structure |

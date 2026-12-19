@@ -140,3 +140,9 @@ Conforme os modelos melhoram, **reduza** engenharia prescritiva e dê mais auton
 3. **Sub-agentes paralelos** estão no template `02_code_review/audit-architecture.md` e em `01_two_way_interaction/debug-pair-complex.md`
 4. **Compaction** é responsabilidade do harness; templates de tarefas longas alertam quando se aproximar do limite
 5. **Output enxuto** — `output_format.md` proíbe filler
+
+---
+
+## Aplicação na máquina e nos projetos
+
+Ferramentas e regras concretas (RTK para saída de comandos, Graphify para navegação por grafo, menor mudança completa para a saída do agente, deduplicação do contexto sempre carregado): [token_efficiency.md](../../System/token_efficiency.md).

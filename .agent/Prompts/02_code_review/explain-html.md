@@ -33,7 +33,7 @@ A IA gera **um único `.html`** que abre direto no browser — útil para handof
 |----------|-----------|
 | `[TOPICO]` | O que explicar (ex: "facade pattern no projeto", "fluxo de autenticação", "lib `@payment/data-access`") |
 | `[NIVEL]` | `iniciante` / `intermediario` / `avancado` (define profundidade e jargão) |
-| `[ARQUIVOS]` | (opcional) lista de arquivos referenciados, ex: `libs/auth/data-access/src/lib/facades/auth.facade.ts:42-89` |
+| `[ARQUIVOS]` | (opcional) lista de arquivos referenciados, ex: `libs/auth/data-access/src/lib/application/auth.facade.ts:42-89` |
 | `[FOCO]` | (opcional) ângulo específico: `seguranca`, `performance`, `arquitetura`, `onboarding`, `bug-investigation` |
 
 ---
@@ -197,7 +197,7 @@ FOCO: onboarding
 ```
 TOPICO: "como o AuthFacade gerencia refresh token"
 NIVEL: intermediario
-ARQUIVOS: libs/auth/data-access/src/lib/facades/auth.facade.ts:42-189
+ARQUIVOS: libs/auth/data-access/src/lib/application/auth.facade.ts:42-189
 FOCO: seguranca
 ```
 → HTML com fluxo SVG do refresh, antes/depois (se houver mudança), armadilhas (race conditions em refresh paralelo).

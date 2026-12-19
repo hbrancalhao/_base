@@ -17,6 +17,8 @@ O que muda de projeto para projeto (repositório, branches, ambientes, janelas, 
 | `triagem` | Classifica, deduplica e prepara issues com critério de aceite verificável. | 10 |
 | `workspace-cleanup` | Aponta workspaces concluídas ou abandonadas e remove só as escolhidas pelo dono. | 8 |
 
+Modelo, effort e advisor da sessão de cada bot: [`models.md`](./models.md).
+
 ## Manutenção
 
 - O catálogo das skills compartilhadas é [`bot-skills/`](../../../bot-skills/CATALOGO.md), com a distribuição em `distribution.json`. Skill usada por um só bot pode existir apenas na pasta dele.
