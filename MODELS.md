@@ -241,12 +241,54 @@ Todos têm 1M de contexto e 128K de saída.
 | `performance-auditor` | 🧠 T2 | `opus` | `xhigh` | N+1, race conditions, memory leaks | Detecção depende de rastrear caminhos, não de ler um arquivo |
 | `security-auditor` | 🧠 T2 | `opus` | `xhigh` | SAST, secret scan, SCA, pinagem | Falso-negativo é caro; effort alto = mais cobertura |
 | `implementer` | ⚙️ T3 | `sonnet` | `high` | Implementa UMA spec end-to-end (teammate) | Segue spec já decidida; sonnet entrega no orçamento certo |
-| `spec-writer` | ⚙️ T3 | `sonnet` | `high` | Converte PRD aprovada em spec executável | Conversão dirigida por PRD aprovada — execução, não decisão |
+| `spec-writer` | 🧠 T2 | `opus` | `high` | Converte PRD aprovada em spec executável | A spec decide o que o executor faz: erro aqui vira retrabalho barato só na aparência (decisão do dono, 2026-12-18) |
 | `qa-runner` | 🔧 T4 | `haiku` | — | Roda lint/test/build e reporta — nunca corrige | Roda comando e extrai falha — zero julgamento |
 
 Spawne pelo `subagent_type` e use o frontmatter por padrão. Passe `model` explicitamente
 para a contingência da [cota semanal do Fable](#22-cota-semanal-do-fable-no-planejamento)
 ou para downgrade consciente em sub-tarefa mecânica.
+
+### 6.1 Mão de obra no Antigravity (worker Orca)
+
+Decisão do dono, 2026-12-18. Quando o executor roda como **worker Orca** (sessão própria em
+worktree, e não como subagente dentro da sessão), ele inicia no Antigravity com Gemini 4, para
+poupar a cota da Anthropic. Subagentes nativos dentro de uma sessão Claude seguem a tabela §6/§7.
+
+**O Antigravity só faz o braçal.** Jamais roda plano, spec, debugger, investigação ou gate.
+Nunca `--agent antigravity` com `--model claude-*`: Claude dentro do Antigravity consome a cota
+rápido demais. Plano e orquestração ficam em Fable, a spec em Opus `high`, a investigação e a
+as exceções de alto risco abaixo em Opus e o gate em Opus `xhigh`.
+
+| Trabalho (depois da spec) | Agente equivalente | Worker Orca |
+|---|---|---|
+| Mecânico: scaffold, docs, imports, config pontual, bump | `domain-scaffolder`, `docs-writer`, `import-fixer` | `--agent antigravity --model gemini-4-neon-low` |
+| Simples: 1 lib, causa conhecida, spec óbvia | `coder`, `test-writer`, `implementer` | `--agent antigravity --model gemini-4-neon-medium` |
+| Médio: 2–3 libs, teste novo, e2e, migração mecânica | `implementer`, `e2e-tester`, `migration-assistant` | `--agent antigravity --model gemini-4-neon-high` |
+| Investigação de causa | `bug-investigator` | Claude, `opus` `high` (`xhigh` após falha) |
+| Alta com spec executável do Opus (arquivos, ações, aceite, gate) | `implementer` | `--agent antigravity --model gemini-4-neon-high` + gate `code-reviewer` Opus `xhigh` |
+| Exceções: decisão aberta, P0/hotfix em produção, segredo, pagamento real, migration destrutiva sobre dado de produção, falha em `neon-high` e `carbon-high` | `implementer` | Claude, `opus` `xhigh` + gate `code-reviewer` |
+
+**Classifique pela spec, não pela feature** (dono, 2026-12-18). A complexidade da feature fica
+na spec do Opus; executá-la é braçal. Testes, docs e e2e da mesma spec vão ao Antigravity mesmo
+quando o implementer fica em Claude.
+
+O effort vai no id do modelo (`agy models`). Se o `worker-start` recusar `--effort` com
+`antigravity`, omita-o.
+
+**Por que Neon e não Hydrogen.** No Terminal-Bench 4.1 da Vals (mesmo harness para todos,
+dez/2026), o Neon fez 63,6% a $6,42 por teste, empatado com o Claude Sonnet 5.5 (63,6% a $10,75).
+O Hydrogen fez 53,5% a $7,56: pontua menos e custa mais por tarefa que o Neon, apesar do preço de
+lista ser metade, porque gasta mais tokens. Hydrogen fica fora até um teste no nosso fluxo provar
+o contrário. Ressalvas: o harness muda muito o resultado e o Antigravity não publica a cota do
+plano (janela de 5 h com teto semanal). Meça com `/usage` e `/credits`.
+
+**Escalada no Antigravity:** trabalho devolvido ruim duas vezes sobe `neon-low` → `neon-medium`
+→ `neon-high` → `gemini-4-carbon-high`. Se ainda falhar, ou se o trabalho exigir decisão, sai do
+Antigravity para Claude. Registre o motivo.
+
+**O Antigravity não executa os hooks do Claude Code nem lê `.claude/skills`.** A spec do worker
+manda ler `AGENTS.md` e `.agent`, repete a proibição de `--no-verify` e copia as regras do repo
+que importam. Os hooks do Git continuam valendo.
 
 ---
 
@@ -299,7 +341,7 @@ O conteúdo (checklist, comandos, formato de output) mora na `SKILL.md`; o agent
 |---|---|---|---|
 | `/plan` | `bug-investigator` ou `enhancement-analyst` → `prd-writer` | T2 xhigh → T1 high | humano aprova a PRD |
 | `/orchestrate` | lead (Opus) → analistas em paralelo → `prd-writer` | T1 → T2 → T1 | humano aprova as PRDs |
-| `/spec` | `spec-writer` | T3 high | lead revisa cada spec |
+| `/spec` | `spec-writer` | T2 opus high | lead revisa cada spec |
 | `/task` | `implementer` → `qa-runner` (sempre) → revisão do lead (diff ≤ ~300 linhas em `origin/[base]...HEAD`) ou `code-reviewer` (diff maior) | T3 → T4 → T1 (lead) ou T1 xhigh | review do diff |
 | `/task-team` | `implementer` × N (worktree) → `qa-runner` → `code-reviewer` | T3 → T4 → T1 | integração do sprint |
 | `/review` | `code-reviewer` | T1 xhigh | — |
@@ -336,6 +378,7 @@ Sem rota fixa (rodam no lead ou delegam conforme o caso): `/pr`, `/update_docs`.
 2. Só então **sobe um tier** de model, reenviando a tarefa com o histórico do erro anexado.
 3. Nunca escale silenciosamente: registre o motivo na task (`TaskUpdate`) ou no resumo.
 4. Nunca comece um tier acima "por garantia" — o gate no tier superior existe para isso.
+5. Worker no Antigravity escala pela trilha do §6.1 (Neon → Carbon → Claude).
 
 ## 10. Contrato de spawn
 

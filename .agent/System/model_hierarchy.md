@@ -12,7 +12,9 @@
 | 1 | `fable` | `high` | Planejar + sintetizar | `orchestrator`, `prd-writer` |
 | 1-gate | `opus` | `xhigh` | Aprovar (gate final) | `code-reviewer` |
 | 2 | `opus` | `xhigh` | Raciocínio profundo / adversarial | `bug-investigator`, `enhancement-analyst`, `pentester`, auditores AI-Guard |
-| 3 | `sonnet` | `high` | Execução do que já foi decidido | `implementer`, `spec-writer` |
+| 2 | `opus` | `high` | Escrever a spec (decisão) | `spec-writer` |
+| 3 | `sonnet` | `high` | Execução do que já foi decidido (subagente na sessão) | `implementer`, `coder`, `test-writer` |
+| 3-ag | `gemini-4-neon-*` no Antigravity | no id (`low`/`medium`/`high`) | Mão de obra como worker Orca, depois da spec | ver [MODELS.md §6.1](../../MODELS.md#61-mão-de-obra-no-antigravity-worker-orca) |
 | 4 | `haiku` | — (não declarado) | Braçal mecânico | `qa-runner`, skills de toolchain/git/scaffold |
 
 IDs completos (SDK/CI): `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`.
@@ -31,11 +33,14 @@ DECIDE na sessão lead?                        → opus + high (advisor fable)
 PLANEJA ou SINTETIZA coleta de subagentes?    → fable + high
 APROVA qualidade no gate final?               → opus + xhigh
 Exige INVESTIGAÇÃO profunda / adversarial?    → opus  + xhigh
-EXECUTA instrução já decidida (spec/padrão)?  → sonnet + high
+ESCREVE a spec?                               → opus + high
+EXECUTA spec como worker Orca (braçal)?       → antigravity + gemini-4-neon-<low|medium|high>
+EXECUTA instrução já decidida (subagente)?    → sonnet + high
 É MECÂNICO (rodar, formatar, contar)?         → haiku (sem effort declarado)
 ```
 
-Na dúvida, o tier mais barato + gate no tier acima.
+Na dúvida, o tier mais barato + gate no tier acima. O Antigravity nunca planeja, especifica,
+investiga nem aprova, e nunca roda `claude-*`.
 
 O Haiku 5.5 aceita os cinco níveis de effort; o padrão do modelo é `medium`, mas neste repo vale o
 `effortLevel: high` do projeto. Recomendação oficial: `medium` na maior parte, `low` para volume
