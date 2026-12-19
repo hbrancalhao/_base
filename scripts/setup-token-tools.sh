@@ -80,9 +80,15 @@ configure_rtk() {
   tune_rtk_config
   copy_wrapper
   for dir in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" "$HOME/.claude"; do install_guarded_hook "$dir"; done
-  command -v codex >/dev/null && run "rtk init -g --codex </dev/null" \
-    && echo "Codex: o RTK age por instrução (RTK.md); confie no hook em /hooks. O wrapper não se aplica ao Codex."
+  command -v codex >/dev/null && run "rtk init -g --codex </dev/null" && drop_codex_hook
   return 0
+}
+
+drop_codex_hook() {
+  local hooks="$HOME/.codex/hooks.json"
+  [[ -f "$hooks" ]] || return 0
+  run "jq '.hooks.PreToolUse |= (map(.hooks |= map(select(.command != \"rtk hook codex\"))) | map(select(.hooks | length > 0)))' '$hooks' > '$hooks.tmp' && mv '$hooks.tmp' '$hooks'"
+  echo "Codex: o RTK age por instrução (~/.codex/RTK.md). O hook 'rtk hook codex' não reescreve e foi removido."
 }
 
 install_graphify() {
