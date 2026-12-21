@@ -16,7 +16,7 @@ STAGED_TS=$(git diff --cached --name-only --diff-filter=ACMR -- '*.ts' '*.tsx' 2
 WARNING=""
 if [[ -n "$STAGED_TS" ]]; then
   ANY_COUNT=$(echo "$STAGED_TS" | xargs grep -l ': any' 2>/dev/null | wc -l | tr -d ' ')
-  [[ "$ANY_COUNT" -gt 0 ]] && WARNING="$ANY_COUNT arquivo(s) staged contêm ': any'. /type-audit lista os casos."
+  [[ "$ANY_COUNT" -gt 0 ]] && WARNING="$ANY_COUNT arquivo(s) staged contêm ': any'."
   if echo "$STAGED_TS" | xargs grep -l "throw new Error('TODO')" >/dev/null 2>&1; then
     echo "Commit bloqueado: há throw new Error('TODO') em arquivos staged." >&2
     exit 2

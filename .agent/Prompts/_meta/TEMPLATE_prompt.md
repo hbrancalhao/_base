@@ -62,7 +62,7 @@ Estrutura sugerida para o texto do prompt (dentro do bloco abaixo):
 
 | Sub-agente | Tarefa | Retorno (max ~1500 tokens) |
 |------------|--------|----------------------------|
-| explorer | mapear arquivos relevantes | lista de paths + 1 linha cada |
+| Explore | mapear arquivos relevantes | lista de paths + 1 linha cada |
 | debugger | causa raiz | hipótese + evidência |
 
 ---

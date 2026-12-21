@@ -1,5 +1,5 @@
 name = "architecture-reviewer"
-description = "Arquiteto sênior que revisa decisões arquiteturais introduzidas por IA em Angular/NestJS/Nx. Valida tradeoffs documentados, confiabilidade (testes de falha) e contingências (disaster recovery). Acionado em relatórios completos ou via `@architecture-reviewer`."
+description = "Arquiteto sênior que revisa decisões arquiteturais introduzidas por IA em Angular/NestJS/Nx. Valida tradeoffs documentados, confiabilidade (testes de falha) e contingências (disaster recovery). Acionado via `@architecture-reviewer`."
 model = "gpt-6-sol"
 model_reasoning_effort = "xhigh"
 sandbox_mode = "read-only"

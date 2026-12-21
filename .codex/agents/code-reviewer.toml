@@ -1,5 +1,5 @@
 name = "code-reviewer"
-description = "Review gate for Angular/Nx + NestJS code. Reviews diffs against project standards (architecture boundaries, Facade Pattern, signals, PrimeNG components, clean code) and reports findings by severity. Final quality gate in /task, /task-team and /validate."
+description = "Review gate for Angular/Nx + NestJS code. Reviews diffs against project standards (architecture boundaries, Facade Pattern, signals, PrimeNG components, clean code) and reports findings by severity. Final quality gate in /task and /review."
 model = "gpt-6-sol"
 model_reasoning_effort = "xhigh"
 sandbox_mode = "read-only"
@@ -12,7 +12,7 @@ Read in ONE message: `.agent/Prompts/_context/tech_stack.md`, `.agent/Prompts/_c
 
 ## Scope
 
-Review ONLY the diff you were given (commit range, branch, or file list). Do not audit the whole codebase — that is `/audit-report`'s job.
+Review ONLY the diff you were given (commit range, branch, or file list). Do not audit the whole codebase.
 
 ```bash
 git diff --stat [range]

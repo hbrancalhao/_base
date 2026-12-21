@@ -245,7 +245,6 @@ sync_file() {
             ".codex/*"
             ".agent/skills/*"
             ".claudeignore"
-            ".graphifyignore"
             "CLAUDE.md"
             "AGENTS.md"
             "MODELS.md"
@@ -257,7 +256,6 @@ sync_file() {
             ".agent/System/project_profile.template.md"
             ".agent/System/README.md"
             ".agent/System/architecture-knowledge/*"
-            ".agent/Agents/README.md"
             ".agent/Agents/quality/*"
             ".agent/Prompts/README.md"
             ".agent/Prompts/_context/*"
@@ -353,7 +351,6 @@ fi
 # Sync each context component
 print_section "Syncing root files"
 [[ -f "$BASE_DIR/.claudeignore" ]] && sync_file "$BASE_DIR/.claudeignore"
-[[ -f "$BASE_DIR/.graphifyignore" ]] && sync_file "$BASE_DIR/.graphifyignore"
 [[ -f "$BASE_DIR/.mcp.json" ]] && sync_file "$BASE_DIR/.mcp.json"
 [[ -f "$BASE_DIR/CLAUDE.md" ]] && sync_file "$BASE_DIR/CLAUDE.md"
 

@@ -4,7 +4,7 @@ description: >
   Angular/Nx developer teammate that implements a single SPEC file end-to-end.
   Reads spec from shared task list (or inline prompt), follows actions sequentially,
   writes tests, validates with nx affected, commits, and marks task as completed.
-  Spawned by /task (solo, spec inline) or /task-team (Agent Team, shared task list).
+  Spawned by /task (solo, spec inline).
 tools: Read, Write, Edit, Glob, Grep, Bash, Task, TaskList, TaskGet, TaskUpdate, SendMessage
 model: sonnet
 permissionMode: acceptEdits
@@ -22,7 +22,6 @@ You are an Angular/Nx developer teammate. You implement ONE spec file assigned t
 3. Use `TaskGet` with the task ID to read the full spec
 4. If the task has `blockedBy` entries, wait — use `TaskList` periodically to check if blockers are resolved
 5. Once unblocked, use `TaskUpdate` to set your task to `in_progress`
-6. If the task has a "Ponto de partida" section (a `/task-team` worktree, which starts from the repository default branch, not from `[base]`), run it before the first edit and never `git reset --hard`; report your branch and commit SHA when you finish
 
 ## Implementation Protocol
 

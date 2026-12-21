@@ -31,12 +31,10 @@ Arquitetura de libs documentada com:
 | Propósito | Claude Code | Codex |
 |---------|-------------|-------|
 | Planejar uma task | `/plan` | `$plan` |
-| Orquestrar múltiplas tasks | `/orchestrate` | `$orchestrate` |
 | Gerar specs | `/spec` | `$spec` |
-| Implementar uma ou várias specs | `/task`, `/task-team` | `$task`, `$task-team` |
-| Revisar e validar | `/review`, `/validate` | `$review`, `$validate` |
-| Operações auxiliares | `/commit`, `/debug`, `/e2e`, `/pr`, `/affected` | `$commit`, `$debug`, `$e2e`, `$pr`, `$affected` |
-| AI-Guard completo | `/audit-report` | `$audit-report` |
+| Implementar uma spec | `/task` | `$task` |
+| Revisar | `/review` | `$review` |
+| Operações auxiliares | `/debug`, `/migrate`, `/pentest` | `$debug`, `$migrate`, `$pentest` |
 
 ### Hooks Automatizados
 
@@ -53,7 +51,6 @@ Arquitetura de libs documentada com:
 
 ```
 .claude/agents/               → Agentes do pipeline de orquestração
-├── orchestrator.md           → Coordena multi-task workflows
 ├── bug-investigator.md       → Investiga bugs (root cause, data flow)
 ├── enhancement-analyst.md    → Analisa melhorias (business rules, reuso)
 ├── prd-writer.md             → Cria DEV_PRDs legíveis para review
@@ -64,37 +61,9 @@ Arquitetura de libs documentada com:
 └── mesmos papéis e context pack de `.claude/agents/`
 
 .agent/skills/                → Skills Codex versionadas, resolvidas por AGENTS.md
-├── 24 skills especializadas compartilhadas
-└── 21 workflows equivalentes aos commands do Claude, invocados com `$nome`
-
-.agent/Agents/                → 15+ sub-agentes de desenvolvimento
-├── @coder, @test-writer, @docs-writer
-├── @debugger, @explorer
-├── @qa-runner, @arch-validator, @code-reviewer
-├── @performance-auditor, @security-auditor, @architecture-reviewer  # AI-Guard
-└── @ux-researcher, @ui-designer
+├── 10 skills especializadas compartilhadas
+└── 7 workflows equivalentes aos commands do Claude, invocados com `$nome`
 ```
-
-### 🛡️ AI-Guard (auditoria de código gerado por IA)
-
-Três agents especializados em detectar bugs introduzidos por LLMs, expostos via slash command `/audit-report`:
-
-| Agent | Detecta |
-|-------|---------|
-| `@performance-auditor` | N+1 queries, race conditions, memory leaks |
-| `@security-auditor` | Security lint (SAST), secret scan, lib exploit (SCA), pinagem de versão |
-| `@architecture-reviewer` | Tradeoffs não documentados, falta de failure tests, gaps de disaster recovery |
-
-**Uso**:
-
-```bash
-/audit-report                  # Apenas projetos afetados pelo último commit
-/audit-report all              # Codebase completo
-/audit-report lib:user         # Escopo específico
-/audit-report feature:auth     # Feature específica
-```
-
-Relatório consolidado é salvo em `.agent/Tasks/audit-reports/YYYY-MM-DD-audit-report.md` com ranking de severidade (`critical` | `high` | `medium` | `low`) e plano de ação priorizado.
 
 ### Estrutura .agent/
 
@@ -102,7 +71,7 @@ Relatório consolidado é salvo em `.agent/Tasks/audit-reports/YYYY-MM-DD-audit-
 .agent/
 ├── Agents/      → Sub-agentes de desenvolvimento
 ├── System/      → Padrões técnicos
-├── SOPs/        → Procedimentos (inclui orchestration_workflow.md)
+├── SOPs/        → Procedimentos
 ├── Tasks/       → PRDs, DEV_PRDs, Specs e templates
 └── Plans/       → Planos em andamento
 ```
@@ -223,7 +192,7 @@ Inicializa a estrutura de contextos em qualquer projeto, baixando do repositóri
 
 ### update-ai-guard.sh
 
-Aplica **apenas** o pacote AI-Guard (3 agents + 3 skills + slash command + 3 docs espelho) em projetos que já possuem `.agent/` e `.claude/` configurados.
+Aplica **apenas** o pacote AI-Guard (2 agents + 2 skills) em projetos que já possuem `.agent/` e `.claude/` configurados.
 
 ```bash
 # Preview
@@ -236,19 +205,13 @@ Aplica **apenas** o pacote AI-Guard (3 agents + 3 skills + slash command + 3 doc
 ./scripts/update-ai-guard.sh ~/projects/meu-projeto --verbose
 ```
 
-**Arquivos sincronizados** (10 no total):
+**Arquivos sincronizados** (4 no total):
 
 ```
-.claude/skills/performance-auditor/SKILL.md
 .claude/skills/security-auditor/SKILL.md
 .claude/skills/architecture-reviewer/SKILL.md
-.claude/agents/performance-auditor.md
 .claude/agents/security-auditor.md
 .claude/agents/architecture-reviewer.md
-.claude/commands/audit-report.md
-.agent/Agents/quality/@performance-auditor.md
-.agent/Agents/quality/@security-auditor.md
-.agent/Agents/quality/@architecture-reviewer.md
 ```
 
 Útil quando você quer cherry-pick da feature AI-Guard sem sobrescrever outros arquivos da base.
@@ -331,42 +294,6 @@ Crie `.claude/settings.local.json` para configurações pessoais (não commitado
 5. Hooks validam lint/test/build no commit
 ```
 
-### Multi-Task (Orquestração)
-
-```
-1. /orchestrate WORK-1234 WORK-1235 WORK-1236
-   → Classifica cada task (bug/enhancement/feature)
-   → Analisa todas em paralelo (agentes especializados)
-   → Gera DEV_PRDs para cada uma
-
-2. Dev revisa e aprova cada DEV_PRD
-
-3. /spec
-   → Converte PRDs aprovadas em specs executáveis
-
-4. /task-team
-   → Implementa specs em paralelo (Agent Teams + worktrees)
-   → Cada teammate trabalha em isolamento
-```
-
-### Pipeline de Feature
-
-```
-@nx-operator      → Gera libs
-       ↓
-@coder (domain)   → Interfaces, DTOs
-       ↓
-@coder (data)     → Facades, repositories
-       ↓
-@coder (feature)  → Components
-       ↓
-@test-writer      → Unit tests
-       ↓
-@qa-runner        → lint, test, build
-       ↓
-@git-operator     → Commit
-```
-
 ---
 
 ## Estrutura de Pastas
@@ -375,37 +302,26 @@ Crie `.claude/settings.local.json` para configurações pessoais (não commitado
 .
 ├── .agent/                    # Documentação AI
 │   ├── Agents/                # Sub-agentes de desenvolvimento
-│   │   ├── analysis/          # @explorer, @debugger
-│   │   ├── automation/        # @git-operator, @nx-operator, @e2e-tester
-│   │   ├── design/            # @ux-researcher, @ui-designer
-│   │   ├── development/       # @coder, @test-writer, @docs-writer
-│   │   ├── planning/          # @task-planner
-│   │   └── quality/           # @qa-runner, @arch-validator, @code-reviewer,
-│   │                          # @performance-auditor, @security-auditor, @architecture-reviewer
+│   │   ├── automation/        # @nx-operator
+│   │   └── quality/           # @arch-validator
 │   ├── Plans/                 # Planos em andamento
 │   ├── SOPs/                  # Procedimentos padrão
-│   │   └── orchestration_workflow.md  # Workflow multi-task
 │   ├── System/                # Documentação técnica
 │   └── Tasks/                 # PRDs, DEV_PRDs, Specs
 │       ├── TEMPLATE_dev_prd.md    # Template para DEV_PRDs
 │       └── TEMPLATE_spec.md       # Template para Specs
 ├── .claude/                   # Configuração Claude Code
 │   ├── agents/                # Agentes do pipeline de orquestração
-│   │   ├── orchestrator.md    # Coordena multi-task workflows
 │   │   ├── bug-investigator.md
 │   │   ├── enhancement-analyst.md
 │   │   ├── prd-writer.md
 │   │   ├── spec-writer.md
 │   │   └── implementer.md
 │   ├── commands/              # Slash commands
-│   │   ├── orchestrate.md     # /orchestrate - Multi-task
 │   │   ├── plan.md            # /plan - Single task
 │   │   ├── spec.md            # /spec - Gerar specs
-│   │   ├── task.md            # /task - Implementar
-│   │   ├── task-team.md       # /task-team - Paralelo
-│   │   └── audit-report.md    # /audit-report - AI-Guard (perf + sec + arch)
+│   │   └── task.md            # /task - Implementar
 │   ├── skills/                # Skills especializadas
-│   │   ├── performance-auditor/   # N+1, race condition, memory leak
 │   │   ├── security-auditor/      # SAST, secret scan, SCA, pinning
 │   │   └── architecture-reviewer/ # Tradeoffs, reliability, disaster recovery
 │   ├── hooks/                 # Scripts de hooks
@@ -426,7 +342,7 @@ Crie `.claude/settings.local.json` para configurações pessoais (não commitado
 ├── scripts/                   # Scripts utilitários
 │   ├── sync-context.sh        # Sincroniza contextos
 │   ├── init-context.sh        # Inicializa contextos
-│   ├── update-ai-guard.sh     # Aplica apenas AI-Guard (10 arquivos)
+│   ├── update-ai-guard.sh     # Aplica apenas AI-Guard (4 arquivos)
 │   └── README.md              # Documentação scripts
 ├── .claudeignore              # Exclusões de contexto
 ├── .mcp.json                  # MCPs configurados

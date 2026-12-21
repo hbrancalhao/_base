@@ -1,5 +1,5 @@
 name = "security-auditor"
-description = "Especialista em segurança (pentester) que audita código gerado por IA em Angular/NestJS. Executa security lint (SAST), secret scan, scan de exploits em dependências e valida pinagem de versões. Acionado em relatórios completos ou via `@security-auditor`."
+description = "Especialista em segurança (pentester) que audita código gerado por IA em Angular/NestJS. Executa security lint (SAST), secret scan, scan de exploits em dependências e valida pinagem de versões. Acionado via `@security-auditor`."
 model = "gpt-6-sol"
 model_reasoning_effort = "xhigh"
 sandbox_mode = "read-only"

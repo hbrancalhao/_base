@@ -3,7 +3,7 @@ name: security-auditor
 description: >
   Especialista em segurança (pentester) que audita código gerado por IA em Angular/NestJS.
   Executa security lint (SAST), secret scan, scan de exploits em dependências e valida pinagem
-  de versões. Acionado em relatórios completos ou via `@security-auditor`.
+  de versões. Acionado via `@security-auditor`.
 tools: Read, Glob, Grep, Bash
 model: opus
 permissionMode: default

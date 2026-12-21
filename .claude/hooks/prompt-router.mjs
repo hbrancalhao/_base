@@ -10,7 +10,7 @@ const REMINDERS = {
   design:
     'Branch design/ ativa: seguir DESIGN.md (raiz), seção Fluxo do agente. PrimeNG components (não directives), surface colors do dark mode, data-testid em elementos interativos, standalone + signals, @if/@for. Mock data em __fixtures__/.',
   scaffold:
-    'Pedido de scaffold: usar /scaffold ou @domain-scaffolder. Criar domain + data-access + data-source + feature, seguir .agent/System/architecture-knowledge/11-MONOREPO-ARCHITECTURE.md, tags type: + scope:, atualizar paths no tsconfig.base.json.',
+    'Pedido de scaffold: gerar com nx g. Criar domain + data-access + data-source + feature, seguir .agent/System/architecture-knowledge/11-MONOREPO-ARCHITECTURE.md, tags type: + scope:, atualizar paths no tsconfig.base.json.',
   migration:
     'Pedido de migração: usar /migrate ou @migration-assistant. Referência: .agent/System/architecture-knowledge/12-FRONTEND-PATTERNS.md (NgModules→standalone, *ngIf→@if, decorators→funções, BehaviorSubject→signals).',
   implementation:

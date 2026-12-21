@@ -287,13 +287,13 @@ await page.locator('div.form > input:nth-child(2)').fill('user@empresa.com');
 
 ## 7. O que NÃO conta como e2e
 
-| Não é e2e                                                        | Por quê                                                                                                        |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Testes Jest / unitários (inclusive TestBed)                      | Não exercitam o app rodando no navegador. Ver [angular_unit_testing_guide.md](./angular_unit_testing_guide.md) |
-| `api-e2e` em Jest (supertest)                                    | Teste de integração HTTP, sem navegador                                                                        |
-| Roteiros em markdown                                             | Não são executáveis                                                                                            |
-| Scripts Puppeteer ad hoc                                         | Fora do `playwright.config`, sem targets Nx nem relatório                                                      |
-| Verificação exploratória via Chrome DevTools MCP (`@e2e-tester`) | Útil para inspecionar uma tela, mas não é suíte versionada nem reproduzível                                    |
+| Não é e2e                                        | Por quê                                                                                                        |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Testes Jest / unitários (inclusive TestBed)      | Não exercitam o app rodando no navegador. Ver [angular_unit_testing_guide.md](./angular_unit_testing_guide.md) |
+| `api-e2e` em Jest (supertest)                    | Teste de integração HTTP, sem navegador                                                                        |
+| Roteiros em markdown                             | Não são executáveis                                                                                            |
+| Scripts Puppeteer ad hoc                         | Fora do `playwright.config`, sem targets Nx nem relatório                                                      |
+| Verificação exploratória via Chrome DevTools MCP | Útil para inspecionar uma tela, mas não é suíte versionada nem reproduzível                                    |
 
 ---
 

@@ -1,26 +1,20 @@
 #!/usr/bin/env bash
 
 # =============================================================================
-# update-ai-guard.sh - Sync apenas AI-Guard (performance + segurança + arquitetura)
+# update-ai-guard.sh - Sync apenas AI-Guard (segurança + arquitetura)
 # =============================================================================
 #
 # Aplica as auditorias AI-Guard em projetos que já possuem a estrutura .agent/
-# e .claude/ mas ainda não têm os 3 novos agents / skills / command.
+# e .claude/ mas ainda não têm os agents / skills de auditoria.
 #
 # Uso:
 #   ./scripts/update-ai-guard.sh <target-project> [--dry-run] [--verbose]
 #
 # O que é sincronizado:
-#   .claude/skills/performance-auditor/SKILL.md
 #   .claude/skills/security-auditor/SKILL.md
 #   .claude/skills/architecture-reviewer/SKILL.md
-#   .claude/agents/performance-auditor.md
 #   .claude/agents/security-auditor.md
 #   .claude/agents/architecture-reviewer.md
-#   .claude/commands/audit-report.md
-#   .agent/Agents/quality/@performance-auditor.md
-#   .agent/Agents/quality/@security-auditor.md
-#   .agent/Agents/quality/@architecture-reviewer.md
 #
 # =============================================================================
 
@@ -39,16 +33,10 @@ VERBOSE=false
 
 # Lista canônica dos arquivos AI-Guard
 AI_GUARD_FILES=(
-  ".claude/skills/performance-auditor/SKILL.md"
   ".claude/skills/security-auditor/SKILL.md"
   ".claude/skills/architecture-reviewer/SKILL.md"
-  ".claude/agents/performance-auditor.md"
   ".claude/agents/security-auditor.md"
   ".claude/agents/architecture-reviewer.md"
-  ".claude/commands/audit-report.md"
-  ".agent/Agents/quality/@performance-auditor.md"
-  ".agent/Agents/quality/@security-auditor.md"
-  ".agent/Agents/quality/@architecture-reviewer.md"
 )
 
 # -----------------------------------------------------------------------------
@@ -74,7 +62,7 @@ while [[ $# -gt 0 ]]; do
     --dry-run) DRY_RUN=true; shift ;;
     --verbose) VERBOSE=true; shift ;;
     --help|-h)
-      head -25 "$0" | tail -20
+      head -19 "$0" | tail -14
       exit 0
       ;;
     -*) error "Flag desconhecida: $1" ;;
@@ -158,25 +146,9 @@ if [[ "$DRY_RUN" == false && ($CREATED -gt 0 || $UPDATED -gt 0) ]]; then
 
 ${BOLD}Próximos passos:${NC}
 
-  1. Atualize a tabela Agent Categories em ${BOLD}.claude/CLAUDE.md${NC} (e .ruler/RULES.md):
-     - Adicione linha ${CYAN}AI-Guard${NC} com @performance-auditor, @security-auditor,
-       @architecture-reviewer.
-
-  2. Atualize ${BOLD}.agent/Agents/README.md${NC}:
-     - Inclua os 3 agents na seção ${CYAN}quality/${NC}.
-
-  3. (Opcional) Integre em ${BOLD}/validate${NC}:
-     - Após QA + code-reviewer + arch-validator, rode /audit-report.
-
-  4. Experimente:
-     ${CYAN}/audit-report${NC}               # Projetos afetados
-     ${CYAN}/audit-report all${NC}           # Codebase completo
-     ${CYAN}/audit-report lib:user${NC}      # Apenas um escopo
-
-  5. Commit:
-     git add .claude/skills .claude/agents .claude/commands/audit-report.md \\
-             .agent/Agents/quality .claude/CLAUDE.md .ruler/RULES.md
-     git commit -m 'feat(ai-guard): add performance/security/architecture auditors'
+  1. Commit:
+     git add .claude/skills .claude/agents
+     git commit -m 'feat(ai-guard): add security/architecture auditors'
 
 EOF
 fi

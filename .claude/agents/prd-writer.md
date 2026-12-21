@@ -3,7 +3,7 @@ name: prd-writer
 description: >
   Creates developer-readable PRDs from analysis results. Produces clear, concise documents
   optimized for human review with visible decisions and rationale. Uses TEMPLATE_dev_prd.md.
-  Triggered by orchestrator after analysis agents complete their work.
+  Triggered by /plan after analysis agents complete their work.
 tools: Read, Write, Edit, Glob, Grep
 model: fable
 permissionMode: acceptEdits
@@ -26,7 +26,7 @@ Read in ONE batch: `.agent/Tasks/TEMPLATE_dev_prd.md`, `.agent/Prompts/_context/
 
 ### Step 2: Extract from Analysis
 
-From the analysis results provided by the orchestrator, extract:
+From the analysis results provided by /plan, extract:
 
 1. **Task type** (bug/enhancement/feature)
 2. **Root cause or context** (what's the situation)

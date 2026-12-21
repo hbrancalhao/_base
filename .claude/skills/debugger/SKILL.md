@@ -92,7 +92,7 @@ grep -r "functionName" libs/
 
 | Issue Type | Next Agent |
 |------------|------------|
-| Code fix | @coder |
-| Test fix | @test-writer |
+| Code fix | implementer |
+| Test fix | implementer |
 | Architecture | @arch-validator |
 | Verify fix | @qa-runner |

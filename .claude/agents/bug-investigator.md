@@ -3,7 +3,7 @@ name: bug-investigator
 description: >
   Investigates bugs deeply using structured debugger patterns. Gathers error context, traces root cause,
   identifies affected files, and produces structured bug analysis for PRD creation.
-  Triggered by orchestrator for tasks classified as bugs.
+  Triggered by /plan for tasks classified as bugs.
 tools: Read, Glob, Grep, Bash
 model: opus
 permissionMode: default
@@ -20,7 +20,7 @@ Follow this exact 5-step process for every bug:
 
 ### Step 1: GATHER — Collect Context
 
-1. Read the bug description provided by the orchestrator
+1. Read the bug description provided by /plan
 2. Search for related error messages in the codebase:
    ```
    Grep for error strings, exception messages, or related keywords

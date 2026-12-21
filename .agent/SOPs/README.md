@@ -8,7 +8,6 @@ Step-by-step procedures for recurring tasks. Anything that changes from one proj
 |-----|--------|-------------|
 | [git_commit_instructions.md](./git_commit_instructions.md) | Conventional commits, branch names, commitlint | Every commit |
 | [pr_quality_gate.md](./pr_quality_gate.md) | CI workflow, runners, required checks | Setting up or changing the PR gate |
-| [orchestration_workflow.md](./orchestration_workflow.md) | `/orchestrate`, `/spec`, `/task`, `/task-team`, DEV_PRD lifecycle | Working on several tasks or reviewing DEV_PRDs |
 
 Prompt templates live in [../Prompts/README.md](../Prompts/README.md).
 

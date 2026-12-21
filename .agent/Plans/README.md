@@ -106,12 +106,10 @@ Generated PRDs are ready for:
 
 ## Alternative: Orchestration Pipeline
 
-For structured multi-task workflows, use the orchestration pipeline instead of Plan Mode:
+For structured workflows, use the orchestration pipeline instead of Plan Mode:
 
 ```
-/orchestrate WORK-1234 WORK-1235  → Creates DEV_PRDs via specialized agents
+/plan WORK-1234                    → Creates a DEV_PRD via specialized agents
 /spec                              → Converts approved PRDs to executable specs
-/task-team                         → Implements specs in parallel
+/task WORK-1234                    → Implements one spec (run once per spec)
 ```
-
-See `.agent/SOPs/orchestration_workflow.md` for the complete workflow documentation.

@@ -1,5 +1,5 @@
 name = "qa-runner"
-description = "Mechanical QA pipeline runner. Executes nx affected lint/test/build (or scoped targets), extracts failures into a structured report, never fixes code. Cheap validation step used by /validate, /task and /task-team."
+description = "Mechanical QA pipeline runner. Executes nx affected lint/test/build (or scoped targets), extracts failures into a structured report, never fixes code. Cheap validation step used by /task."
 model = "gpt-6-luna"
 model_reasoning_effort = "low"
 sandbox_mode = "read-only"

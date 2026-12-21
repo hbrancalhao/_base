@@ -31,11 +31,11 @@ Contexto é recurso finito. Toda adição compete por atenção. **Lean, não cu
 
 ## System Prompt (Altitude Correta)
 
-| Anti-padrão | Boa prática |
-|-------------|-------------|
-| If/else hardcoded e frágil | Seções organizadas (XML/Markdown) |
-| Diretrizes vagas e abstratas | Sinais concretos e mínimos |
-| Tudo num bloco gigante | `<background>`, `<instructions>`, `## Tool guidance` |
+| Anti-padrão                  | Boa prática                                          |
+| ---------------------------- | ---------------------------------------------------- |
+| If/else hardcoded e frágil   | Seções organizadas (XML/Markdown)                    |
+| Diretrizes vagas e abstratas | Sinais concretos e mínimos                           |
+| Tudo num bloco gigante       | `<background>`, `<instructions>`, `## Tool guidance` |
 
 **Comece mínimo** no modelo mais forte; adicione clarificação só nos modos de falha observados.
 
@@ -44,6 +44,7 @@ Contexto é recurso finito. Toda adição compete por atenção. **Lean, não cu
 ## Tools (Contrato Agente ↔ Ambiente)
 
 Boas tools são:
+
 - Autocontidas e robustas a erro
 - Claras quanto ao uso pretendido
 - Token-efficient no retorno
@@ -66,12 +67,14 @@ Boas tools são:
 > Mantenha **identificadores leves** (paths, URLs, queries) e carregue **sob demanda** via tools.
 
 **Por quê:**
+
 - Armazenamento eficiente
 - Disclosure progressivo (descoberta incremental)
 - Contexto auto-gerenciado focado no relevante
 - Metadados (hierarquia, naming, timestamps) já guiam comportamento
 
 **Aplicação no nosso monorepo:**
+
 - Cite `.agent/System/xxx.md` em vez de inline-citar o arquivo
 - Use `nx graph` em vez de listar todas as libs no prompt
 - Use grep dinâmico em vez de carregar arquivos preemptivamente
@@ -97,18 +100,24 @@ Boas tools são:
 ## Tarefas Longas — 3 Técnicas
 
 ### 1. Compaction
+
 Sumarize o histórico ao chegar perto do limite, reinicialize com sumário comprimido.
+
 - Maximize **recall** primeiro
 - Depois melhore **precision** removendo ruído
 - Preserve: decisões arquiteturais, issues abertos, detalhes de implementação
 - Limpe outputs redundantes de tools
 
 ### 2. Structured Note-Taking
+
 Agentes escrevem notas persistentes em memória externa, recuperam quando precisam.
+
 - Permite tracking de N tool calls sem inchar contexto
 
 ### 3. Sub-Agent Architectures
+
 Sub-agentes especializados com **contextos limpos**, retornando sumários destilados (1k–2k tokens) ao coordenador.
+
 - Separação de responsabilidades
 - Exploração profunda fica isolada
 - Lead agent só sintetiza
@@ -117,11 +126,11 @@ Sub-agentes especializados com **contextos limpos**, retornando sumários destil
 
 ## Quando Usar Cada Técnica
 
-| Tarefa | Técnica |
-|--------|---------|
-| Diálogo iterativo extenso | Compaction |
-| Desenvolvimento com marcos claros | Note-taking |
-| Pesquisa/análise complexa | Sub-agentes paralelos |
+| Tarefa                            | Técnica               |
+| --------------------------------- | --------------------- |
+| Diálogo iterativo extenso         | Compaction            |
+| Desenvolvimento com marcos claros | Note-taking           |
+| Pesquisa/análise complexa         | Sub-agentes paralelos |
 
 ---
 
@@ -145,4 +154,4 @@ Conforme os modelos melhoram, **reduza** engenharia prescritiva e dê mais auton
 
 ## Aplicação na máquina e nos projetos
 
-Ferramentas e regras concretas (RTK para saída de comandos, Graphify para navegação por grafo, menor mudança completa para a saída do agente, deduplicação do contexto sempre carregado): [token_efficiency.md](../../System/token_efficiency.md).
+Regras concretas (deduplicação do contexto sempre carregado, menor mudança completa para a saída do agente): [token_efficiency.md](../../System/token_efficiency.md).
