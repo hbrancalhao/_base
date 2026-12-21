@@ -19,7 +19,7 @@ $ARGUMENTS
 1. Liste todos os arquivos `DEV_PRD_WORK_*.md` em `.agent/Tasks/`
 2. Leia cada um e verifique o campo **Status**
 3. Filtre apenas as que tem status `aprovado`
-4. Se nenhuma PRD aprovada for encontrada, informe o usuario e sugira executar `/orchestrate` primeiro
+4. Se nenhuma PRD aprovada for encontrada, informe o usuario e sugira executar `/plan` primeiro
 
 Apresente a lista:
 ```markdown
@@ -75,7 +75,7 @@ Após todas as specs passarem no gate:
 
 **UMA spec:** `/task WORK-XXXX` (implementer sonnet + gates)
 
-**MÚLTIPLAS specs em paralelo:** `/task-team` (Agent Team: um implementer sonnet por spec em worktree isolado + qa-runner haiku + code-reviewer opus)
+**MÚLTIPLAS specs:** `/task` uma vez por spec
 
 **Para revisar uma spec antes de implementar:**
 Abra `SPEC_WORK_XXXX.md` em `.agent/Tasks/`

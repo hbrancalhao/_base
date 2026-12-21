@@ -15,19 +15,16 @@
 
 All tasks **MUST** be delegated to specialized sub-agents. The primary agent acts as orchestrator only.
 
-> **Full documentation**: `.agent/Agents/README.md`
-
 ---
 
-### Agent Categories
+### Agentes em uso (`.claude/agents/`)
 
-| Category        | Agents                                                                | Purpose                                                                                                      |
-| --------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| **Quality**     | `@qa-runner`, `@arch-validator`, `@code-reviewer`                     | Validation & compliance                                                                                      |
-| **AI-Guard**    | `@performance-auditor`, `@security-auditor`, `@architecture-reviewer` | Auditoria de código gerado por IA (N+1, race, leak, SAST, secrets, SCA, tradeoffs, DR) — via `/audit-report` |
-| **Development** | `@coder`, `@test-writer`, `@docs-writer`                              | Code generation                                                                                              |
-| **Automation**  | `@e2e-tester`, `@git-operator`, `@nx-operator`                        | DevOps & tooling                                                                                             |
-| **Analysis**    | `@explorer`, `@debugger`                                              | Research & investigation                                                                                     |
+| Fluxo       | Agentes                                                  | Comando            |
+| ----------- | -------------------------------------------------------- | ------------------ |
+| Planejar    | `bug-investigator`, `enhancement-analyst`, `prd-writer`  | `/plan`            |
+| Especificar | `spec-writer`                                            | `/spec`            |
+| Implementar | `implementer` → `qa-runner` → `code-reviewer`            | `/task`, `/review` |
+| Auditar     | `security-auditor`, `architecture-reviewer`, `pentester` | `/pentest`         |
 
 ---
 
@@ -39,11 +36,11 @@ All tasks **MUST** be delegated to specialized sub-agents. The primary agent act
 | Tier | Claude (`model` / `effort`) | Codex (`model` / effort) | Papel | Onde |
 | ---- | ---------------------------- | ------------------------ | ----- | ----- |
 | 1 | `opus` / `high` + advisor `fable` | `gpt-6-sol` / `high` | Decidir | sessão lead |
-| 1 | `fable` / `high` | `gpt-6-sol` / `high` | Planejar + sintetizar (único uso de Fable, além do advisor) | `orchestrator`, `prd-writer` |
+| 1 | `fable` / `high` | `gpt-6-sol` / `high` | Planejar + sintetizar (único uso de Fable, além do advisor) | `prd-writer` |
 | 1-gate | `opus` / `xhigh` | `gpt-6-sol` / `xhigh` | Aprovar (gate final) | `code-reviewer` |
-| 2 | `opus` / `xhigh` | `gpt-6-sol` / `xhigh` | Investigar / adversarial | `bug-investigator`, `enhancement-analyst`, `pentester`, auditores AI-Guard |
+| 2 | `opus` / `xhigh` | `gpt-6-sol` / `xhigh` | Investigar / adversarial | `bug-investigator`, `enhancement-analyst`, `pentester`, `security-auditor`, `architecture-reviewer` |
 | 3 | `sonnet` / `high` | `gpt-6-sol` / `high` | Executar o que já foi decidido | `implementer`, `spec-writer` |
-| 4 | `haiku` / — | `gpt-6-luna` / `low` | Braçal mecânico | `qa-runner`, skills de toolchain/git/scaffold |
+| 4 | `haiku` / — | `gpt-6-luna` / `low` | Braçal mecânico | `qa-runner`, skills de toolchain/git |
 
 **`model` = capacidade. `effort` = quanto trabalho (arquivos lidos, verificação, terminar a tarefa).**
 Falhou? Pergunte: não sabia (→ sobe model) ou não se esforçou (→ sobe effort)? Sempre tente effort primeiro.
@@ -52,9 +49,9 @@ Falhou? Pergunte: não sabia (→ sobe model) ou não se esforçou (→ sobe eff
 
 - No Claude Code, spawne pelo `subagent_type` correspondente em `.claude/agents/`; no Codex, use o profile homônimo em `.codex/agents/*.toml`. Nunca contorne o profile com um agente genérico lendo a definição.
 - No Claude, skills podem definir `model:` e `effort:`. No Codex, as skills versionadas vivem em `.agent/skills/` e o modelo/esforço são definidos pelo profile do subagente ou pela sessão.
-- Os comandos compartilhados são skills Codex em `.agent/skills/`. Ao receber `$plan`, `$task`, `$validate` ou outro nome, abra `.agent/skills/<nome>/SKILL.md` conforme `AGENTS.md`. Os slash commands em `.claude/commands/` continuam exclusivos do Claude Code.
+- Os comandos compartilhados são skills Codex em `.agent/skills/`. Ao receber `$plan`, `$spec`, `$task` ou outro nome, abra `.agent/skills/<nome>/SKILL.md` conforme `AGENTS.md`. Os slash commands em `.claude/commands/` continuam exclusivos do Claude Code.
 - Todo subagente recebe o context pack em 1 batch: `.agent/Prompts/_context/` (tech_stack + critical_rules + doc_references)
-- ≥ 2 unidades de trabalho independentes → Agent Team em paralelo (`/task-team` no Claude, `$task-team` no Codex); dependências devem executar em sequência; 1 unidade → agente único
+- ≥ 2 unidades de trabalho independentes → um `/task` por spec, em paralelo; dependências em sequência; 1 unidade → agente único
 - Toda implementação passa pelos gates: `qa-runner` (T4) → `code-reviewer` (T1-gate `xhigh`); exceção do `/task`: diff até ~300 linhas (`origin/[base]...HEAD`) é revisado pelo lead, com o `qa-runner` sempre
 
 **Advisor (Claude Code):** consulte o advisor antes de fechar um plano que toca ≥ 3 libs ou muda arquitetura, quando o mesmo erro aparecer pela segunda vez e antes de declarar concluída uma tarefa longa. Fora disso, não consulte — cada chamada relê a sessão inteira.
@@ -387,13 +384,13 @@ Frontend (`type:data-access`, `type:feature`, `type:ui`, `type:app` — `apps/we
 ✅ Facade Pattern, Repository Pattern, Component Pattern (dumb/presentational)  
 ❌ NO business logic in components, NO direct HTTP in components
 
-### Tokens (menor mudança, navegação barata)
+### Tokens (menor mudança, leitura enxuta)
 
 → See `.agent/System/token_efficiency.md`
 
-✅ Antes de escrever: precisa existir? já existe? framework resolve? Só então o mínimo, dentro da arquitetura. Com `graphify-out/graph.json`: `graphify def|explain --all|importers|outline` antes de grep amplo. Ler trechos, não arquivos inteiros
+✅ Antes de escrever: precisa existir? já existe? framework resolve? Só então o mínimo, dentro da arquitetura. Ler trechos (`offset`/`limit`), não arquivos inteiros
 
-❌ NO abstração/opção/dependência que ninguém pediu, NO cortar validação, erro, segurança ou acessibilidade, NO `rtk bypass` sem precisar da saída integral
+❌ NO abstração/opção/dependência que ninguém pediu, NO cortar validação, erro, segurança ou acessibilidade
 
 ### Git
 
@@ -415,7 +412,7 @@ Frontend (`type:data-access`, `type:feature`, `type:ui`, `type:app` — `apps/we
 
 # Arquitetura — resumo sempre carregado
 
-> Detalhe sob demanda: `.agent/System/libs_architecture_pattern.md` (escopos, tipos de lib, path aliases, tags); para criar libs, use a skill `domain-scaffolder` (`/scaffold`), que gera os comandos `nx g` com as tags corretas, `.agent/System/barrel_best_practices.md`, `.agent/System/nx_architecture_rules.md`, `.agent/System/typescript_clean_code.md`.
+> Detalhe sob demanda: `.agent/System/libs_architecture_pattern.md` (escopos, tipos de lib, path aliases, tags); para criar libs, siga o checklist da seção 8 desse doc (comandos `nx g` com as tags corretas), `.agent/System/barrel_best_practices.md`, `.agent/System/nx_architecture_rules.md`, `.agent/System/typescript_clean_code.md`.
 
 **Imports:** direto (`@scope/lib/dtos/x.dto`), nunca via barrel (`@scope/lib`). O prefixo do alias vem do `tsconfig.base.json` do projeto (com ou sem `@[projeto]/`).
 

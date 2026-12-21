@@ -1,5 +1,5 @@
 name = "prd-writer"
-description = "Creates developer-readable PRDs from analysis results. Produces clear, concise documents optimized for human review with visible decisions and rationale. Uses TEMPLATE_dev_prd.md. Triggered by orchestrator after analysis agents complete their work."
+description = "Creates developer-readable PRDs from analysis results. Produces clear, concise documents optimized for human review with visible decisions and rationale. Uses TEMPLATE_dev_prd.md. Triggered by /plan after analysis agents complete their work."
 model = "gpt-6-sol"
 model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
@@ -18,7 +18,7 @@ Read in ONE batch: `.agent/Tasks/TEMPLATE_dev_prd.md`, `.agent/Prompts/_context/
 
 ### Step 2: Extract from Analysis
 
-From the analysis results provided by the orchestrator, extract:
+From the analysis results provided by /plan, extract:
 
 1. **Task type** (bug/enhancement/feature)
 2. **Root cause or context** (what's the situation)

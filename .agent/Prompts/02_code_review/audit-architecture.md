@@ -1,7 +1,7 @@
 # audit-architecture — Audit Completo (sub-agentes paralelos)
 
 > **Quando:** validar saúde arquitetural de scope/lib antes de release, após refactor grande, ou para onboarding.
-> **Modo:** coordenador + 3 sub-agentes paralelos, retorno consolidado.
+> **Modo:** coordenador + 2 sub-agentes paralelos, retorno consolidado.
 
 ## Contexto Mínimo
 - @`.agent/Prompts/_context/critical_rules.md`
@@ -30,13 +30,7 @@ Audit arquitetural.
 - Standalone + signals + inject()?
 - Funções ≤ 5 statements?
 
-### Agente 3 — `@performance-auditor`
-- N+1 queries (backend)?
-- Subscriptions sem unsubscribe?
-- Memory leaks (event listeners não removidos)?
-- Computed signals com efeitos colaterais?
-
-## Síntese (após os 3 retornos)
+## Síntese (após os 2 retornos)
 
 ```markdown
 # Audit: [TARGET] — [DATA]
@@ -44,7 +38,6 @@ Audit arquitetural.
 ## Score
 - Arquitetura: X/10
 - Code Quality: X/10
-- Performance: X/10
 - **Geral: X/10**
 
 ## 🔴 Críticos (N)

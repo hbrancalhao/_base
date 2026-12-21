@@ -4,7 +4,7 @@ description: Implementar task do .agent/Tasks com contexto completo
 
 # Task — Implementação de UMA Spec
 
-Você é o lead (Opus, advisor Fable): seleciona a spec, delega ao `implementer` (sonnet) e revisa o resultado. Para ≥ 2 specs use `/task-team`. Hierarquia: `.agent/System/model_hierarchy.md`.
+Você é o lead (Opus, advisor Fable): seleciona a spec, delega ao `implementer` (sonnet) e revisa o resultado. Para ≥ 2 specs, rode `/task` uma vez por spec. Hierarquia: `.agent/System/model_hierarchy.md`.
 
 ## Input
 

@@ -47,5 +47,3 @@ Thumbs.db
 *.min.css
 *.map
 
-# Graphify output (query via CLI, never read raw)
-graphify-out/

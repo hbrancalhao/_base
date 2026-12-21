@@ -9,20 +9,20 @@
 | Tier | `model` | `effort` | Função | Onde |
 |---|---|---|---|---|
 | 1 | `opus` (+ advisor `fable`) | `high` | Decidir | sessão lead |
-| 1 | `fable` | `high` | Planejar + sintetizar | `orchestrator`, `prd-writer` |
+| 1 | `fable` | `high` | Planejar + sintetizar | `prd-writer` |
 | 1-gate | `opus` | `xhigh` | Aprovar (gate final) | `code-reviewer` |
-| 2 | `opus` | `xhigh` | Raciocínio profundo / adversarial | `bug-investigator`, `enhancement-analyst`, `pentester`, auditores AI-Guard |
+| 2 | `opus` | `xhigh` | Raciocínio profundo / adversarial | `bug-investigator`, `enhancement-analyst`, `pentester`, `security-auditor`, `architecture-reviewer` |
 | 2 | `opus` | `high` | Escrever a spec (decisão) | `spec-writer` |
-| 3 | `sonnet` | `high` | Execução do que já foi decidido (subagente na sessão) | `implementer`, `coder`, `test-writer` |
+| 3 | `sonnet` | `high` | Execução do que já foi decidido (subagente na sessão) | `implementer` |
 | 3-ag | `gemini-4-neon-*` no Antigravity | no id (`low`/`medium`/`high`) | Mão de obra como worker Orca, depois da spec | ver [MODELS.md §6.1](../../MODELS.md#61-mão-de-obra-no-antigravity-worker-orca) |
-| 4 | `haiku` | — (não declarado) | Braçal mecânico | `qa-runner`, skills de toolchain/git/scaffold |
+| 4 | `haiku` | — (não declarado) | Braçal mecânico | `qa-runner`, skills de toolchain/git |
 
 IDs completos (SDK/CI): `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`.
 
-**Advisor:** a sessão lead roda Opus 5.5 com `advisorModel: fable` (`.claude/settings.json`). O advisor não executa — é consultado antes de plano grande, quando um erro se repete e antes de encerrar tarefa longa. Fable é só planejamento e síntese do que outros subagentes coletaram (`orchestrator`, `prd-writer`, advisor); revisão nunca roda em Fable.
+**Advisor:** a sessão lead roda Opus 5.5 com `advisorModel: fable` (`.claude/settings.json`). O advisor não executa — é consultado antes de plano grande, quando um erro se repete e antes de encerrar tarefa longa. Fable é só planejamento e síntese do que outros subagentes coletaram (`prd-writer`, advisor); revisão nunca roda em Fable.
 
 **Cota semanal do Fable:** com esgotamento explícito, repita a etapa de
-`prd-writer` ou `orchestrator` com o mesmo agente, contexto e estado da tarefa,
+`prd-writer` com o mesmo agente, contexto e estado da tarefa,
 usando `model: opus` e `effort: high` na chamada.
 [Procedimento no MODELS.md](../../MODELS.md#22-cota-semanal-do-fable-no-planejamento).
 
@@ -72,7 +72,7 @@ Context pack — leia em UM batch antes de qualquer coisa:
 
 | Situação | Ação |
 |---|---|
-| ≥ 2 unidades independentes | Team em paralelo + task list compartilhada (`/task-team`, `/orchestrate`, `/audit-report`) |
-| Unidades com dependência | Mesmo team, wire com `blockedBy` |
+| ≥ 2 unidades independentes | Um `/task` por spec, em paralelo |
+| Unidades com dependência | Em sequência |
 | 1 unidade | 1 agente único do tier certo |
 | Implementação concluída | Gate: `qa-runner` (T4) → `code-reviewer` (T1 `xhigh`); no `/task`, diff ≤ ~300 linhas é revisado pelo lead, com o `qa-runner` sempre |

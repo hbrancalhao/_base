@@ -60,10 +60,10 @@ Don't create PRD for:
 
 ## 🔄 PRD Generation Workflows
 
-### Option 1: Orchestration Pipeline (Recommended for multiple tasks)
+### Option 1: Planning Pipeline
 
 ```
-/orchestrate WORK-1234 WORK-1235 WORK-1236
+/plan WORK-1234
         |
         v
   [Classifies: bug / enhancement / feature]
@@ -75,7 +75,7 @@ Don't create PRD for:
  investigator ment-analyst plan
    |         |         |
    v         v         v
-  [prd-writer creates DEV_PRD for each task]
+  [prd-writer creates the DEV_PRD]
         |
         v
   DEV_PRD_WORK_XXXX.md  ← Uses TEMPLATE_dev_prd.md
@@ -87,20 +87,12 @@ Don't create PRD for:
   /spec → SPEC_WORK_XXXX.md  ← Uses TEMPLATE_spec.md
         |
         v
-  /task or /task-team → Implementation
+  /task → Implementation (once per spec)
 ```
 
 **Templates**: `TEMPLATE_dev_prd.md` (developer PRDs), `TEMPLATE_spec.md` (executable specs)
 
-**SOP**: See `.agent/SOPs/orchestration_workflow.md` for complete workflow guide.
-
-### Option 2: Single Task Planning
-
-```
-/plan WORK-xxxx → Investigates and creates DEV_PRD
-```
-
-### Option 3: Plan Mode (Legacy, for ad-hoc features)
+### Option 2: Plan Mode (Legacy, for ad-hoc features)
 
 ```
 User Request → EnterPlanMode → Write Plan → ExitPlanMode
@@ -114,97 +106,6 @@ User Request → EnterPlanMode → Write Plan → ExitPlanMode
                               │ PRD in .agent/Tasks/PRD-YYYY-MM-###.md  │
                               └─────────────────────────────────────────┘
 ```
-
----
-
-## 🤖 Agent Development Workflow
-
-After PRD generation, execute agents in sequence:
-
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                    AGENT PIPELINE                                    │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                      │
-│  PRD/Ideia                                                          │
-│      │                                                               │
-│      ▼                                                               │
-│  ┌──────────────────┐                                               │
-│  │  @ux-researcher  │ ──► UX-RESEARCH.md                            │
-│  │  (User research) │     - Personas                                │
-│  └────────┬─────────┘     - Journey maps                            │
-│           │               - Pain points                              │
-│           ▼                                                          │
-│  ┌──────────────────┐                                               │
-│  │   @ui-designer   │ ──► UI-SPECS.md                               │
-│  │  (Component design)│   - Component specs                         │
-│  └────────┬─────────┘     - Layouts                                 │
-│           │               - States                                   │
-│           ▼                                                          │
-│  ┌──────────────────────┐                                           │
-│  │ @frontend-developer  │ ──► API-REQUIREMENTS.md                   │
-│  │ (Angular implementation)│  - DTOs                                │
-│  └────────┬─────────────┘     - Endpoints                           │
-│           │                   - Validation                           │
-│           ▼                                                          │
-│  ┌──────────────────────┐                                           │
-│  │  @backend-architect  │ ──► Implementation                        │
-│  │ (NestJS implementation)│   - Controllers                         │
-│  └────────┬─────────────┘     - Services                            │
-│           │                   - Entities                             │
-│           ▼                                                          │
-│  ┌──────────────────┐                                               │
-│  │    @qa-runner    │ ──► Validation                                │
-│  │  (Quality check) │     - lint, test, build                       │
-│  └──────────────────┘                                               │
-│                                                                      │
-└─────────────────────────────────────────────────────────────────────┘
-```
-
-### Agent Invocation Pattern
-
-Each agent receives the previous agent's output:
-
-```markdown
-# Step 1: UX Research
-@ux-researcher
-  task: Complete UX-RESEARCH.md for [feature]
-  input: PRD document
-  output: .agent/Tasks/[feature]/UX-RESEARCH.md
-
-# Step 2: UI Design (after UX)
-@ui-designer
-  task: Complete UI-SPECS.md based on UX research
-  input: .agent/Tasks/[feature]/UX-RESEARCH.md
-  output: .agent/Tasks/[feature]/UI-SPECS.md
-
-# Step 3: Frontend (after UI)
-@frontend-developer
-  task: Implement components, complete API-REQUIREMENTS.md
-  input: .agent/Tasks/[feature]/UI-SPECS.md
-  output:
-    - Components in libs/[scope]/feature-[name]
-    - .agent/Tasks/[feature]/API-REQUIREMENTS.md
-
-# Step 4: Backend (after Frontend)
-@backend-architect
-  task: Implement API based on requirements
-  input: .agent/Tasks/[feature]/API-REQUIREMENTS.md
-  output: API in libs/[scope]/data-source
-
-# Step 5: Quality Assurance
-@qa-runner
-  task: Run full validation
-  scope: affected
-```
-
-### Skipping Phases
-
-- **Backend-only features**: Skip @ux-researcher and @ui-designer
-- **UI fixes**: Start at @ui-designer
-- **Bug fixes**: Use @debugger → @coder → @qa-runner flow
-
-See `.agent/Agents/WORKFLOW.md` for detailed agent documentation.
 
 ### Plan Structure for Best Results
 

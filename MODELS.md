@@ -36,7 +36,7 @@ Subir effort no mesmo tier custa menos que trocar de tier. Escale nessa ordem.
 | Tier | Função | `model` | `effort` padrão | Quando |
 |---|---|---|---|---|
 | 👑 T1 | **Decidir** — sessão lead | `opus` + advisor `fable` | `high` | Sessão lead |
-| 👑 T1 | **Planejar e sintetizar** — PRD, orquestração | `fable` | `high` | `orchestrator`, `prd-writer` |
+| 👑 T1 | **Planejar e sintetizar** — PRD | `fable` | `high` | `prd-writer` |
 | 👑 T1-gate | **Aprovar** — gate de qualidade antes do merge | `opus` | `xhigh` | Code review de merge |
 | 🧠 T2 | **Investigar** — root cause, auditoria, análise adversarial | `opus` | `xhigh` | Bug investigation, security/perf/arch audit, pentest |
 | ⚙️ T3 | **Executar** — implementa o que já foi decidido | `sonnet` | `high` | Implementação de spec, testes, migração, docs |
@@ -73,20 +73,19 @@ Configuração (`.claude/settings.json`): `"model": "opus"`, `"effortLevel": "hi
 
 Custo: cada consulta relê a conversa inteira em tarifa Fable. Em sessão longa, compacte antes de consultar.
 
-**Fable é exclusivo para planejar e sintetizar** o que outros subagentes coletaram: `orchestrator`, `prd-writer` e o advisor da sessão lead. Nada de revisão em Fable: o gate final (`code-reviewer`) roda `opus` + `xhigh`.
+**Fable é exclusivo para planejar e sintetizar** o que outros subagentes coletaram: `prd-writer` e o advisor da sessão lead. Nada de revisão em Fable: o gate final (`code-reviewer`) roda `opus` + `xhigh`.
 
 **`max` não entra como padrão**: ganho marginal com propensão a overthinking. Use pontual,
 numa chamada específica, quando `xhigh` comprovadamente não fechou a tarefa.
 
 ### 2.2 Cota semanal do Fable no planejamento
 
-`prd-writer` e `orchestrator` começam em `fable` + `high` pelo frontmatter. O comando
-`/orchestrate` roda na sessão lead (Opus) e delega as PRDs ao `prd-writer`. O agente
-`orchestrator` usa Fable quando chamado diretamente.
+`prd-writer` começa em `fable` + `high` pelo frontmatter. O comando
+`/plan` roda na sessão lead (Opus) e delega a PRD ao `prd-writer`.
 
 Se o runtime ou o painel de uso confirmar que **a cota semanal do Fable se esgotou**,
 o lead registra o motivo e reenvia só a etapa interrompida. Faça uma nova chamada
-da ferramenta `Agent` com o mesmo `subagent_type` (`prd-writer` ou `orchestrator`),
+da ferramenta `Agent` com o mesmo `subagent_type` (`prd-writer`),
 `model: opus` e `effort: high`. Reenvie o prompt original e acrescente o estado da etapa:
 IDs e descrições das tasks, análises concluídas, feedback e caminhos dos artefatos
 existentes, quando houver. Aproveite o trabalho já concluído e retome a partir dele.
@@ -153,8 +152,8 @@ por turno), `disallowed-tools`, `disable-model-invocation`, `user-invocable`, `p
 
 ```yaml
 ---
-name: arch-doctor
-description: Auditoria profunda de arquitetura
+name: arch-validator
+description: Validação de arquitetura do workspace
 context: fork          # a skill vira o prompt de um subagente
 agent: architecture-reviewer   # o AGENTE define model, tools e permissões do fork
 background: false      # espere o resultado no mesmo turno
@@ -213,7 +212,7 @@ Todos têm 1M de contexto e 128K de saída.
    `subagent_type` real.
 2. **`model:` em skill vale o turno inteiro.** Uma skill T4 invocada no meio de um turno
    caro rebaixa o *resto* do turno. Regra prática: **downgrade** (haiku/sonnet) só quando a
-   skill É o turno (`/qa-runner` disparado direto); dentro de um fluxo maior, use o
+   skill É o turno (`/git-operator` disparado direto); dentro de um fluxo maior, use o
    **agente** correspondente ou `context: fork`. **Upgrade** (opus) inline é seguro —
    custa mais, não piora. `fable` não vai em skill: é só planejamento e síntese (§2.1).
 3. **`disable-model-invocation: true` bloqueia o preload** da skill via campo `skills:` de
@@ -232,13 +231,11 @@ Todos têm 1M de contexto e 128K de saída.
 | Agente | Tier | `model` | `effort` | Papel | Por quê |
 |---|---|---|---|---|---|
 | `code-reviewer` | 👑 T1-gate | `opus` | `xhigh` | Gate final de qualidade sobre o diff | Último ponto antes do merge; recall importa mais que custo |
-| `orchestrator` | 👑 T1 | `fable` | `high` | Team lead multi-task: classifica, dispatcha, coordena o ciclo | Planeja o trabalho e sintetiza o retorno dos analistas; erro aqui multiplica downstream |
 | `prd-writer` | 👑 T1 | `fable` | `high` | PRD legível por dev — artefato que o humano aprova | Sintetiza as análises coletadas; ambiguidade na PRD vira retrabalho em spec + implementação |
 | `architecture-reviewer` | 🧠 T2 | `opus` | `xhigh` | Tradeoffs, confiabilidade, contingência (DR) | Julgamento adversarial sobre desenho, não checklist |
 | `bug-investigator` | 🧠 T2 | `opus` | `xhigh` | Causa raiz (GATHER→TRACE), fluxo de dados | Hipótese + refutação; precisa varrer muito arquivo (effort alto) |
 | `enhancement-analyst` | 🧠 T2 | `opus` | `high` | Impacto de melhoria contra a base de regras de negócio | Análise de impacto com contexto de domínio |
 | `pentester` | 🧠 T2 | `opus` | `xhigh` | Red team OWASP (web/api/mobile/supply-chain) | Adversarial por definição; recall é o produto |
-| `performance-auditor` | 🧠 T2 | `opus` | `xhigh` | N+1, race conditions, memory leaks | Detecção depende de rastrear caminhos, não de ler um arquivo |
 | `security-auditor` | 🧠 T2 | `opus` | `xhigh` | SAST, secret scan, SCA, pinagem | Falso-negativo é caro; effort alto = mais cobertura |
 | `implementer` | ⚙️ T3 | `sonnet` | `high` | Implementa UMA spec end-to-end (teammate) | Segue spec já decidida; sonnet entrega no orçamento certo |
 | `spec-writer` | 🧠 T2 | `opus` | `high` | Converte PRD aprovada em spec executável | A spec decide o que o executor faz: erro aqui vira retrabalho barato só na aparência (decisão do dono, 2026-12-18) |
@@ -256,14 +253,14 @@ poupar a cota da Anthropic. Subagentes nativos dentro de uma sessão Claude segu
 
 **O Antigravity só faz o braçal.** Jamais roda plano, spec, debugger, investigação ou gate.
 Nunca `--agent antigravity` com `--model claude-*`: Claude dentro do Antigravity consome a cota
-rápido demais. Plano e orquestração ficam em Fable, a spec em Opus `high`, a investigação e a
+rápido demais. O plano fica em Fable, a spec em Opus `high`, a investigação e a
 as exceções de alto risco abaixo em Opus e o gate em Opus `xhigh`.
 
 | Trabalho (depois da spec) | Agente equivalente | Worker Orca |
 |---|---|---|
-| Mecânico: scaffold, docs, imports, config pontual, bump | `domain-scaffolder`, `docs-writer`, `import-fixer` | `--agent antigravity --model gemini-4-neon-low` |
-| Simples: 1 lib, causa conhecida, spec óbvia | `coder`, `test-writer`, `implementer` | `--agent antigravity --model gemini-4-neon-medium` |
-| Médio: 2–3 libs, teste novo, e2e, migração mecânica | `implementer`, `e2e-tester`, `migration-assistant` | `--agent antigravity --model gemini-4-neon-high` |
+| Mecânico: scaffold, docs, imports, config pontual, bump | `implementer` | `--agent antigravity --model gemini-4-neon-low` |
+| Simples: 1 lib, causa conhecida, spec óbvia | `implementer` | `--agent antigravity --model gemini-4-neon-medium` |
+| Médio: 2–3 libs, teste novo, e2e, migração mecânica | `implementer`, `migration-assistant` | `--agent antigravity --model gemini-4-neon-high` |
 | Investigação de causa | `bug-investigator` | Claude, `opus` `high` (`xhigh` após falha) |
 | Alta com spec executável do Opus (arquivos, ações, aceite, gate) | `implementer` | `--agent antigravity --model gemini-4-neon-high` + gate `code-reviewer` Opus `xhigh` |
 | Exceções: decisão aberta, P0/hotfix em produção, segredo, pagamento real, migration destrutiva sobre dado de produção, falha em `neon-high` e `carbon-high` | `implementer` | Claude, `opus` `xhigh` + gate `code-reviewer` |
@@ -296,39 +293,25 @@ que importam. Os hooks do Git continuam valendo.
 
 | Skill | Tier | `model` | `effort` | O que faz | Por quê |
 |---|---|---|---|---|---|
-| `code-reviewer` | 👑 T1-gate | `opus` | `xhigh` | Checklist de review de diff | Fonte do checklist do gate final |
-| `arch-doctor` | 🧠 T2 | `opus` | `xhigh` | Auditoria profunda contra a base de arquitetura (19 docs) | Julgamento sobre compliance de camadas — recall-bound |
 | `architecture-reviewer` | 🧠 T2 | `opus` | `xhigh` | Review de decisão arquitetural (tradeoff, DR) | Mesma classe de julgamento do agente homônimo |
 | `debugger` | 🧠 T2 | `opus` | `xhigh` | Investigação exploratória de bug | Root cause = hipótese + refutação |
-| `pattern-advisor` | 🧠 T2 | `opus` | `high` | Recomenda padrão do catálogo | Escolha errada de padrão custa caro downstream |
 | `pentest-backend-nestjs` | 🧠 T2 | `opus` | `xhigh` | OWASP API Top 10 no backend | Adversarial, recall-bound |
 | `pentest-mobile-react-native` | 🧠 T2 | `opus` | `xhigh` | OWASP MASVS / Mobile Top 10 | Adversarial, recall-bound |
 | `pentest-supply-chain` | 🧠 T2 | `opus` | `xhigh` | SCA/CVE, CI/CD, Docker, SBOM | Adversarial, recall-bound |
 | `pentest-web-angular` | 🧠 T2 | `opus` | `xhigh` | OWASP Top 10 Web, DOM security | Adversarial, recall-bound |
-| `performance-auditor` | 🧠 T2 | `opus` | `xhigh` | N+1, race, leak | Detecção depende de rastrear caminhos |
 | `security-auditor` | 🧠 T2 | `opus` | `xhigh` | SAST, secrets, SCA | Falso-negativo é caro |
 | `arch-validator` | ⚙️ T3 | `sonnet` | `low` | Valida tags, boundaries e matriz de dependências via Nx | Checagem determinística contra regra escrita |
-| `coder` | ⚙️ T3 | `sonnet` | `high` | Gera/refatora código seguindo padrões definidos | Execução a partir de padrão já decidido |
-| `docs-writer` | ⚙️ T3 | `sonnet` | `medium` | Documenta decisão já tomada | Redação, não decisão |
-| `domain-scaffolder` | ⚙️ T3 | `sonnet` | `low` | Vertical slice completo (domain→feature) | Boilerplate determinístico com tags/paths |
-| `e2e-tester` | ⚙️ T3 | `sonnet` | `high` | Teste E2E em browser real | Fluxo longo, muitos passos, precisa persistir |
 | `migration-assistant` | ⚙️ T3 | `sonnet` | `high` | Migra padrão legado → moderno | Execução mecânica com armadilhas semânticas |
-| `test-writer` | ⚙️ T3 | `sonnet` | `high` | Testes unitários a partir de spec | Execução |
-| `type-safety-auditor` | ⚙️ T3 | `sonnet` | `medium` | Varre `any`, generics ausentes, casts | Varredura por padrão + recomendação simples |
-| `explorer` | 🔧 T4 | `haiku` | — | Mapeia estrutura/implementações | Busca mecânica — prefira o agente `Explore` |
 | `git-operator` | 🔧 T4 | `haiku` | — | Diff, status, commit convencional | Operação de toolchain |
-| `import-fixer` | 🔧 T4 | `haiku` | — | Ordem de imports e barrels | Transformação por regra fixa |
-| `nx-operator` | 🔧 T4 | `haiku` | — | Generators, affected, graph | Wrapper de CLI |
-| `qa-runner` | 🔧 T4 | `haiku` | — | Pipeline lint/test/build | Mecânico puro |
 
 ### Skill ou agente? (estas têm par)
 
-`architecture-reviewer` → `architecture-reviewer`, `code-reviewer` → `code-reviewer`, `coder` → `implementer`, `debugger` → `bug-investigator`, `pentest-backend-nestjs` → `pentester`, `pentest-mobile-react-native` → `pentester`, `pentest-supply-chain` → `pentester`, `pentest-web-angular` → `pentester`, `performance-auditor` → `performance-auditor`, `qa-runner` → `qa-runner`, `security-auditor` → `security-auditor`, `test-writer` → `implementer`
+`architecture-reviewer` → `architecture-reviewer`, `debugger` → `bug-investigator`, `pentest-backend-nestjs` → `pentester`, `pentest-mobile-react-native` → `pentester`, `pentest-supply-chain` → `pentester`, `pentest-web-angular` → `pentester`, `security-auditor` → `security-auditor`
 
 | Você quer | Use |
 |---|---|
 | Rodar isso **como o turno inteiro** (`/nome`, resultado direto na conversa) | a **skill** |
-| Uma **etapa dentro de um fluxo** (`/task`, `/validate`, `/audit-report`) | o **agente** — janela de contexto própria, `tools` restrito, `maxTurns`, `memory`, e sem contaminar o modelo do turno |
+| Uma **etapa dentro de um fluxo** (`/plan`, `/task`) | o **agente** — janela de contexto própria, `tools` restrito, `maxTurns`, `memory`, e sem contaminar o modelo do turno |
 | Material de referência dentro de outro agente | preload via campo `skills:` do agente |
 
 O conteúdo (checklist, comandos, formato de output) mora na `SKILL.md`; o agente referencia, não duplica.
@@ -340,26 +323,12 @@ O conteúdo (checklist, comandos, formato de output) mora na `SKILL.md`; o agent
 | Comando | Executor(es) | Tier | Gate final |
 |---|---|---|---|
 | `/plan` | `bug-investigator` ou `enhancement-analyst` → `prd-writer` | T2 xhigh → T1 high | humano aprova a PRD |
-| `/orchestrate` | lead (Opus) → analistas em paralelo → `prd-writer` | T1 → T2 → T1 | humano aprova as PRDs |
 | `/spec` | `spec-writer` | T2 opus high | lead revisa cada spec |
 | `/task` | `implementer` → `qa-runner` (sempre) → revisão do lead (diff ≤ ~300 linhas em `origin/[base]...HEAD`) ou `code-reviewer` (diff maior) | T3 → T4 → T1 (lead) ou T1 xhigh | review do diff |
-| `/task-team` | `implementer` × N (worktree) → `qa-runner` → `code-reviewer` | T3 → T4 → T1 | integração do sprint |
 | `/review` | `code-reviewer` | T1 xhigh | — |
-| `/validate` | `qa-runner` → `code-reviewer` → `arch-validator` | T4 → T1 → T3 low | consolidação |
-| `/audit-report` | `performance-auditor` + `security-auditor` + `architecture-reviewer` (fan-out) | T2 xhigh | lead consolida |
 | `/pentest` | `pentester` (+ skills `pentest-*`) | T2 xhigh | relatório com PoC e CVSS |
 | `/debug` | `bug-investigator` | T2 xhigh | hipótese confirmada com evidência |
-| `/arch-audit` | skill `arch-doctor` | T2 xhigh | score + plano de correção |
-| `/type-audit` | skill `type-safety-auditor` | T3 medium | lista priorizada |
-| `/commit` | skill `git-operator` | T4 | — |
-| `/scaffold` | skill `domain-scaffolder` | T3 low | `qa-runner` valida o build |
-| `/fix-imports` | skill `import-fixer` | T4 | lint |
 | `/migrate` | skill `migration-assistant` | T3 high | `qa-runner` → `code-reviewer` |
-| `/e2e` | skill `e2e-tester` | T3 high | — |
-| `/affected` | skill `nx-operator` | T4 | — |
-| `/suggest-pattern` | skill `pattern-advisor` | T2 high | — |
-
-Sem rota fixa (rodam no lead ou delegam conforme o caso): `/pr`, `/update_docs`.
 
 ---
 
@@ -368,7 +337,7 @@ Sem rota fixa (rodam no lead ou delegam conforme o caso): `/pr`, `/update_docs`.
 | Situação | Padrão |
 |---|---|
 | N análises read-only independentes | **Fan-out**: N spawns em UMA mensagem, sem coordenação |
-| N specs a implementar, com ou sem dependência | **Team**: teammates `implementer` + task list compartilhada + `isolation: worktree`; dependência via `blockedBy` |
+| N specs a implementar, com ou sem dependência | Um `/task` por spec; dependências em sequência |
 | 1 unidade de trabalho | **Agente único** do tier certo, sem overhead |
 | Qualquer implementação concluída | **Gate obrigatório**: `qa-runner` (T4) → `code-reviewer` (T1); no `/task`, diff ≤ ~300 linhas (`origin/[base]...HEAD`) é revisado pelo lead (decisão do mantenedor), com o `qa-runner` rodando sempre |
 
