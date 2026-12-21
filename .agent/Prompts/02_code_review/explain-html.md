@@ -176,7 +176,7 @@ Quando `[TOPICO]` envolve múltiplos arquivos ou camadas, divida:
 
 | Sub-agente | Tarefa | Retorno |
 |------------|--------|---------|
-| `explorer` | Mapear arquivos/símbolos do tópico | Lista `path:linha` + 1 frase |
+| `Explore` | Mapear arquivos/símbolos do tópico | Lista `path:linha` + 1 frase |
 | `debugger` (opcional) | Causa raiz se for bug | Hipótese + evidência |
 
 O coordenador então monta o HTML único com base nos sumários.
@@ -224,7 +224,7 @@ FOCO: arquitetura
 
 - ❌ Pedir explicação genérica sem `[TOPICO]` específico → vira essay de Wikipedia
 - ❌ `[NIVEL]: avancado` quando o leitor é iniciante → frustração
-- ❌ Listar 20 arquivos em `[ARQUIVOS]` → estoura contexto. Use sub-agente `explorer`.
+- ❌ Listar 20 arquivos em `[ARQUIVOS]` → estoura contexto. Use sub-agente `Explore`.
 - ❌ Misturar 3 tópicos em 1 HTML → fica longo demais. Gere 3 HTMLs.
 
 ---

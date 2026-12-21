@@ -16,11 +16,7 @@
 - Completo na mudança: atualize chamadores, testes, fixtures e exports afetados
 - NUNCA cortar: validação em fronteira de confiança, tratamento de erro contra perda de dados, segurança, acessibilidade, estados de UI
 - Termine com 1–2 linhas: o que não foi feito/verificado e o risco
-
-### Navegação barata
-
-- Se `graphify-out/graph.json` existe: `graphify def|explain --all|importers|outline` antes de `grep` amplo; DI (`inject()`) aparece em `explain`, não em `callers`
-- Leia trechos (`offset`/`limit`), não arquivos inteiros; saída integral de comando só com `rtk bypass`
+- Leia trechos (`offset`/`limit`), não arquivos inteiros
 
 ### TypeScript
 
@@ -37,6 +33,7 @@
 - `inject()` (NO constructor injection)
 
 ### PrimeNG
+
 - Componentes: `p-button`, `p-select`, `p-date-picker`, `p-table`
 - Campos de texto são diretivas sobre o elemento nativo: `<input pInputText>` e `<textarea pTextarea>` (não existem `p-inputtext`, `p-inputtextarea` nem `p-textarea`)
 - Templates: `#header`, `#body` (NO `pTemplate=`)

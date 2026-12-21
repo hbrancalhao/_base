@@ -4,14 +4,13 @@ Scripts para gerenciar a estrutura de contextos de IA.
 
 **Scripts disponíveis**:
 
-| Script                 | Propósito                                                                                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `propagar-docs.mjs`    | **Atualiza a documentação (`.agent/`) dos projetos** sem apagar o que é do projeto (roda do \_base)                                         |
-| `setup.sh --update`    | Atualiza projeto existente com a base (roda de dentro do alvo)                                                                              |
-| `sync-context.sh`      | Sincroniza estrutura completa para um alvo (roda do \_base)                                                                                 |
-| `init-context.sh`      | Inicializa estrutura em projeto novo (baixa do GitHub)                                                                                      |
-| `setup-token-tools.sh` | Instala RTK (hook global) e Graphify na máquina; `--graph` gera o grafo de código do projeto atual. Ver `.agent/System/token_efficiency.md` |
-| `update-ai-guard.sh`   | Aplica APENAS AI-Guard (performance + segurança + arquitetura)                                                                              |
+| Script               | Propósito                                                                                           |
+| -------------------- | --------------------------------------------------------------------------------------------------- |
+| `propagar-docs.mjs`  | **Atualiza a documentação (`.agent/`) dos projetos** sem apagar o que é do projeto (roda do \_base) |
+| `setup.sh --update`  | Atualiza projeto existente com a base (roda de dentro do alvo)                                      |
+| `sync-context.sh`    | Sincroniza estrutura completa para um alvo (roda do \_base)                                         |
+| `init-context.sh`    | Inicializa estrutura em projeto novo (baixa do GitHub)                                              |
+| `update-ai-guard.sh` | Aplica APENAS AI-Guard (segurança + arquitetura)                                                    |
 
 ## Documentação: use `propagar-docs.mjs`
 
@@ -387,7 +386,7 @@ curl -fsSL https://raw.githubusercontent.com/USER/REPO/main/scripts/init-context
 
 ## update-ai-guard.sh
 
-Aplica **apenas** a stack de auditoria AI-Guard (3 agents + 3 skills + 1 slash command + 3 docs espelho). Ideal para projetos que já têm `.agent/` e `.claude/` configurados e querem adicionar só o novo.
+Aplica **apenas** a stack de auditoria AI-Guard (2 agents + 2 skills). Ideal para projetos que já têm `.agent/` e `.claude/` configurados e querem adicionar só o novo.
 
 ### Uso
 
@@ -405,23 +404,15 @@ Aplica **apenas** a stack de auditoria AI-Guard (3 agents + 3 skills + 1 slash c
 ### Arquivos sincronizados
 
 ```
-.claude/skills/performance-auditor/SKILL.md
 .claude/skills/security-auditor/SKILL.md
 .claude/skills/architecture-reviewer/SKILL.md
-.claude/agents/performance-auditor.md
 .claude/agents/security-auditor.md
 .claude/agents/architecture-reviewer.md
-.claude/commands/audit-report.md
-.agent/Agents/quality/@performance-auditor.md
-.agent/Agents/quality/@security-auditor.md
-.agent/Agents/quality/@architecture-reviewer.md
 ```
 
 ### O que fazer depois
 
-1. Adicionar linha `AI-Guard` na tabela Agent Categories do `CLAUDE.md` e `.claude/CLAUDE.md`
-2. Atualizar `.agent/Agents/README.md` (seção quality)
-3. Rodar `/audit-report` no Claude Code
+1. Commitar `.claude/skills` e `.claude/agents`
 
 ### Quando usar
 

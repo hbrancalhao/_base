@@ -126,9 +126,7 @@ Os prompts desta pasta complementam os slash commands existentes (vide `.claude/
 |-------|--------------------------|
 | `/plan WORK-xxxx` | Two-way (após `spec-clarify`) |
 | `/spec` | Tasks/ (geração de spec executável) |
-| `/orchestrate` | Two-way + Code Review (multi-task) |
 | `/review` | Code Review |
-| `/audit-report` | Code Review (audit-architecture) |
 | `/pentest` | Code Review (security) |
 
 ---

@@ -3,7 +3,7 @@ name: architecture-reviewer
 description: >
   Arquiteto sênior que revisa decisões arquiteturais introduzidas por IA em Angular/NestJS/Nx.
   Valida tradeoffs documentados, confiabilidade (testes de falha) e contingências (disaster
-  recovery). Acionado em relatórios completos ou via `@architecture-reviewer`.
+  recovery). Acionado via `@architecture-reviewer`.
 tools: Read, Glob, Grep, Bash
 model: opus
 permissionMode: default

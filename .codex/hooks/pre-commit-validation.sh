@@ -24,7 +24,7 @@ git rev-parse --verify HEAD~1 >/dev/null 2>&1 && nx_scope=(affected --base=HEAD~
 
 staged_typescript_files="$(git diff --cached --name-only --diff-filter=ACMR -- '*.ts' '*.tsx')"
 if [[ -n "$staged_typescript_files" ]] && has_staged_match ': any' <<< "$staged_typescript_files"; then
-  printf '%s\n' 'TYPE SAFETY WARNING: staged TypeScript contains : any. Run $type-audit before committing.' >&2
+  printf '%s\n' 'TYPE SAFETY WARNING: staged TypeScript contains : any. Replace them with explicit types before committing.' >&2
 fi
 
 if has_staged_match "throw new Error\\('TODO'\\)" <<< "$staged_typescript_files"; then

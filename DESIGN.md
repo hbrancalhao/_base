@@ -366,7 +366,7 @@ Checklist do revisor. Cite os IDs em review e em waiver.
 2. **Plano da tela.** O trabalho (a ação que a tela existe para permitir), o objeto-assinatura, a composição e os estados. Teste do espelho: um produto vizinho da mesma categoria receberia exatamente esta tela? Se sim, mude uma decisão e diga qual.
 3. **Crítica antes do código.** Nota de 1 a 5 em Hierarquia (sobrevive a apertar os olhos), Especificidade (não serviria a outro produto), Contenção (algo de que você gostava foi cortado) e Execução (passaria no Piso de primeira). Abaixo de 3, revise o plano antes de escrever código.
 4. **Construção.** Tokens, componentes PrimeNG, facade com o estado. Os estados vêm antes do caminho feliz.
-5. **Varredura.** Percorra o [Do's and Don'ts](#dos-and-donts) no diff. Renderize em 375, 768, 1280 e 1920px, claro e escuro (MCP `chrome-devtools` ou `@e2e-tester`). Calcule o contraste de todo par de cor novo.
+5. **Varredura.** Percorra o [Do's and Don'ts](#dos-and-donts) no diff. Renderize em 375, 768, 1280 e 1920px, claro e escuro (MCP `chrome-devtools`). Calcule o contraste de todo par de cor novo.
 6. **Revisão de contexto fresco.** Quem construiu é o pior revisor. Mande ao subagente revisor só os screenshots, o diff e este arquivo, sem a sua justificativa. Registre o resultado real no PR: `Piso: 0 falhas | Reflexo: 2 (1 waiver: R7) | Acabamento: 3 respondidos`. Aprovação fabricada também é slop.
 
 ## Desvios conhecidos

@@ -54,18 +54,6 @@
           }
         ]
       }
-    ],
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-refresh.sh"],
-            "timeout": 5
-          }
-        ]
-      }
     ]
   },
   "permissions": {

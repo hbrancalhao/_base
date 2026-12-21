@@ -75,5 +75,3 @@ Thumbs.db
 # Configuração local do propagar-docs (projetos reais; não versionar)
 scripts/propagar-docs.config.local.json
 
-# Graphify (derived code graph, rebuilt locally)
-graphify-out/
