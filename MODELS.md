@@ -247,6 +247,9 @@ ou para downgrade consciente em sub-tarefa mecânica.
 
 ### 6.1 Mão de obra no Antigravity (worker Orca)
 
+> A tabela abaixo é referência. Quem despacha verifica a disponibilidade das IAs alternativas e
+> decide modelo e effort com o Opus, pela complexidade (dono, 2026-12-20).
+
 Decisão do dono, 2026-12-18. Quando o executor roda como **worker Orca** (sessão própria em
 worktree, e não como subagente dentro da sessão), ele inicia no Antigravity com Gemini 4, para
 poupar a cota da Anthropic. Subagentes nativos dentro de uma sessão Claude seguem a tabela §6/§7.
