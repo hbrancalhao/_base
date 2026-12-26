@@ -13,7 +13,7 @@
 
 ---
 
-All tasks **MUST** be delegated to specialized sub-agents. The primary agent acts as orchestrator only.
+Os fluxos `/plan`, `/spec`, `/task`, `/review` e `/pentest` delegam aos agentes da tabela abaixo; siga o fluxo do comando quando ele for usado. Fora deles, trabalhe direto: subagente custa caro (relê o contexto, explora de novo e devolve um relatório que você relê), então delegue só trabalho grande, independente e paralelizável, como uma investigação ampla em vários arquivos, e não o que você termina em poucas chamadas de ferramenta. Ao delegar, passe o briefing completo de uma vez e não refaça o trabalho do subagente. Os gates `qa-runner` → `code-reviewer` continuam valendo para toda implementação.
 
 ---
 
@@ -39,7 +39,8 @@ All tasks **MUST** be delegated to specialized sub-agents. The primary agent act
 | 1 | `fable` / `high` | `gpt-6-sol` / `high` | Planejar + sintetizar (único uso de Fable, além do advisor) | `prd-writer` |
 | 1-gate | `opus` / `xhigh` | `gpt-6-sol` / `xhigh` | Aprovar (gate final) | `code-reviewer` |
 | 2 | `opus` / `xhigh` | `gpt-6-sol` / `xhigh` | Investigar / adversarial | `bug-investigator`, `enhancement-analyst`, `pentester`, `security-auditor`, `architecture-reviewer` |
-| 3 | `sonnet` / `high` | `gpt-6-sol` / `high` | Executar o que já foi decidido | `implementer`, `spec-writer` |
+| 2 | `opus` / `high` | `gpt-6-sol` / `high` | Escrever a spec (decisão) | `spec-writer` |
+| 3 | `sonnet` / `high` | `gpt-6-sol` / `high` | Executar o que já foi decidido | `implementer` |
 | 4 | `haiku` / — | `gpt-6-luna` / `low` | Braçal mecânico | `qa-runner`, skills de toolchain/git |
 
 **`model` = capacidade. `effort` = quanto trabalho (arquivos lidos, verificação, terminar a tarefa).**
@@ -72,9 +73,9 @@ The `.agent/` folder contains all critical project documentation organized to pr
 
 # Core Rules for AI Assistants
 
-## 🎯 Primary Directive
+## 🎯 Referências de arquitetura
 
-Architecture (Always Read First)
+Consulte sob demanda, no trecho que a tarefa precisa:
 
 | Document                                                              | Purpose                            |
 | --------------------------------------------------------------------- | ---------------------------------- |
@@ -85,9 +86,9 @@ Architecture (Always Read First)
 | [Barrel Best Practices](.agent/System/barrel_best_practices.md)       | Export rules                       |
 | [Design System & Anti-slop](DESIGN.md)                                | Tokens, UI rules, anti-slop        |
 
-## 🎯 Primary Directive
+## 🎯 Padrões
 
-**READ FIRST**: `.agent/README.md` - This file contains the complete structure and purpose of the `.agent/` folder.
+`.agent/README.md` é o índice da pasta `.agent/`: use-o para achar o doc da área afetada.
 
 **CODE PATTERN**
 
@@ -396,14 +397,14 @@ Frontend (`type:data-access`, `type:feature`, `type:ui`, `type:app` — `apps/we
 
 → See `.agent/SOPs/git_commit_instructions.md`
 
-`feat:` | `fix:` | `docs:` | `refactor:` | `test:` | `chore:`
+`feat:` | `fix:` | `docs:` | `style:` | `refactor:` | `perf:` | `test:` | `build:` | `ci:` | `chore:`
 
 ---
 
 ## 📋 Workflow
 
 ```
-1. Read .agent/README.md
+1. Localize no índice (.agent/README.md) o doc da área afetada
 2. Follow .agent/System/ and .agent/SOPs/
 3. Update .agent/ after changes
 ```

@@ -20,40 +20,7 @@ Investigate bugs, errors, and unexpected behavior in the codebase.
   scope: [where to investigate]
 ```
 
-## Investigation Process
-
-1. **GATHER INFO** - Read error, identify file/line, expected vs actual
-2. **LOCATE** - Find failing code, read context, identify inputs/outputs
-3. **TRACE** - Follow data flow backwards, check value sources
-4. **IDENTIFY ROOT CAUSE** - Why it happens, what triggers it
-5. **PROPOSE FIX** - Minimal change, consider edge cases
-
-## Common Error Patterns
-
-### Null/Undefined Access
-```
-Cannot read property 'X' of undefined
-```
-**Causes:** Async data not loaded, optional property, wrong path
-**Check:** Where value comes from, loading state, signal initialization
-
-### Signal Not Updating
-**Causes:** Mutation instead of set(), missing computed dependency
-**Check:** signal.set() called, computed dependencies, change detection
-
-### Test Mock Issues
-```
-Expected spy to be called
-```
-**Causes:** Mock not injected, wrong method name, async not awaited
-**Check:** TestBed providers, mock matches service, async handling
-
-### Import/Module Errors
-```
-Module not found
-```
-**Causes:** Wrong path, missing export in index.ts, tsconfig paths
-**Check:** Exact path, index.ts exports, tsconfig.base.json
+Find the root cause in the code before proposing a fix, and keep the fix minimal. Imports in this workspace are direct (`@scope/lib/path/file`); see `.agent/System/barrel_best_practices.md` before suggesting a barrel export.
 
 ## Debugging Tools
 

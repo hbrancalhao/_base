@@ -71,7 +71,6 @@ Before saving, verify:
 - Write in Portuguese (this is a Brazilian team)
 - Use direct, clear language — no jargon or filler
 - Be specific: "Adicionar metodo `loadTenants()` ao `TenantFacade`" instead of "Atualizar o facade"
-- Keep sentences short — max 20 words each
 - Use tables for structured data, prose only for context
 - Do NOT include code snippets in the DEV_PRD — that's for the spec. The one exception: the "Criterios de Aceite" table holds commands (command + expected result)
 

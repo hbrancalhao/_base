@@ -54,17 +54,4 @@ O agente carrega o context pack e as docs de referência por conta própria (jus
 
 ## Output
 
-```markdown
-## Code Review: [files]
-
-### Summary
-- Critical: [N]
-- High: [N]
-- Medium: [N]
-- Low: [N]
-
-### Issues
-[List issues with severity and fix suggestions]
-
-### Verdict: APPROVE / REQUEST CHANGES
-```
+O relatório segue o formato de `.claude/agents/code-reviewer.md` (veredicto `APPROVE | APPROVE_WITH_NOTES | REQUEST_CHANGES` e tabela de findings).

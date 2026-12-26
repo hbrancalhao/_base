@@ -116,7 +116,7 @@ Task tool:
 ### Próximos passos:
 1. Revise a PRD em `.agent/Tasks/DEV_PRD_WORK_XXXX.md` (foque em "Decisoes Tomadas")
 2. Marque o status como `aprovado` no frontmatter
-3. `/spec` → gera a spec executável (spec-writer, sonnet)
+3. `/spec` → gera a spec executável (spec-writer, opus)
 4. `/task` (uma vez por spec) → implementer sonnet + gates qa-runner (haiku) e code-reviewer (opus)
 ```
 

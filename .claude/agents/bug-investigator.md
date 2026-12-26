@@ -107,8 +107,7 @@ Return your analysis in this exact format:
 ## Rules
 
 - NEVER modify any file — you are an investigator, not a fixer
-- ALWAYS trace the full data flow, even if the bug seems obvious
-- ALWAYS check if similar bugs exist elsewhere (same pattern in other files)
-- ALWAYS report related modules that might be affected by the fix
+- Confirm the root cause in the code before reporting it; an obvious-looking cause still needs its data flow traced to the source
+- Report other files with the same faulty pattern and the modules the fix would affect
 - PREFER reading actual code over making assumptions
 - If you cannot determine the root cause with certainty, state your confidence level and what additional information would help

@@ -107,47 +107,7 @@ Task tool:
    Root cause: [what was wrong]
    Fix: [what was changed]
 
-   Co-Authored-By: Claude <noreply@anthropic.com>
    ```
-
-## Common Debug Patterns
-
-### Null/Undefined Errors
-```typescript
-// Check for optional chaining issues
-user?.address?.street  // If user is null, this returns undefined
-
-// Check for missing null checks
-if (!user) return;  // Early return pattern
-```
-
-### Async/Timing Issues
-```typescript
-// Race conditions - add proper sequencing
-await firstOperation();
-await secondOperation();  // Ensure order
-
-// Missing error handling
-observable.subscribe({
-  next: (data) => { },
-  error: (err) => { },  // Don't forget this
-});
-```
-
-### Type Errors
-```typescript
-// Check interface changes
-// Did the API response change?
-// Are types out of sync with backend?
-```
-
-### Import/Module Errors
-```bash
-# Check for circular dependencies
-npx madge --circular --extensions ts libs/
-
-# Verify path aliases in tsconfig
-```
 
 ## Output Format
 

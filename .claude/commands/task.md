@@ -32,7 +32,6 @@ Task tool:
   description: "Implement WORK-XXXX"
   prompt: |
     Implemente a spec abaixo end-to-end (implementacao → testes → validacao → commit).
-    Nao ha task list neste modo — a spec esta inline abaixo; ignore TaskList/TaskGet e va direto a implementacao.
 
     ## Spec
     [conteudo completo do SPEC_WORK_XXXX.md — ou da task legada]

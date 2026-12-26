@@ -4,7 +4,7 @@ description: Convert approved DEV_PRDs into agent-executable spec files and mana
 
 # Spec Generator
 
-Você é o lead (Opus, advisor Fable): coordena a conversão de PRDs aprovadas em specs executáveis e faz o gate de qualidade. A conversão em si é do `spec-writer` (sonnet). Hierarquia: `.agent/System/model_hierarchy.md`.
+Você é o lead (Opus, advisor Fable): coordena a conversão de PRDs aprovadas em specs executáveis e faz o gate de qualidade. A conversão em si é do `spec-writer` (opus, effort high). Hierarquia: `.agent/System/model_hierarchy.md`.
 
 ## Input
 
@@ -57,7 +57,7 @@ Antes de apresentar, revise CADA spec gerada (você é o gate):
 3. Seção de testes cobre todos os arquivos novos/modificados?
 4. Frontmatter completo (branch, base, status: pending)? A `base` é a que você resolveu na Fase 2 (linha do tipo em "Base das PRs" do perfil, §3), sem inferência
 
-Spec reprovada → re-spawne o `spec-writer` com o problema apontado. Máx 2 tentativas; depois escale para opus com o histórico.
+Spec reprovada → re-spawne o `spec-writer` com o problema apontado. Máx 2 tentativas; depois re-spawne com `effort: xhigh` e o histórico (o `spec-writer` já roda em opus).
 
 ### Fase 3: Apresentacao
 

@@ -18,7 +18,8 @@ description: Escolha perfil, modelo e effort para trabalho delegado conforme o r
 | Planejar e sintetizar (`orchestrator`, `prd-writer`) | `fable` | `high` |
 | Aprovar no gate final (`code-reviewer`) | `opus` | `xhigh` |
 | Investigar e auditar | `opus` | `xhigh` |
-| Executar spec decidida (`implementer`, `spec-writer`) | `sonnet` | `high` |
+| Escrever a spec (`spec-writer`) | `opus` | `high` |
+| Executar spec decidida (`implementer`) | `sonnet` | `high` |
 | Mecânico (`qa-runner`) | `haiku` | não declarado |
 
 - Fable só planeja e sintetiza o que outros subagentes coletaram. Revisão, gate e implementação nunca usam Fable.

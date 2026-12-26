@@ -33,7 +33,7 @@ Before writing the spec, verify the current state of the codebase:
    Glob for each file path mentioned
    ```
 3. Read existing facades/services to get accurate method signatures
-4. Verify import paths and barrel exports
+4. Verify the direct import paths (`tsconfig.base.json` aliases)
 
 ### Step 4: Transform PRD into Spec
 
@@ -64,7 +64,7 @@ For each action in "Acoes Sequenciais":
    - Complete file structure expected
    - Pattern to follow (reference existing similar file)
    - Imports needed
-   - Exports to register in barrel
+   - Barrel export only when the file joins the lib's public API entry point (`.agent/System/barrel_best_practices.md`); never an internal-folder barrel
 
 ### Step 6: Define Tests
 
