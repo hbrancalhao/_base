@@ -44,13 +44,7 @@ Before validating, consult:
 
 ### Dependency Matrix
 
-| From ↓ / To → | feature | data-access | domain | ui | util |
-|---------------|:-------:|:-----------:|:------:|:--:|:----:|
-| **feature**   | ❌      | ✅          | ❌     | ✅ | ✅   |
-| **data-access**| ❌     | ❌          | ✅     | ❌ | ✅   |
-| **domain**    | ❌      | ❌          | ❌     | ❌ | ✅   |
-| **ui**        | ❌      | ❌          | ❌     | ✅ | ✅   |
-| **util**      | ❌      | ❌          | ❌     | ❌ | ✅   |
+A matriz de dependências vale como está em `.claude/CLAUDE.md` ("Matriz de dependências", com Shell e Data-Source). Ela é a fonte; esta skill não mantém cópia.
 
 ## Commands
 
