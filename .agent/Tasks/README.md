@@ -97,11 +97,6 @@ Don't create PRD for:
 ```
 User Request → EnterPlanMode → Write Plan → ExitPlanMode
                                                   ↓
-                                      ┌──────────────────────────────┐
-                                      │  Hook: plan-approved.mjs     │
-                                      │  points to the PRD to write  │
-                                      └──────────────────────────────┘
-                                                  ↓
                               ┌─────────────────────────────────────────┐
                               │ PRD in .agent/Tasks/PRD-YYYY-MM-###.md  │
                               └─────────────────────────────────────────┘

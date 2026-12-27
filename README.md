@@ -36,16 +36,9 @@ Arquitetura de libs documentada com:
 | Revisar | `/review` | `$review` |
 | Operações auxiliares | `/debug`, `/migrate`, `/pentest` | `$debug`, `$migrate`, `$pentest` |
 
-### Hooks Automatizados
+### Hooks
 
-| Hook | Função |
-|------|--------|
-| `UserPromptSubmit` | Injeta regras de arquitetura quando detecta implementação |
-| `PreToolUse` (Bash) | Valida lint/test/build antes de commits |
-| `PostToolUse` (ExitPlanMode) | Cria PRD automaticamente após aprovação |
-| `PostToolUse` (Write/Edit) | Auto-formata arquivos TS/HTML |
-| `SessionStart` | Carrega git log e arquivos alterados |
-| `Setup` | Executa `pnpm install` no --init |
+O único hook é o `commit-msg` do husky, que roda o commitlint na mensagem do commit. Claude Code e Codex não registram hooks.
 
 ### Agentes Especializados
 
@@ -330,12 +323,11 @@ Crie `.claude/settings.local.json` para configurações pessoais (não commitado
 │   │       ├── init-only.sh   # CI setup
 │   │       ├── update.sh      # Sync _base config
 │   │       └── maintenance.sh # Manutenção
-│   └── settings.json          # Configurações e hooks
+│   └── settings.json          # Modelo, permissões e env
 ├── .codex/                    # Configuração Codex
 │   ├── agents/                # Perfis TOML dos subagentes
-│   ├── hooks/                 # Hooks nativos e setup compartilhado
-│   ├── config.toml            # Agentes, MCPs e políticas do projeto
-│   └── hooks.json             # Eventos de lifecycle
+│   ├── hooks/                 # Setup compartilhado e utilitários
+│   └── config.toml            # Agentes, MCPs e políticas do projeto
 ├── .agent/skills/             # Skills Codex: especializadas + workflows `$nome`
 ├── .ruler/                    # Regras de injeção
 ├── bot-skills/                # Catálogo de skills para bots do Orca (opcional)
