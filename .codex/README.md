@@ -9,7 +9,6 @@ This repository keeps its versioned skills alongside the shared architecture and
 | Former Claude commands | `.agent/skills/{debug,migrate,pentest,plan,review,spec,task}` | Resolve `$name` through `AGENTS.md`. |
 | Specialized subagents | `.codex/agents/*.toml` | Spawn by the profile name, such as `implementer` or `code-reviewer`. |
 | MCP servers | `.codex/config.toml` | Inspect after restart with `/mcp verbose` or `codex mcp list`. |
-| Lifecycle hooks | `.codex/hooks.json` | Review and trust with `/hooks` before relying on them. |
 
 Codex's native project skill discovery scans `.agents/skills/`. This repository
 resolves its versioned skills through `AGENTS.md`. For native skill matching,

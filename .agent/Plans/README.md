@@ -19,21 +19,14 @@ This directory manages the planning workflow for Claude Code sessions, integrate
 
 1. The user asks for a feature and Claude enters Plan Mode.
 2. The plan is written to `.agent/Plans/*.md`.
-3. The user approves the plan (ExitPlanMode). The `plan-approved.mjs` hook finds the plan, reserves the next PRD ID and reminds Claude of the next steps. It does not write the PRD.
+3. The user approves the plan (ExitPlanMode).
 4. Claude investigates the context with subagents and writes the PRD to `.agent/Tasks/PRD-YYYY-MM-###_name.md`, following `.agent/Tasks/README.md`.
 5. The plan is archived in `.agent/Plans/archive/YYYY-MM-DD/`.
 6. Implementation follows the PRD, which tracks progress and acceptance criteria.
 
-## Hooks Configuration
+## Hooks
 
-Located in `.claude/settings.json`:
-
-| Hook | Trigger | Purpose |
-|------|---------|---------|
-| `plan-approved.mjs` | PostToolUse: ExitPlanMode | Points to the approved plan and the PRD path to create |
-| `prompt-router.mjs` | UserPromptSubmit | Adds the workflow reminder that fits the request |
-
-`archive-plan.sh` is not registered as a hook; run it by hand.
+No hook runs on plan approval. `archive-plan.sh` is a manual utility.
 
 ## Manual Commands
 

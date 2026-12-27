@@ -1,7 +1,6 @@
 #!/bin/bash
-# Archive Plan Hook
-# Archives plans to dated folders after ExitPlanMode
-# Triggered by PostToolUse:ExitPlanMode
+# Archive Plan
+# Archives plans to dated folders. Not registered as a hook: run it by hand.
 
 set -e
 

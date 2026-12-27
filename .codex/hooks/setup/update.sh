@@ -61,7 +61,6 @@ SYNC_ROOT_FILES=(
   ".claude/CLAUDE.md"
   ".claudeignore"
   ".codex/config.toml"
-  ".codex/hooks.json"
 )
 
 # Files to never overwrite (project-specific)
@@ -438,8 +437,8 @@ display_update_summary() {
     echo "     cd $TARGET_DIR && git diff"
     echo ""
     echo "  2. Verify project-specific settings:"
-    echo "     - .claude/settings.json (Claude hooks and permissions)"
-    echo "     - .codex/config.toml and .codex/hooks.json (Codex agents, MCPs, hooks)"
+    echo "     - .claude/settings.json (Claude model and permissions)"
+    echo "     - .codex/config.toml (Codex agents, MCPs)"
     echo "     - .mcp.json (MCP server configuration)"
     echo ""
     echo "  3. Commit:"

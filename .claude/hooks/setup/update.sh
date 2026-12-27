@@ -426,7 +426,7 @@ display_update_summary() {
     echo "     cd $TARGET_DIR && git diff"
     echo ""
     echo "  2. Verify project-specific settings:"
-    echo "     - .claude/settings.json (hooks, permissions)"
+    echo "     - .claude/settings.json (model, permissions)"
     echo "     - .mcp.json (MCP server configuration)"
     echo ""
     echo "  3. Commit:"

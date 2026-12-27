@@ -109,14 +109,14 @@ pnpm exec nx run-many -t lint --fix
 3. **Code Style**: Prettier integration
 4. **Best Practices**: ESLint recommended + Angular/NestJS rules
 
-### Pre-commit Hook
+### Git Hooks
 
 ```bash
-# .husky/pre-commit
-pnpm exec lint-staged
+# .husky/commit-msg
+pnpm exec commitlint --edit
 ```
 
-O hook do Git roda o `lint-staged` (`.lintstagedrc.cjs`: Prettier nos arquivos staged e ESLint nos de código). Lint, test e build dos projetos afetados rodam em outro ponto: no gate do Claude Code (`.claude/hooks/pre-commit-gate.sh`, antes de um `git commit` feito pelo agente), que executa `npx nx affected -t lint test build --base=HEAD~1`, e no CI. Para validar à mão com a base da branch: `pnpm nx affected -t lint test build --base=[base]`.
+O único hook do Git é o `commit-msg`, que valida a mensagem com o commitlint. Nenhum hook roda Prettier, ESLint, lint, test ou build: rode `pnpm nx affected -t lint test build --base=[base]` antes do commit, e o CI repete a validação na PR.
 
 ---
 
