@@ -25,7 +25,26 @@ function validEntry(entry) {
   );
 }
 
-/** Lê o registro (`caminho` para `{ blob, commit }`); arquivo inválido é erro, nunca registro vazio. */
+const validKept = (kept) =>
+  kept === undefined ||
+  (Array.isArray(kept) && kept.every((path) => typeof path === 'string'));
+
+/** Documentos apagados no `_base` que o projeto decidiu manter (`mantidos`); nunca são removidos. */
+export const keptOf = (registry) => registry.mantidos ?? [];
+
+function withKept(entries, kept) {
+  if (kept?.length) entries.mantidos = [...kept].sort();
+  return entries;
+}
+
+/** Cópia do registro que preserva `mantidos`. */
+export const copyRegistry = (registry) =>
+  withKept(new Map(registry), keptOf(registry));
+
+/**
+ * Lê o registro (`caminho` para `{ blob, commit }`, mais a lista opcional `mantidos`);
+ * arquivo inválido é erro, nunca registro vazio.
+ */
 export function parseRegistry(buffer) {
   let parsed;
   try {
@@ -41,20 +60,24 @@ export function parseRegistry(buffer) {
     docs !== null &&
     typeof docs === 'object' &&
     !Array.isArray(docs) &&
-    Object.values(docs).every(validEntry);
+    Object.values(docs).every(validEntry) &&
+    validKept(parsed.mantidos);
   if (!ok) {
     throw new RegistryError(
-      `${REGISTRY_PATH} tem formato inesperado (versão ${REGISTRY_VERSION}; cada documento precisa de "blob" e de "commit" com o SHA completo); corrija-o antes de rodar.`,
+      `${REGISTRY_PATH} tem formato inesperado (versão ${REGISTRY_VERSION}; cada documento precisa de "blob" e de "commit" com o SHA completo; "mantidos", se existir, é uma lista de caminhos); corrija-o antes de rodar.`,
     );
   }
-  return new Map(Object.entries(docs));
+  return withKept(new Map(Object.entries(docs)), parsed.mantidos);
 }
 
 export function serializeRegistry(entries) {
   const documentos = Object.fromEntries(
     [...entries].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
   );
-  return `${JSON.stringify({ versao: REGISTRY_VERSION, documentos }, null, 2)}\n`;
+  const kept = keptOf(entries);
+  const body = { versao: REGISTRY_VERSION, documentos };
+  if (kept.length) body.mantidos = kept;
+  return `${JSON.stringify(body, null, 2)}\n`;
 }
 
 export function readRegistryFile(file) {
@@ -70,7 +93,7 @@ export function readRegistryFile(file) {
 
 /** Aplica ao registro as entradas que avançam e remove as dos documentos apagados. */
 export function advanceRegistry(before, items, baseCommit) {
-  const after = new Map(before);
+  const after = copyRegistry(before);
   for (const item of items) {
     if (item.desregistrar) after.delete(item.caminho);
     else if (

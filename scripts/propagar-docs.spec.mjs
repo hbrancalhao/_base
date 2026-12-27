@@ -320,6 +320,53 @@ describe('classificação', () => {
     assert.equal(apagados[0].acao, 'remover');
   });
 
+  test('o apagado listado em "mantidos" no registro do projeto fica, e o registro preserva a lista', () => {
+    const kept = `${A}mantido.md`;
+    const w = world({
+      versions: [
+        { [kept]: doc(), [`${A}b.md`]: doc() },
+        { [kept]: null, [`${A}b.md`]: doc({ 3: 'b no V2' }) },
+      ],
+      project: {
+        [kept]: doc(),
+        [`${A}b.md`]: doc(),
+        [REGISTRY]: `${JSON.stringify({ versao: 1, documentos: {}, mantidos: [kept] })}\n`,
+      },
+    });
+    const { apagados } = report(run(w, ['--json']));
+    assert.deepEqual(
+      [apagados[0].acao, apagados[0].detalhe],
+      ['nenhuma', 'mantido pelo projeto'],
+    );
+    assert.equal(apply(w).code, 0);
+    assert.equal(existsSync(join(w.worktree, kept)), true);
+    assert.deepEqual(JSON.parse(read(w, REGISTRY)).mantidos, [kept]);
+    sh(w.worktree, 'add', '-A');
+    sh(w.worktree, 'commit', '-q', '-m', 'propaga');
+    const registered = run(w, [
+      '--registrar',
+      `${A}b.md`,
+      '--projeto',
+      'loja',
+      '--destino',
+      w.worktree,
+    ]);
+    assert.equal(registered.code, 0);
+    assert.deepEqual(JSON.parse(read(w, REGISTRY)).mantidos, [kept]);
+  });
+
+  test('"mantidos" que não é lista de caminhos é erro de formato do registro', () => {
+    const w = world({
+      versions: [{ [`${A}b.md`]: doc() }],
+      project: {
+        [`${A}b.md`]: doc(),
+        [REGISTRY]: `${JSON.stringify({ versao: 1, documentos: {}, mantidos: 'x' })}\n`,
+      },
+    });
+    const result = run(w, ['--json']);
+    assert.match(result.stdout + result.stderr, /formato inesperado.*mantidos/);
+  });
+
   test('só cria o ausente quando o grupo do projeto pede', () => {
     const w = fixture();
     const without = byPath(report(run(w, ['--json'])));
