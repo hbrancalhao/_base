@@ -2,7 +2,8 @@
 name: security-auditor
 description: |
   Security & Pentest Audit - Valida segurança de código gerado por IA: security lint, secret scan, scan de vulnerabilidades em dependências e pinagem de versões.
-  TRIGGERS: pentest, security review, audit security, security scan, scan de segurança, secret scan, vazamento de credenciais, exploit lib, vulnerabilidade, SAST, pinar dependências, lockfile, validar segurança, relatório completo, github actions security
+  Use para auditar a segurança do código e das mudanças do projeto: SAST, segredos expostos, dependências vulneráveis e versões sem pinagem.
+  Para auditoria ofensiva de CI/CD, Docker, lockfile e SBOM, use o pentest-supply-chain; para o pentest completo, use /pentest.
 model: opus
 effort: xhigh
 ---

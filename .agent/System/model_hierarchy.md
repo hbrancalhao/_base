@@ -11,8 +11,8 @@
 | 1 | `opus` (+ advisor `fable`) | `high` | Decidir | sessão lead |
 | 1 | `fable` | `high` | Planejar + sintetizar | `prd-writer` |
 | 1-gate | `opus` | `xhigh` | Aprovar (gate final) | `code-reviewer` |
-| 2 | `opus` | `xhigh` | Raciocínio profundo / adversarial | `bug-investigator`, `enhancement-analyst`, `pentester`, `security-auditor`, `architecture-reviewer` |
-| 2 | `opus` | `high` | Escrever a spec (decisão) | `spec-writer` |
+| 2 | `opus` | `xhigh` | Raciocínio profundo / adversarial | `bug-investigator`, `pentester`, `security-auditor`, `architecture-reviewer` |
+| 2 | `opus` | `high` | Analisar melhoria / escrever a spec | `enhancement-analyst`, `spec-writer` |
 | 3 | `sonnet` | `high` | Execução do que já foi decidido (subagente na sessão) | `implementer` |
 | 3-ag | `gemini-4-neon-*` no Antigravity | no id (`low`/`medium`/`high`) | Mão de obra como worker Orca, depois da spec | ver [MODELS.md §6.1](../../MODELS.md#61-mão-de-obra-no-antigravity-worker-orca) |
 | 4 | `haiku` | — (não declarado) | Braçal mecânico | `qa-runner`, skills de toolchain/git |

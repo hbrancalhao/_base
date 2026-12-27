@@ -38,8 +38,8 @@ Os fluxos `/plan`, `/spec`, `/task`, `/review` e `/pentest` delegam aos agentes 
 | 1 | `opus` / `high` + advisor `fable` | `gpt-6-sol` / `high` | Decidir | sessão lead |
 | 1 | `fable` / `high` | `gpt-6-sol` / `high` | Planejar + sintetizar (único uso de Fable, além do advisor) | `prd-writer` |
 | 1-gate | `opus` / `xhigh` | `gpt-6-sol` / `xhigh` | Aprovar (gate final) | `code-reviewer` |
-| 2 | `opus` / `xhigh` | `gpt-6-sol` / `xhigh` | Investigar / adversarial | `bug-investigator`, `enhancement-analyst`, `pentester`, `security-auditor`, `architecture-reviewer` |
-| 2 | `opus` / `high` | `gpt-6-sol` / `high` | Escrever a spec (decisão) | `spec-writer` |
+| 2 | `opus` / `xhigh` | `gpt-6-sol` / `xhigh` | Investigar / adversarial | `bug-investigator`, `pentester`, `security-auditor`, `architecture-reviewer` |
+| 2 | `opus` / `high` | `gpt-6-sol` / `high` | Analisar melhoria / escrever a spec | `enhancement-analyst`, `spec-writer` |
 | 3 | `sonnet` / `high` | `gpt-6-sol` / `high` | Executar o que já foi decidido | `implementer` |
 | 4 | `haiku` / — | `gpt-6-luna` / `low` | Braçal mecânico | `qa-runner`, skills de toolchain/git |
 

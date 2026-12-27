@@ -40,8 +40,8 @@ Os fluxos `/plan`, `/spec`, `/task`, `/review` e `/pentest` delegam aos agentes 
 | 1 | `opus` + advisor `fable` | `high` | Decidir | sessão lead |
 | 1 | `fable` | `high` | Planejar + sintetizar (único uso de Fable, além do advisor) | `prd-writer` |
 | 1-gate | `opus` | `xhigh` | Aprovar (gate final) | `code-reviewer` |
-| 2    | `opus`   | `xhigh`            | Investigar / adversarial       | `bug-investigator`, `enhancement-analyst`, `pentester`, `security-auditor`, `architecture-reviewer`   |
-| 2    | `opus`   | `high`             | Escrever a spec (decisão)      | `spec-writer`                                                                |
+| 2    | `opus`   | `xhigh`            | Investigar / adversarial       | `bug-investigator`, `pentester`, `security-auditor`, `architecture-reviewer`   |
+| 2    | `opus`   | `high`             | Analisar melhoria / escrever a spec      | `enhancement-analyst`, `spec-writer`                                                                |
 | 3    | `sonnet` | `high`             | Executar o que já foi decidido | `implementer`                                                                |
 | 4    | `haiku`  | — (não declarado)  | Braçal mecânico                | `qa-runner`, skills de toolchain/git                                |
 
