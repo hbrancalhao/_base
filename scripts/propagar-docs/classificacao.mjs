@@ -6,7 +6,7 @@ import { mergeFile, readBlobs, readPathHistory } from './git.mjs';
 import { MODEL_TABLE_FAILURE, changesModelTable } from './modelos.mjs';
 import { isProtected } from './protecao.mjs';
 import { analyzeReferences } from './auditoria.mjs';
-import { advanceRegistry } from './registro.mjs';
+import { advanceRegistry, keptOf } from './registro.mjs';
 import { normalizedDigest, similarity } from './texto.mjs';
 
 export const CLASS = {
@@ -303,6 +303,11 @@ function changedAfterReceiving(path, projectBlob, context) {
 }
 
 function classifyDeleted(path, projectBlob, context, available) {
+  if (keptOf(context.registry).includes(path)) {
+    return entry(path, CLASS.DELETED, ACTION.NONE, {
+      detalhe: 'mantido pelo projeto',
+    });
+  }
   if (changedAfterReceiving(path, projectBlob, context)) {
     return entry(path, CLASS.DELETED, ACTION.LIST, {
       detalhe: 'alterado depois de recebido',

@@ -81,17 +81,17 @@ ref remota do projeto (`refRemota`; `--ref` troca), sem ler o checkout do projet
 
 Cada documento do `escopo` do `_base` (menos `System/bots/**`) cai em uma classe:
 
-| Classe                       | Critério                                                                            | Ação                                                                                                   |
-| ---------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| igual                        | mesmo blob do `_base`                                                               | nenhuma                                                                                                |
-| cópia antiga                 | o blob já existiu naquele caminho no histórico do `_base`                           | troca                                                                                                  |
-| só formatação                | igual a uma versão do histórico sem espaço, linha em branco e alinhamento de tabela | troca; se for equivalente à versão atual, nenhuma                                                      |
-| modificado                   | mudou no projeto e há ancestral confiável                                           | mesclagem de três vias (`git merge-file`); sem conflito aplica, com conflito só lista                  |
-| sem ancestral confiável      | modificado; a versão mais parecida é a atual do `_base`                             | só lista                                                                                               |
-| mesmo nome, origem diferente | modificado; nenhuma versão do `_base` passa do limite de semelhança                 | só lista                                                                                               |
-| apagado no `_base`           | o caminho não existe mais no `_base` e o projeto ainda o tem                        | remove se for igual a uma versão do histórico (ou só diferir na formatação); se foi alterado, só lista |
-| ausente                      | o projeto não tem o documento                                                       | lista; cria só se o grupo estiver em `criar` do projeto                                                |
-| fora do grupo                | o grupo está em `excluir` do projeto                                                | nenhuma (lista os que o projeto já tem)                                                                |
+| Classe                       | Critério                                                                            | Ação                                                                                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| igual                        | mesmo blob do `_base`                                                               | nenhuma                                                                                                                                |
+| cópia antiga                 | o blob já existiu naquele caminho no histórico do `_base`                           | troca                                                                                                                                  |
+| só formatação                | igual a uma versão do histórico sem espaço, linha em branco e alinhamento de tabela | troca; se for equivalente à versão atual, nenhuma                                                                                      |
+| modificado                   | mudou no projeto e há ancestral confiável                                           | mesclagem de três vias (`git merge-file`); sem conflito aplica, com conflito só lista                                                  |
+| sem ancestral confiável      | modificado; a versão mais parecida é a atual do `_base`                             | só lista                                                                                                                               |
+| mesmo nome, origem diferente | modificado; nenhuma versão do `_base` passa do limite de semelhança                 | só lista                                                                                                                               |
+| apagado no `_base`           | o caminho não existe mais no `_base` e o projeto ainda o tem                        | remove se for igual a uma versão do histórico (ou só diferir na formatação); se foi alterado, só lista; se está em `mantidos`, nenhuma |
+| ausente                      | o projeto não tem o documento                                                       | lista; cria só se o grupo estiver em `criar` do projeto                                                                                |
+| fora do grupo                | o grupo está em `excluir` do projeto                                                | nenhuma (lista os que o projeto já tem)                                                                                                |
 
 ### Ancestral e registro de propagação
 
@@ -154,6 +154,11 @@ registro que o projeto removeu não é recriado, mesmo em grupo `criar`: fica li
   quando é único), considerando o projeto depois do plano; só os itens realmente removidos saem da busca.
 - O relatório lista as referências `.agent/...` e links que, depois do plano, apontam para arquivos inexistentes,
   separando as que o plano introduz das que já existiam e marcando se o destino existe no `_base`.
+- Documento que o `_base` apagou e o projeto ainda usa entra na lista `mantidos` do `.agent/propagacao.json` do
+  projeto (`"mantidos": [".claude/agents/x.md"]`, ao lado de `documentos`). O script não o remove nem o lista
+  como pendência (ação `nenhuma`, detalhe "mantido pelo projeto"), e `--aplicar` e `--registrar` preservam a lista.
+  A lista fica versionada no projeto, não na configuração local. Para voltar a receber a remoção, tire o caminho
+  da lista.
 
 ### Modelo e esforço: o que o script trava
 

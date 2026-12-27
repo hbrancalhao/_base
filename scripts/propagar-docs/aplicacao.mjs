@@ -19,6 +19,7 @@ import { gitSucceeds, gitText } from './git.mjs';
 import { assertWritable, isProtected } from './protecao.mjs';
 import {
   REGISTRY_PATH,
+  copyRegistry,
   describeRegistryIssues,
   findRegistryIssues,
   readRegistryFile,
@@ -245,7 +246,7 @@ export function registerDocuments(worktree, paths, base, filters) {
   if (issues.length > 0) {
     throw new ApplyRefusedError(describeRegistryIssues(issues, base));
   }
-  const after = new Map(before);
+  const after = copyRegistry(before);
   for (const path of normalized) {
     after.set(path, { blob: base.headTree.get(path).blob, commit: base.sha });
   }
