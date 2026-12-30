@@ -24,7 +24,7 @@ $ARGUMENTS
 
 ### Fase 2: Delegar ao Implementer
 
-Spawne UM `implementer` (sonnet via frontmatter). Sem worktree — trabalho solo direto na branch:
+Spawne UM `implementer` (sonnet via frontmatter). Sem worktree — trabalho solo direto na branch. Antes do primeiro acionamento, `git status --porcelain -uno -- ':(top,exclude)<arquivo da spec ou task>'` precisa sair vazio; se não sair (stage ocupado ou arquivo rastreado alterado), pare e pergunte, sem stash nem descarte. Não rastreado pode ficar, mas, se a spec precisa criar ou modificar um que já existe, pare e pergunte. Nos reenvios, o que está solto é do próprio `implementer`.
 
 ```
 Task tool:

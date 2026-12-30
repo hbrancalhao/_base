@@ -32,15 +32,15 @@ Extract migration type, scope, and mode from $ARGUMENTS.
 
 Before the scan, in both modes (the default scope, `affected`, depends on the base): resolve `[base]` (`refactor` e `chore` usam a linha de feature em "Base das PRs" do project_profile.md §3; vazia: pergunte) and run `git fetch origin [base]`.
 
-With the `affected` scope, in both modes, list the files the branch changed before the scan (not `nx show projects --affected`, which adds dependents). That list is the scope; if it is empty, say so and ask for a scope:
+With the `affected` scope, in both modes, list the files the branch changed before the scan (not `nx show projects --affected`, which adds dependents). That list is the scope; if it has no file the migration applies to, treat it as empty: say so and ask for a scope. The list limits the scan: a reference outside it may be adjusted when the migration requires it, and the report names those files.
 
 ```bash
 # one block: the variable does not survive between shell calls
 cd "$(git rev-parse --show-toplevel)"   # in a subdirectory, ls-files -o lists only that subdirectory
 merge_base=$(git merge-base origin/[base] HEAD)
 [ -n "$merge_base" ] || { echo "merge-base failed: stop" >&2; exit 1; }
-git diff --name-only --diff-filter=d "$merge_base"   # committed and uncommitted, without deleted files
-git ls-files -o --exclude-standard                   # new untracked files
+git -c core.quotePath=false diff --name-only --diff-filter=d "$merge_base"   # committed and uncommitted, without deleted files
+git -c core.quotePath=false ls-files -o --exclude-standard                   # new untracked files
 ```
 
 ### 3. Prepare the Working Tree (`--mode=fix` only)
@@ -48,7 +48,7 @@ git ls-files -o --exclude-standard                   # new untracked files
 1. Require a clean tree (`git status --porcelain` empty). If it is not, stop and ask: never stash or discard.
 2. Choose the branch before the scan:
    - Explicit scope: create the working branch with `git switch --no-track -c refactor/migrate-[type]-[date] origin/[base]` (o `type` de branch é `refactor` ou `chore`, conforme `.agent/SOPs/git_commit_instructions.md`; nunca `migration/`)
-   - `affected`: stay on the current branch, because the scope is its work. If the current branch is `[base]` itself, ask for an explicit scope.
+   - `affected`: stay on the current branch, because the scope is its work. With a detached HEAD, or on any branch listed in "Base das PRs" (project_profile.md §3), ask for an explicit scope.
 
 ### 4. Run Migration Scan
 
