@@ -87,7 +87,9 @@ Task tool:
 
 3. **Validate fix**:
    ```bash
-   npx nx affected -t test lint --base=HEAD~1
+   # [base]: linha do tipo da task em "Base das PRs" do project_profile.md §3; vazia: pergunte
+   git fetch origin [base]
+   npx nx affected -t test lint --base=origin/[base]
    ```
 
 ### Phase 5: Document
@@ -106,7 +108,6 @@ Task tool:
 
    Root cause: [what was wrong]
    Fix: [what was changed]
-
    ```
 
 ## Output Format

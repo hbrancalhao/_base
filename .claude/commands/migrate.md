@@ -59,7 +59,9 @@ When `--mode=fix`:
 ### 5. Post-Migration Validation
 
 ```bash
-npx nx affected -t lint test build --base=HEAD~1
+# [base]: linha do tipo da task em "Base das PRs" do project_profile.md §3; vazia: pergunte
+git fetch origin [base]
+npx nx affected -t lint test build --base=origin/[base]
 ```
 
 ## Migration Order (when using `all`)
