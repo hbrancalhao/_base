@@ -28,7 +28,7 @@ Migrates code from legacy Angular/TypeScript patterns to modern equivalents defi
 
 ## Available Migrations
 
-Use the official Angular schematics when one covers the migration (`standalone`, `control-flow`, `signals` inputs/outputs, `inject`) and review the result by hand. The rules below are what the schematics and general Angular knowledge do not cover.
+Use the official Angular schematics when one covers the migration (`standalone`, `control-flow`, `inputs-outputs`, `inject`) and review the result by hand. The rules below are what the schematics and general Angular knowledge do not cover.
 
 | Type | From → to | Project rules |
 |------|-----------|---------------|
@@ -84,7 +84,7 @@ Use the official Angular schematics when one covers the migration (`standalone`,
 | path/file.ts | *ngIf="x" | @if (x) |
 
 ### Verification
-- [ ] `npx nx affected -t lint` passes
-- [ ] `npx nx affected -t test` passes
-- [ ] `npx nx affected -t build` passes
+- [ ] `npx nx affected -t lint --base=origin/[base]` passes
+- [ ] `npx nx affected -t test --base=origin/[base]` passes
+- [ ] `npx nx affected -t build --base=origin/[base] --exclude=<excluded>` passes (`<excluded>`: "Projetos fora do build afetado" of `.agent/System/project_profile.md` §2; no `--exclude` when `nenhum` or empty)
 ```

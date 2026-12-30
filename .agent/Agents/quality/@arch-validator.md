@@ -224,4 +224,4 @@ SOLUTION:
 
 ## Integration with ESLint
 
-A regra é `@nx/enforce-module-boundaries`, com `depConstraints` no `eslint.config.mjs`. Toda tag `type:*` em uso precisa de uma entrada, inclusive Shell e Data-Source, porque projeto cujas tags não casam com nenhuma restrição não pode depender de outra lib.
+A regra é `@nx/enforce-module-boundaries`, com `depConstraints` no `eslint.config.mjs`. Toda tag `type:*` em uso precisa de uma entrada, inclusive Shell e Data-Source, porque projeto cujas tags não casam com nenhuma restrição não pode depender de outra lib. Se outra restrição casar (`sourceTag: '*'`, como a do `eslint.config.mjs` deste repositório, ou a de uma tag `scope:` do projeto), a falta da entrada `type:*` passa sem erro e a matriz de tipos não é cobrada dele.

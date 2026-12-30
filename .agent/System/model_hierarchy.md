@@ -75,4 +75,4 @@ Context pack — leia em UM batch antes de qualquer coisa:
 | ≥ 2 unidades independentes | Um `/task` por spec, em paralelo |
 | Unidades com dependência | Em sequência |
 | 1 unidade | 1 agente único do tier certo |
-| Implementação concluída | Gate: `qa-runner` (T4) → `code-reviewer` (T1 `xhigh`); no `/task`, diff ≤ ~300 linhas é revisado pelo lead, com o `qa-runner` sempre |
+| Implementação concluída | Gate: `qa-runner` (T4) → `code-reviewer` (T1 `xhigh`); exceção do `/task` e do `/debug`: diff até ~300 linhas é revisado pelo lead, com o `qa-runner` sempre (no `/task`, o diff é `origin/[base]...HEAD`; no `/debug`, vai de `git merge-base origin/[base] HEAD` até a árvore de trabalho, mais os arquivos novos não rastreados) |

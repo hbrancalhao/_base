@@ -57,7 +57,7 @@ Falhou? Pergunte: não sabia (→ sobe model) ou não se esforçou (→ sobe eff
 - Os comandos compartilhados são skills Codex em `.agent/skills/`. Ao receber `$plan`, `$spec`, `$task` ou outro nome, abra `.agent/skills/<nome>/SKILL.md` conforme `AGENTS.md`. Os slash commands em `.claude/commands/` continuam exclusivos do Claude Code.
 - Todo subagente recebe o context pack em 1 batch: `.agent/Prompts/_context/` (tech_stack + critical_rules + doc_references)
 - ≥ 2 unidades de trabalho independentes → um `/task` por spec, em paralelo; dependências em sequência; 1 unidade → agente único
-- Toda implementação passa pelos gates: `qa-runner` (T4) → `code-reviewer` (T1-gate `xhigh`); exceção do `/task`: diff até ~300 linhas (`origin/[base]...HEAD`) é revisado pelo lead, com o `qa-runner` sempre
+- Toda implementação passa pelos gates: `qa-runner` (T4) → `code-reviewer` (T1-gate `xhigh`); exceção do `/task` e do `/debug`: diff até ~300 linhas é revisado pelo lead, com o `qa-runner` sempre (no `/task`, o diff é `origin/[base]...HEAD`; no `/debug`, vai de `git merge-base origin/[base] HEAD` até a árvore de trabalho, mais os arquivos novos não rastreados)
 
 **Advisor (Claude Code):** consulte o advisor antes de fechar um plano que toca ≥ 3 libs ou muda arquitetura, quando o mesmo erro aparecer pela segunda vez e antes de declarar concluída uma tarefa longa. Fora disso, não consulte — cada chamada relê a sessão inteira.
 

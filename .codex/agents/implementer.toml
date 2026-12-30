@@ -70,6 +70,8 @@ If ANY fails:
 
 ## Commit Protocol
 
+If the prompt asks to leave the changes uncommitted, do not commit: report the changed files instead of the commit SHA.
+
 When validation passes:
 
 1. Stage only the files you created/modified:

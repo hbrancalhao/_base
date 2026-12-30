@@ -324,12 +324,12 @@ O conteúdo (checklist, comandos, formato de output) mora na `SKILL.md`; o agent
 
 | Comando | Executor(es) | Tier | Gate final |
 |---|---|---|---|
-| `/plan` | `bug-investigator` ou `enhancement-analyst` → `prd-writer` | T2 xhigh → T1 high | humano aprova a PRD |
+| `/plan` | `bug-investigator` ou `enhancement-analyst` → `prd-writer` | T2 xhigh (`bug-investigator`) ou high (`enhancement-analyst`) → T1 high | humano aprova a PRD |
 | `/spec` | `spec-writer` | T2 opus high | lead revisa cada spec |
 | `/task` | `implementer` → `qa-runner` (sempre) → revisão do lead (diff ≤ ~300 linhas em `origin/[base]...HEAD`) ou `code-reviewer` (diff maior) | T3 → T4 → T1 (lead) ou T1 xhigh | review do diff |
 | `/review` | `code-reviewer` | T1 xhigh | — |
 | `/pentest` | `pentester` (+ skills `pentest-*`) | T2 xhigh | relatório com PoC e CVSS |
-| `/debug` | `bug-investigator` | T2 xhigh | hipótese confirmada com evidência |
+| `/debug` | `bug-investigator` → correção do lead → `qa-runner` (sempre) → revisão do lead (diff ≤ ~300 linhas, do `git merge-base origin/[base] HEAD` à árvore de trabalho, mais os não rastreados) ou `code-reviewer` (diff maior) | T2 xhigh → T1 (lead) → T4 → T1 (lead) ou T1 xhigh | hipótese confirmada com evidência; review do diff antes do commit |
 | `/migrate` | skill `migration-assistant` | T3 high | `qa-runner` → `code-reviewer` |
 
 ---
@@ -341,7 +341,7 @@ O conteúdo (checklist, comandos, formato de output) mora na `SKILL.md`; o agent
 | N análises read-only independentes | **Fan-out**: N spawns em UMA mensagem, sem coordenação |
 | N specs a implementar, com ou sem dependência | Um `/task` por spec; dependências em sequência |
 | 1 unidade de trabalho | **Agente único** do tier certo, sem overhead |
-| Qualquer implementação concluída | **Gate obrigatório**: `qa-runner` (T4) → `code-reviewer` (T1); no `/task`, diff ≤ ~300 linhas (`origin/[base]...HEAD`) é revisado pelo lead (decisão do mantenedor), com o `qa-runner` rodando sempre |
+| Qualquer implementação concluída | **Gate obrigatório**: `qa-runner` (T4) → `code-reviewer` (T1); exceção do `/task` e do `/debug`: diff até ~300 linhas é revisado pelo lead, com o `qa-runner` sempre (no `/task`, o diff é `origin/[base]...HEAD`; no `/debug`, vai de `git merge-base origin/[base] HEAD` até a árvore de trabalho, mais os arquivos novos não rastreados); decisão do mantenedor |
 
 **Escalação** — o agente falhou 2× na mesma etapa:
 
