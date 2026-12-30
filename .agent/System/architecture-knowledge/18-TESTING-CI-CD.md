@@ -116,7 +116,7 @@ pnpm exec nx run-many -t lint --fix
 pnpm exec commitlint --edit
 ```
 
-O único hook do Git é o `commit-msg`, que valida a mensagem com o commitlint. Nenhum hook roda Prettier, ESLint, lint, test ou build: antes do commit rode `pnpm nx affected -t lint test --base=origin/[base]` e `pnpm nx affected -t build --base=origin/[base] --exclude=<excluidos>` (`<excluidos>`: "Projetos fora do build afetado" do `project_profile.md` §2; sem `--exclude` se "nenhum" ou vazio), e o CI repete a validação na PR.
+O único hook do Git é o `commit-msg`, que valida a mensagem com o commitlint. Nenhum hook roda Prettier, ESLint, lint, test ou build: antes do commit rode `pnpm nx affected -t lint test --base=origin/[base]` e `pnpm nx affected -t build --base=origin/[base] --exclude=<excluidos>` (`<excluidos>`: "Projetos fora do build afetado" do `project_profile.md` §2; sem `--exclude` se "nenhum" ou vazio), e o CI repete a validação só na PR para a branch de produção (ver "O que roda em cada PR", na seção 3).
 
 ---
 
@@ -129,9 +129,16 @@ O único hook do Git é o `commit-msg`, que valida a mensagem com o commitlint. 
 name: CI
 on:
   pull_request:
+    branches: [main, master]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   main:
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -160,6 +167,20 @@ jobs:
 - `cache: 'pnpm'`: Cache de node_modules entre runs
 - `--parallel=10`: Ate 10 pacotes em paralelo
 - `nx affected`: So testa o que mudou (nao o monorepo inteiro)
+
+### O que roda em cada PR
+
+| PR para | Workflows de validação (lint, test, build, e2e, segurança) | Code review da PR | Onde se valida |
+|---|---|---|---|
+| Base de integração | Não iniciam | Não recebe | Local: build, checagem de tipos e hook de commit, além do gate manual antes do commit (seção 2) |
+| Branch de produção (`main`/`master`) | Rodam | Recebe | CI e code review |
+
+- `push` em base de integração ou em branch de trabalho não dispara validação. Deploy, publicação, tag, `schedule` e `workflow_dispatch` seguem o próprio gatilho.
+- A PR de release fica em rascunho até o head congelar; sem isso, cada merge na base de integração roda tudo de novo.
+- `cancel-in-progress` só na validação, nunca em deploy.
+- Check obrigatório de workflow que o filtro de branch deixou de iniciar fica pendente e trava o merge ([documentação do GitHub](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)): antes de filtrar, liste os checks obrigatórios da base de integração. Mudar a proteção de branch exige OK do dono do repositório.
+- Dependabot: aponte `target-branch` para a base de integração; sem isso, as PRs dele vão para a branch padrão. A opção vale para version updates: PRs de security updates vão sempre para a branch padrão ([documentação do GitHub](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)).
+- Projeto sem base de integração (feature direto em `main`): toda PR roda tudo.
 
 ---
 
@@ -347,27 +368,37 @@ module.exports = {
 ## Fluxo Completo: Codigo → Producao
 
 ```
-1. Developer faz mudanca
+Degrau 1: PR para a base de integração
+
+1. Developer faz mudança
    ↓
 2. Gate manual antes do commit:
    nx affected -t lint test --base=origin/[base]
    nx affected -t build --base=origin/[base] --exclude=<excluidos>
    (<excluidos>: "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio)
    ↓ (se falhar, não commitar)
-3. Push para branch
+3. Push da branch de trabalho (não dispara validação)
    ↓
-4. PR criado
+4. PR para a base de integração: validação local (build, checagem de tipos, hook de commit), sem CI e sem code review
    ↓
-5. CI: nx affected -t lint test build --parallel=10
-   ↓ (se falhar, PR bloqueado)
-6. Code review + aprovacao
+5. Merge na base de integração
+
+Degrau 2: PR de release para a branch de produção
+
+6. PR de release, em rascunho até o head congelar
    ↓
-7. Merge para main
+7. PR pronta para review: CI roda nx affected -t lint test build --parallel=10
+   ↓ (se falhar, PR bloqueada)
+8. Code review + aprovação
    ↓
-8. Deploy pipeline:
-   - Frontend: build → GitHub Pages
-   - Backend: Docker build → Azure Container Registry → Azure Web App
+9. Merge na branch de produção
+   ↓
+10. Deploy pipeline:
+    - Frontend: build → GitHub Pages
+    - Backend: Docker build → Azure Container Registry → Azure Web App
 ```
+
+Projeto sem base de integração: a PR da feature vai direto para a branch de produção e segue o degrau 2.
 
 ---
 
@@ -379,7 +410,7 @@ module.exports = {
 4. **Gate antes do commit** - lint, test e build manuais; o hook `commit-msg` só valida a mensagem
 5. **Affected commands** - so testa o que mudou
 6. **Cache de build** - evita re-executar o que nao mudou
-7. **CI em PRs** - lint + test + build no pipeline
+7. **CI na PR para a branch de produção** - lint + test + build no pipeline
 8. **Docker multi-stage** - builds otimizados para producao
 9. **Commit convention** - mensagens padronizadas com Commitizen
 10. **Deploy separado** front/back - independencia de deploy

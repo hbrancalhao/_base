@@ -1,6 +1,6 @@
 # PR Quality Gate
 
-O workflow `CI` inicia em todo pull request. `select` compara a base da PR com o commit de merge do GitHub e seleciona as verificações. Alterações apenas em documentação dispensam a instalação de dependências e os jobs de aplicação. Alterações no lockfile ou em `.github/**` acionam a seleção completa dos checks de PR.
+O workflow `CI` inicia em pull request para `main` ou `master`; PR para outra base não o inicia. `select` compara a base da PR com o commit de merge do GitHub e seleciona as verificações. Alterações apenas em documentação dispensam a instalação de dependências e os jobs de aplicação. Alterações no lockfile ou em `.github/**` acionam a seleção completa dos checks de PR.
 
 O check `gate` é o veredito para revisão e automação. Seleção obrigatória que falhou, foi cancelada ou ficou sem resultado reprova o gate. Um grupo obrigatório que falhou ou foi cancelado também reprova. Grupos pulados são aceitos quando o seletor os dispensou. A variável de repositório `CI_ALLOWED_FAILURES` aceita IDs de jobs separados por vírgulas ou espaços. `select` sempre é obrigatório. O resultado de `pick-runner` aparece no resumo e o próprio job tem fallback.
 

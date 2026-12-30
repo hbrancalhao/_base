@@ -242,7 +242,9 @@ Uma fronteira adicional: separar exports de frontend e backend no mesmo pacote:
 1. `nx affected` detecta quais pacotes mudaram
 2. `lint` executa ESLint com `@nx/enforce-module-boundaries`
 3. Se alguem importou de uma camada proibida → **build falha**
-4. PR nao pode ser mergeado com violacao de fronteira
+4. A PR para a branch de produção não pode ser mergeada com violação de fronteira
+
+O CI só barra a violação na PR para a branch de produção ([18-TESTING-CI-CD.md](18-TESTING-CI-CD.md)); até lá, quem a pega é o lint local.
 
 ---
 
@@ -253,6 +255,6 @@ Uma fronteira adicional: separar exports de frontend e backend no mesmo pacote:
 3. **Configure a matriz de dependencias** no ESLint
 4. **Use barrel exports** para controlar API publica de cada pacote
 5. **Separe client/server** quando um pacote serve ambos
-6. **Execute lint no CI** - fronteiras devem ser enforced automaticamente
+6. **Execute lint no CI** - fronteiras são barradas automaticamente só na PR para a branch de produção; até lá, quem pega a violação é o lint local
 7. **Documente excecoes** - nunca adicione `allow` sem justificativa
 8. **Revise periodicamente** - conforme o projeto cresce, fronteiras podem precisar de ajuste

@@ -32,7 +32,7 @@
 | Gerenciador de pacotes e instalação congelada (o prefixo dos comandos `nx g`, `nx affected` etc. vem daqui) | `<comando>` |
 | Runner de testes por tipo de projeto (`--unitTestRunner` dos geradores) | `<runner por tipo: lib Angular, lib Nest ou js, app web, app mobile>` |
 | Lint, test e build (afetado) | `<comandos>` |
-| Projetos fora do build afetado (o `build` afetado os exclui; lint e test não) | `<projetos Nx, separados por vírgula>` ou `nenhum`; por exemplo, app cujo build publica ou roda em serviço externo. Só os comandos e agentes dos fluxos leem o campo: o CI não o lê e ainda roda o build desses projetos a cada PR |
+| Projetos fora do build afetado (o `build` afetado os exclui; lint e test não) | `<projetos Nx, separados por vírgula>` ou `nenhum`; por exemplo, app cujo build publica ou roda em serviço externo. Só os comandos e agentes dos fluxos leem o campo: o CI não o lê e ainda roda o build desses projetos a cada PR para a branch de produção |
 | E2E e smoke | `<comandos e projetos>` |
 | Banco e ORM | `<banco, ORM>` |
 | Local dos DTOs com class-validator | `data-source` (`libs/[scope]/data-source/src/lib/dtos/` ou, por módulo, `libs/[scope]/data-source/src/lib/<módulo>/dtos/`; siga a que o projeto usa) ou `domain` (`libs/[scope]/domain/src/lib/dtos/`); sem registro, vale a que predomina no código |
@@ -50,7 +50,7 @@
 | Branch de produção | `<branch>` ou `não se aplica` |
 | O merge na base já publica? | `<sim, em qual ambiente>` ou `<não>` |
 | Método de merge (feature, release, backmerge) | `<método por tipo>` |
-| Checks obrigatórios antes do merge | `<lista>` |
+| Checks obrigatórios antes do merge | base de integração: `<lista>`, `nenhum` ou `não se aplica`; branch de produção: `<lista>` ou `nenhum` |
 | Checks vermelhos conhecidos na base | `<lista com motivo>` |
 | Quem pode commitar, abrir PR e mergear | `<papéis>` |
 | O fluxo automático de bots atende este repositório? | `<sim, com quais limites>` ou `<não>` |
