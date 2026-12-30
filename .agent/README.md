@@ -150,7 +150,7 @@ O Claude Code cria as worktrees dos subagentes em `.claude/worktrees/` ([documen
 .claude/worktrees/
 ```
 
-`.agent/Tasks/` não precisa ser ignorado: PRDs e specs não rastreados ali não sujam a árvore para o fluxo de `/task`.
+`.agent/Tasks/` não precisa ser ignorado: PRDs e specs não rastreados ali não sujam a árvore para o fluxo de `/task`, de `/debug` e de `/migrate --mode=fix`.
 
 ### Manual
 
