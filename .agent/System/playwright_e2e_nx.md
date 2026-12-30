@@ -235,7 +235,7 @@ cd <projectRoot>
 BASE_URL=https://<ambiente> npx playwright test --project=chromium --grep @smoke
 ```
 
-⚠️ `--exclude-task-dependencies` e `npx playwright test` só removem o `dependsOn: serve` do Nx. O bloco `webServer` do `playwright.config` continua ativo: se a `url` dele não responder, o próprio Playwright sobe o `command` local, mesmo com `BASE_URL` definido. Se não der para evitar o servidor local, o repo **não** está pronto para rodar contra ambiente implantado.
+⚠️ `--exclude-task-dependencies` e `npx playwright test` pulam toda dependência da task, não só o `dependsOn: serve`: inclusive `playwright-install` no Nx 24.2+, quando ligada. Em máquina limpa, instale os navegadores antes do comando desta seção (`npx playwright install`). O bloco `webServer` do `playwright.config` continua ativo: se a `url` dele não responder, o próprio Playwright sobe o `command` local, mesmo com `BASE_URL` definido. Se não der para evitar o servidor local, o repo **não** está pronto para rodar contra ambiente implantado.
 
 Para desligar o `webServer` quando houver `BASE_URL`:
 

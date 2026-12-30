@@ -49,17 +49,19 @@ Generate migration report showing:
 ### 4. Fix Mode
 
 When `--mode=fix`:
-1. Create a working branch: `refactor/migrate-[type]-[date]` (o `type` de branch é `refactor` ou `chore`, conforme `.agent/SOPs/git_commit_instructions.md`; nunca `migration/`)
-2. Apply migrations file by file
-3. Run `npx nx affected -t lint` after each batch
-4. Run `npx nx affected -t test` after all changes
-5. Run `npx nx affected -t build` for final validation
-6. Report results
+1. Resolve `[base]` (`refactor` e `chore` usam a linha de feature em "Base das PRs" do project_profile.md §3; vazia: pergunte) e rode `git fetch origin [base]`
+2. Create a working branch from `origin/[base]`: `refactor/migrate-[type]-[date]` (o `type` de branch é `refactor` ou `chore`, conforme `.agent/SOPs/git_commit_instructions.md`; nunca `migration/`)
+3. Apply migrations file by file
+4. Run `npx nx affected -t lint --base=origin/[base]` after each batch
+5. Run `npx nx affected -t test --base=origin/[base]` after all changes
+6. Run `npx nx affected -t build --base=origin/[base]` for final validation
+7. Gates: `qa-runner` (contra `origin/[base]`) → `code-reviewer` (diff da migração contra `origin/[base]`, incluindo o que não foi commitado, como no `/review`)
+8. Report results
 
 ### 5. Post-Migration Validation
 
 ```bash
-# [base]: linha do tipo da task em "Base das PRs" do project_profile.md §3; vazia: pergunte
+# [base]: `refactor` e `chore` usam a linha de feature em "Base das PRs" do project_profile.md §3; vazia: pergunte
 git fetch origin [base]
 npx nx affected -t lint test build --base=origin/[base]
 ```
