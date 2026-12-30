@@ -284,7 +284,7 @@ Crie `.claude/settings.local.json` para configurações pessoais (não commitado
 2. Revisa DEV_PRD, marca "aprovado"
 3. /spec                     → Gera SPEC executável
 4. /task                     → Implementa a spec
-5. Hooks validam lint/test/build no commit
+5. Gate manual de lint, checagem de tipos, test e build antes do commit (o hook só valida a mensagem)
 ```
 
 ---
@@ -354,6 +354,7 @@ pnpm start                          # Serve web + api
 
 # Verificação
 pnpm nx affected -t lint test --base=origin/[base]
+# + comando de "Checagem de tipos (afetado)" do project_profile.md §2, se houver
 pnpm nx affected -t build --base=origin/[base] --exclude=<excluidos>   # <excluidos>: "Projetos fora do build afetado" (project_profile.md §2); sem --exclude se "nenhum" ou vazio
 
 # Gerar libs (o formato do alias vem do tsconfig.base.json: ver a nota abaixo)

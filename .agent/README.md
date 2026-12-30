@@ -139,7 +139,7 @@ stack:
 2. Revisa DEV_PRD, marca "aprovado"
 3. /spec                       → Gera spec executável
 4. /task                       → Implementa a spec
-5. Gate manual de lint/test/build antes do commit (o hook só valida a mensagem)
+5. Gate manual de lint, checagem de tipos, test e build antes do commit (o hook só valida a mensagem)
 ```
 
 ### Antes do primeiro `/task` com worktree: `.gitignore` do projeto
@@ -177,6 +177,7 @@ pnpm start                          # Serve web + api
 
 # Verification (run before commit)
 npx nx affected -t lint test --base=origin/[base]
+# + comando de "Checagem de tipos (afetado)" do project_profile.md §2, se houver
 npx nx affected -t build --base=origin/[base] --exclude=<excluidos>   # <excluidos>: "Projetos fora do build afetado" (project_profile.md §2); sem --exclude se "nenhum" ou vazio
 
 # Generate libs (o formato do alias vem do tsconfig.base.json: ver a nota abaixo)

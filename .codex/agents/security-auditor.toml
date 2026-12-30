@@ -70,7 +70,7 @@ pnpm dlx osv-scanner --lockfile=pnpm-lock.yaml
 pnpm dlx snyk test
 ```
 
-Verificar presença de workflow `.github/workflows/security.yml` rodando em PRs, `dependabot.yml` ativo e CodeQL configurado.
+Verificar presença de workflow `.github/workflows/security.yml` rodando em PRs para a branch de produção, `dependabot.yml` ativo e CodeQL configurado.
 
 ### Pilar 4 — Version Pinning
 

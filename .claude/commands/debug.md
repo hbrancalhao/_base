@@ -92,6 +92,7 @@ Investigation may run on a dirty tree, but before the first edit `git status --p
    # [base]: linha do tipo da task em "Base das PRs" do project_profile.md §3; vazia: pergunte
    git fetch origin [base]
    npx nx affected -t test lint --base=origin/[base]
+   # also run the command of "Checagem de tipos (afetado)" in project_profile.md §2, if configured
    npx nx affected -t build --base=origin/[base] --exclude=<excluidos>
    # <excluidos>: "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio
    ```
@@ -153,5 +154,5 @@ After investigation, provide:
 2. **Affected Files**: List of files involved
 3. **Fix Applied**: What was changed
 4. **Test Added**: Description of regression test
-5. **Validation**: Results of lint/test/build and of the gates (`qa-runner`; lead or `code-reviewer` verdict)
+5. **Validation**: Results of lint/test/type check/build and of the gates (`qa-runner`; lead or `code-reviewer` verdict)
 6. **Left loose**: changes under the excluded paths, if any

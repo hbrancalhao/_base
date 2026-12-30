@@ -43,6 +43,7 @@ Task tool:
     1. git fetch origin [base]; npx nx affected -t lint test --base=origin/[base] e
        npx nx affected -t build --base=origin/[base] --exclude=<excluidos> — tudo verde
        (<excluidos> = "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio)
+       Rode também o comando de "Checagem de tipos (afetado)" do project_profile.md §2, se houver
     2. Commit convencional: feat|fix(scope): WORK-XXXX descricao
     3. Reporte: arquivos criados/modificados, resultado da validacao, hash do commit
 ```

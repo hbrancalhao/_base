@@ -91,5 +91,6 @@ Use the official Angular schematics when one covers the migration (`standalone`,
 ### Verification
 - [ ] `npx nx affected -t lint --base=origin/[base]` passes
 - [ ] `npx nx affected -t test --base=origin/[base]` passes
+- [ ] The command of "Checagem de tipos (afetado)" in `.agent/System/project_profile.md` §2 passes, when configured
 - [ ] `npx nx affected -t build --base=origin/[base] --exclude=<excluded>` passes (`<excluded>`: "Projetos fora do build afetado" of `.agent/System/project_profile.md` §2; no `--exclude` when `nenhum` or empty)
 ```

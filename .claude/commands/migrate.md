@@ -74,7 +74,7 @@ Generate migration report showing:
 When `--mode=fix`, after steps 2 to 4:
 1. Apply migrations file by file
 2. Run `npx nx affected -t lint --base=origin/[base]` after each batch
-3. Run `npx nx affected -t test --base=origin/[base]` after all changes
+3. Run `npx nx affected -t test --base=origin/[base]` after all changes, then the command of "Checagem de tipos (afetado)" in project_profile.md §2, if configured
 4. Run `npx nx affected -t build --base=origin/[base] --exclude=<excluidos>` for final validation (<excluidos> = "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio)
 5. Gates: `qa-runner` (contra `origin/[base]`) → `code-reviewer` (diff da migração contra `origin/[base]`, incluindo o que não foi commitado, como no `/review`)
 6. Report results
@@ -85,6 +85,7 @@ When `--mode=fix`, after steps 2 to 4:
 # [base]: `refactor` e `chore` usam a linha de feature em "Base das PRs" do project_profile.md §3; vazia: pergunte
 git fetch origin [base]
 npx nx affected -t lint test --base=origin/[base]
+# + comando de "Checagem de tipos (afetado)" do project_profile.md §2, se houver
 npx nx affected -t build --base=origin/[base] --exclude=<excluidos>
 # <excluidos>: "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio
 ```
