@@ -53,7 +53,7 @@ Implementer devolveu `BLOCKED on WORK-XXXX:` (`.claude/agents/implementer.md`, "
 
 - Validação que continua falhando: conta como falha de validação e segue a regra de escalada acima (a spec volta para `status: pending` antes do reenvio).
 - Spec com erro ou incompleta: corrija-a, volte-a para `status: pending` e reenvie com o relato; não conta como falha de validação.
-- Falta decisão ou informação: pergunte ao usuário; não conta como falha de validação.
+- Falta decisão ou informação: pergunte ao usuário; com a resposta, volte a spec para `status: pending` e reenvie com ela; não conta como falha de validação.
 
 Nos três casos, não rode os gates nem marque `done`.
 

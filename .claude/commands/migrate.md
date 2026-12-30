@@ -32,12 +32,18 @@ Extract migration type, scope, and mode from $ARGUMENTS.
 
 Before the scan, in both modes (the default scope, `affected`, depends on the base): resolve `[base]` (`refactor` e `chore` usam a linha de feature em "Base das PRs" do project_profile.md §3; vazia: pergunte) and run `git fetch origin [base]`.
 
+With the `affected` scope, in both modes, compute the set before the scan; the scan covers these projects. If the list is empty, say so and ask for a scope:
+
+```bash
+npx nx show projects --affected --base=origin/[base]
+```
+
 ### 3. Prepare the Working Tree (`--mode=fix` only)
 
 1. Require a clean tree (`git status --porcelain` empty). If it is not, stop and ask: never stash or discard.
 2. Choose the branch before the scan:
    - Explicit scope: create the working branch with `git switch --no-track -c refactor/migrate-[type]-[date] origin/[base]` (o `type` de branch é `refactor` ou `chore`, conforme `.agent/SOPs/git_commit_instructions.md`; nunca `migration/`)
-   - `affected`: stay on the current branch, because the scope is its work. If nothing is affected, say so and ask for a scope.
+   - `affected`: stay on the current branch, because the scope is its work
 
 ### 4. Run Migration Scan
 
@@ -46,6 +52,7 @@ Before the scan, in both modes (the default scope, `affected`, depends on the ba
   migration: [parsed type]
   scope: [parsed scope]
   mode: [parsed mode]
+  base: [base]
 ```
 
 ### 5. Report Mode (default)

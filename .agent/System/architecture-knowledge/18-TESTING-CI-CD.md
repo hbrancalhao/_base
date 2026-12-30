@@ -349,7 +349,10 @@ module.exports = {
 ```
 1. Developer faz mudanca
    ↓
-2. Gate manual antes do commit: nx affected -t lint test build
+2. Gate manual antes do commit:
+   nx affected -t lint test --base=origin/[base]
+   nx affected -t build --base=origin/[base] --exclude=<excluidos>
+   (<excluidos>: "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio)
    ↓ (se falhar, não commitar)
 3. Push para branch
    ↓
