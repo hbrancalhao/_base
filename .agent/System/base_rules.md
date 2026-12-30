@@ -27,7 +27,7 @@ Nenhum bot ou worker pode usar `--no-verify` em qualquer operação Git, inclusi
 
 ---
 
-## Antes de começar qualquer implementação, leia o arquivo abaixo para entender a estrutura atual da documentação do projeto e as diretrizes para assistentes de IA.
+## Consulte sob demanda: leia o guia que a tarefa tocar.
 - [Boas Práticas para Arquivos Barrel](./barrel_best_practices.md)
 - [Libs Rules](./libs_architecture_pattern.md)
 - [Padrões DTO e Interface](./interface-dto-architecture.md)
