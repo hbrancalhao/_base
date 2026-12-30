@@ -1,6 +1,6 @@
 # .agent - AI Assistant Documentation Hub
 
-> **Read this file completely before starting any task.**
+> **Read the project profile (`System/project_profile.md`) first. Consult the other documents on demand, only the section the task needs.**
 
 ---
 
@@ -47,9 +47,9 @@ stack:
 
 ---
 
-## Required Reading
+## Reference Documents
 
-### P0 - Architecture (Always Read First)
+### P0 - Architecture
 
 | Document                                                         | Purpose                                                                                                                                                                                                          |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

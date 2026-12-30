@@ -41,17 +41,17 @@ O modelo e o effort da **sessão** de cada bot e das automações são fixos (`m
 
 | Complexidade | Sinais | Tier do worker |
 |---|---|---|
-| Mecânica | rename, bump, lint, texto, config pontual | `claude-sonnet-5-5` · `medium` (Haiku só roda e reporta, como o `qa-runner`; não é dono de PR) |
-| Simples | 1 arquivo ou lib, causa conhecida, spec óbvia | `claude-sonnet-5-5` · `medium` |
-| Média | 2–3 libs, teste novo, causa provável | `claude-sonnet-5-5` · `high` |
-| Investigação | causa desconhecida, intermitente, dados, concorrência | `claude-opus-5-5` · `high`; `xhigh` se já falhou uma vez |
-| Alta | arquitetura, área crítica do perfil §8 (pagamento, auth, dados pessoais), migration, várias libs | `claude-opus-5-5` · `xhigh`, gate final `code-reviewer` |
+| Mecânica | rename, bump, lint, texto, config pontual | `sonnet` · `medium` (Haiku só roda e reporta, como o `qa-runner`; não é dono de PR) |
+| Simples | 1 arquivo ou lib, causa conhecida, spec óbvia | `sonnet` · `medium` |
+| Média | 2–3 libs, teste novo, causa provável | `sonnet` · `high` |
+| Investigação | causa desconhecida, intermitente, dados, concorrência | `opus` · `high`; `xhigh` se já falhou uma vez |
+| Alta | arquitetura, área crítica do perfil §8 (pagamento, auth, dados pessoais), migration, várias libs | `opus` · `xhigh`, gate final `code-reviewer` |
 
 Tamanho P/M/G é da Triagem. Tier é do Assistant. Na dúvida entre dois tiers, use o mais barato e marque `gate: code-reviewer`. `max` nunca é padrão.
 
 ## 4. Advisor
 
-A sessão do Assistant roda Sonnet 5.5 medium com Opus 5.5 como advisor. Consulte o advisor só antes de decidir rota ou tier de um pedido Alto, de área crítica (perfil §8) ou migration, quando o dono e uma regra do repo divergirem, ou quando um despacho já voltou com erro. Conversa geral e pedidos simples não consultam o advisor.
+A sessão do Assistant roda Sonnet medium com Opus como advisor. Consulte o advisor só antes de decidir rota ou tier de um pedido Alto, de área crítica (perfil §8) ou migration, quando o dono e uma regra do repo divergirem, ou quando um despacho já voltou com erro. Conversa geral e pedidos simples não consultam o advisor.
 
 ## 5. Despachar
 
