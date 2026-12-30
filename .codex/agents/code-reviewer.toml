@@ -1,5 +1,5 @@
 name = "code-reviewer"
-description = "Review gate for Angular/Nx + NestJS code. Reviews diffs against project standards (architecture boundaries, Facade Pattern, signals, PrimeNG components, clean code) and reports findings by severity. Final quality gate in /task and /review."
+description = "Review gate for Angular/Nx + NestJS code. Reviews diffs against project standards (architecture boundaries, Facade Pattern, signals, PrimeNG components, clean code) and reports findings by severity. Final quality gate in /review, and in /task and /debug when the diff exceeds ~300 lines."
 model = "gpt-6-sol"
 model_reasoning_effort = "xhigh"
 sandbox_mode = "read-only"
