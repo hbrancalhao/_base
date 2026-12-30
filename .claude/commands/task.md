@@ -24,7 +24,7 @@ $ARGUMENTS
 
 ### Fase 2: Delegar ao Implementer
 
-Spawne UM `implementer` (sonnet via frontmatter). Sem worktree — trabalho solo direto na branch. Antes do primeiro acionamento, `git status --porcelain -uno -- ':(top,exclude)<arquivo da spec ou task>'` precisa sair vazio; se não sair (stage ocupado ou arquivo rastreado alterado), pare e pergunte, sem stash nem descarte. Não rastreado pode ficar, mas, se a spec precisa criar ou modificar um que já existe, pare e pergunte. Nos reenvios, o que está solto é do próprio `implementer`.
+Spawne UM `implementer` (sonnet via frontmatter). Sem worktree — trabalho solo direto na branch. Antes do primeiro acionamento, `git status --porcelain -uno -- ':(top,exclude).claude/agent-memory' ':(top,exclude).agent/Tasks' ':(top,exclude).agent/Plans'` (mais `':(top,exclude)<arquivo>'` para task legada fora de `.agent/Tasks`) precisa sair vazio; se não sair (stage ocupado ou arquivo rastreado alterado), pare e pergunte, sem stash nem descarte. Numa sessão retomada, se o usuário confirmar que o que está solto é a implementação interrompida, siga sem exigir commit, entregue essas mudanças ao `implementer` como parte dela e passe tudo pelos gates. Não rastreado pode ficar, mas, se a spec precisa criar ou modificar um que já existe, pare e pergunte. Nos reenvios, o que está solto é do próprio `implementer`.
 
 ```
 Task tool:

@@ -29,7 +29,7 @@ Migrates code from legacy Angular/TypeScript patterns to modern equivalents defi
   base: [base branch]
 ```
 
-`affected` means the files the branch changed, not `nx show projects --affected`, which adds dependents. When you receive no list, build it from the repository root: `git -c core.quotePath=false diff --name-only --diff-filter=d "$merge_base"` plus `git -c core.quotePath=false ls-files -o --exclude-standard`, with `merge_base=$(git merge-base origin/[base] HEAD)` set in the same shell call (stop if empty). Ask for a scope when the list has no file the migration applies to, or in `fix` mode with a detached HEAD or on any branch listed in "Base das PRs" of `.agent/System/project_profile.md` §3. The list limits the scan: a reference outside it may be adjusted when the migration requires it, and the report names those files.
+`affected` means the files the branch changed, not `nx show projects --affected`, which adds dependents. When you receive no list, build it from the repository root: `git -c core.quotePath=false diff --name-only --diff-filter=d "$merge_base"` plus `git -c core.quotePath=false ls-files -o --exclude-standard`, with `merge_base=$(git merge-base origin/[base] HEAD)` set in the same shell call (stop if empty). Ask for a scope when the list has no file the migration applies to, or in `fix` mode with a detached HEAD, or on `[base]`, the "Branch de produção", or any branch listed in "Base das PRs" of `.agent/System/project_profile.md` §3. The list limits the scan: a reference outside it may be adjusted when the migration requires it, and the report names those files.
 
 ## Available Migrations
 
