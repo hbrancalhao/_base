@@ -34,21 +34,17 @@ Before validating, consult:
 
 | Lib Type | Tags |
 |----------|------|
+| Shell | `type:shell`, `scope:[scope]` |
 | Feature | `type:feature`, `scope:[scope]` |
 | Data-Access | `type:data-access`, `scope:[scope]` |
+| Data-Source | `type:data-source`, `scope:[scope]` |
 | Domain | `type:domain`, `scope:[scope]` |
 | UI | `type:ui`, `scope:[scope]` |
 | Util | `type:util`, `scope:[scope]` |
 
 ### Dependency Matrix
 
-| From ↓ / To → | feature | data-access | domain | ui | util |
-|---------------|:-------:|:-----------:|:------:|:--:|:----:|
-| **feature**   | ❌      | ✅          | ❌     | ✅ | ✅   |
-| **data-access**| ❌     | ❌          | ✅     | ❌ | ✅   |
-| **domain**    | ❌      | ❌          | ❌     | ❌ | ✅   |
-| **ui**        | ❌      | ❌          | ❌     | ✅ | ✅   |
-| **util**      | ❌      | ❌          | ❌     | ❌ | ✅   |
+A matriz de dependências vale como está em `.claude/CLAUDE.md` ("Matriz de dependências", com Shell e Data-Source); esta skill não mantém cópia. Quando o `eslint.config.mjs` do projeto define `depConstraints` por tipo, ele é a fonte e a matriz é o resumo.
 
 ## Commands
 

@@ -1,7 +1,7 @@
 # NestJS
 
 > **Aplica-se a:** NestJS 11 e 12. O `package.json` do projeto decide qual seção vale; a seção 12 só vale depois da migração.
-> **Conferido em:** 2026-12-16, contra o guia oficial de migração da v11 para a v12.
+> **Conferido em:** 2026-12-29, contra o guia oficial de migração da v11 para a v12.
 > **Fontes:** [Migration guide](https://docs.nestjs.com/migration-guide) · [Documentação](https://docs.nestjs.com/) · [Validação](https://docs.nestjs.com/application/validation) · [Configuração](https://docs.nestjs.com/application/configuration) · [Health checks (Terminus)](https://docs.nestjs.com/reliability/terminus)
 
 NestJS: framework Node.js progressivo para aplicações de servidor eficientes e escaláveis.
@@ -18,6 +18,8 @@ NestJS: framework Node.js progressivo para aplicações de servidor eficientes e
 - **Ordem dos lifecycle hooks:** passam a ser chamados por nível da hierarquia de componentes. Revise `onModuleInit`, `onApplicationBootstrap` e os hooks de desligamento se um provider depende da ordem de outro.
 - **`@Optional()`:** uma subclasse que declara o próprio construtor não herda os marcadores do pai; redeclare `@Optional()`. Na 12.1 a subclasse sem construtor próprio volta a herdar.
 - **Terminus:** a API antiga de health indicator foi removida; indicadores customizados migram para `HealthIndicatorService`.
+- **`@nestjs/axios`:** em aplicação CommonJS, carrega o build ESM do `axios`, separado do que o seu código importa. Para erro do `HttpService`, use `axios.isAxiosError(error)` em vez de `instanceof AxiosError`; padrões vão em `HttpModule.register()` e interceptors em `httpService.axiosRef`.
+- **`@swc/cli`:** o `@nestjs/cli` 12 não aceita o 0.6; suba para `@swc/cli@0.8` no mesmo comando que atualiza o `@nestjs/cli`.
 
 ## Table of Contents
 

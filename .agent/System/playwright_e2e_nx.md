@@ -5,7 +5,7 @@ Como instalar, configurar e rodar testes e2e com Playwright em monorepo Nx usand
 > **Regra de precedência:** se o projeto já tem e2e com README próprio (por exemplo, `apps/<projeto>-e2e/README.md`), vale o README dele: comandos, variáveis, ambiente e dados de teste. Este guia cobre o que o README do projeto não diz e serve de base para quem ainda não tem e2e.
 
 > **Aplica-se a:** Nx 22 e 24 (o 23 não foi conferido) com `@nx/playwright` (peer `@playwright/test ^1.36`).
-> **Conferido em:** 2026-12-16, no código e nos esquemas de `@nx/playwright` 22.3.3 (pacote npm) e 24.1.1 (pacote npm; o 23 não foi conferido). Nas duas, o plugin cria `e2e`, `e2e-ci--<spec>`, `e2e-ci` e `e2e-ci--merge-reports` (`@nx/playwright:merge-reports`, com `expectedSuites`). Em outras versões, confira os nomes de targets e opções com `nx show project <proj> --json`.
+> **Conferido em:** 2026-12-16, no código e nos esquemas de `@nx/playwright` 22.3.3 (pacote npm) e 24.1.1 (pacote npm; o 23 não foi conferido). Nas duas, o plugin cria `e2e`, `e2e-ci--<spec>`, `e2e-ci` e `e2e-ci--merge-reports` (`@nx/playwright:merge-reports`, com `expectedSuites`). Em 2026-12-29, na 24.2.1 (pacote npm): a opção `installBrowsers`, a task `playwright-install` e a migração `update-24-2-0-turn-off-browser-install`; o aviso de `dependsOn`, na documentação do plugin na tag 24.2.1. Em outras versões, confira os nomes de targets e opções com `nx show project <proj> --json`.
 > **Fontes:** [Nx: plugin Playwright](https://nx.dev/docs/technologies/test-tools/playwright/introduction) · [Playwright](https://playwright.dev/docs/intro)
 >
 > **pnpm:** em repos com pnpm, prefixe todos os comandos com `pnpm` (`pnpm nx e2e <proj>`, `pnpm nx add @nx/playwright`).
@@ -37,10 +37,18 @@ nx add @nx/playwright
 
 Registra `@nx/playwright/plugin` no `nx.json` com as opções:
 
-| Opção          | Padrão   | Uso                              |
-| -------------- | -------- | -------------------------------- |
-| `targetName`   | `e2e`    | Nome do target local             |
-| `ciTargetName` | `e2e-ci` | Nome do target atomizado para CI |
+| Opção             | Padrão       | Uso                                                                      |
+| ----------------- | ------------ | ------------------------------------------------------------------------ |
+| `targetName`      | `e2e`        | Nome do target local                                                     |
+| `ciTargetName`    | `e2e-ci`     | Nome do target atomizado para CI                                         |
+| `installBrowsers` | task ligada  | Só a partir do Nx 24.2. Objeto com as chaves abaixo; `false` desliga     |
+
+Chaves de `installBrowsers` (Nx 24.2+):
+
+- `targetName`: padrão `playwright-install`.
+- `browsers`: navegadores a instalar, com os nomes do `playwright install`; sem a chave, os padrões do Playwright.
+- `withDeps`: pacotes de sistema; padrão `true` no Linux em CI, `false` no resto.
+- `onlyShell`: instala só o Chromium headless shell; padrão `false`; exige Playwright 1.49.
 
 Peer dependency: `@playwright/test ^1.36`.
 
@@ -108,6 +116,14 @@ O plugin cria targets para todo projeto que tenha `playwright.config.*`. Não h�
 | `e2e-ci--merge-reports` | Executor `@nx/playwright:merge-reports` | Junta os blob reports; `expectedSuites` = número de specs      |
 
 **Specs atomizadas:** vêm do `testMatch`/`testIgnore` do config. Padrão: `**/*.@(spec|test).?(c|m)[jt]s?(x)`.
+
+### Task `playwright-install` (Nx 24.2+)
+
+A partir do Nx 24.2, o plugin infere a task `playwright-install` na raiz do workspace, sem cache. O `e2e` e cada `e2e-ci--<spec>` dependem dela: se a instalação falha, os testes não rodam. `--exclude-task-dependencies` ([seção 5](#5-rodar-contra-ambiente-implantado)) também pula a instalação.
+
+Ao migrar um workspace existente, `update-24-2-0-turn-off-browser-install` grava `"installBrowsers": false` nas entradas do plugin no `nx.json` que não configuram a opção, e o projeto continua instalando os navegadores como antes (`npx playwright install`, ou `--with-deps` no CI). Em execução com agente, o prompt da mesma migração pode religar a task (por exemplo, quando ela instalaria os mesmos navegadores que o CI): confira o `nx.json` depois de migrar.
+
+⚠️ Um `dependsOn` próprio para essas tasks, em `targetDefaults` ou no projeto, substitui o inferido, inclusive a instalação, a menos que a lista traga o spread token `"..."`.
 
 ### Cache e inputs
 

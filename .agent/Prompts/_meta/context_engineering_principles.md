@@ -1,7 +1,7 @@
 # Princípios de Context Engineering
 
 > Baseado em [Anthropic — Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) e em [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices).
-> Resumo aplicado ao monorepo `@base/source`. Conferido em 2026-12-16 contra as páginas de prompting de [Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5), [Sonnet 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5), [Haiku 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5) e [Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2).
+> Resumo aplicado ao monorepo `@base/source`. Conferido em 2026-12-29 contra as [boas práticas de prompting](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) e a página do modelo mais novo de cada família (Opus, Sonnet, Haiku e Fable).
 
 ---
 
@@ -86,7 +86,7 @@ Boas tools são:
 ## Como Escrever Instruções
 
 - **Diga o porquê.** Motivo e resultado esperado ajudam o modelo a generalizar; regra solta vira lista de proibições frágil.
-- **Escopo explícito.** O Sonnet 5.5 tende a acrescentar testes, documentação e arquivos de apoio mesmo sem pedido. Quando só o pedido interessa, diga o que fica fora e que, terminado e conferido, deve parar e relatar.
+- **Escopo explícito.** O modelo pode alterar arquivos ou enviar mensagens que ninguém pediu. Quando só o pedido interessa, diga o que fica fora e que, terminado e conferido, deve parar e relatar.
 - **Quando parar e quando seguir.** Em esforço `low` e `medium` o modelo para mais vezes para confirmar. Diga que o trabalho segue até o fim e liste o que exige parada.
 - **Verificação com evidência.** Critério de aceite verificável (comando e resultado esperado); o relato cita a saída. Caminhos e assinaturas vêm de arquivo aberto, com `caminho:linha`.
 - **Estrutura.** Documento longo no começo, pedido no fim; marcações XML quando o prompt mistura instrução, contexto e entrada.
@@ -94,6 +94,8 @@ Boas tools são:
 - **Menos passo a passo** onde o modelo decide melhor; numere só quando a ordem importa.
 - **Não exija raciocínio escrito na resposta.** O pedido pode ser recusado (categoria `reasoning_extraction`).
 - **Subagentes só em trabalho paralelo ou que precise de contexto isolado.**
+- **Relato final completo.** Peça cada mudança feita, o que falhou, o que foi suposto e o que não foi lido nem testado; o modelo às vezes omite isso.
+- **Correção só para problema visto.** Rode primeiro o prompt atual; texto que corrige um comportamento do modelo só entra quando o problema aparece.
 
 ---
 
@@ -105,7 +107,7 @@ Sumarize o histórico ao chegar perto do limite, reinicialize com sumário compr
 
 - Maximize **recall** primeiro
 - Depois melhore **precision** removendo ruído
-- Preserve: decisões arquiteturais, issues abertos, detalhes de implementação
+- Preserve: decisões arquiteturais, issues abertos, detalhes de implementação, caminhos de arquivo por extenso
 - Limpe outputs redundantes de tools
 
 ### 2. Structured Note-Taking
