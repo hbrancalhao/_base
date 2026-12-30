@@ -90,19 +90,44 @@ Task tool:
    # [base]: linha do tipo da task em "Base das PRs" do project_profile.md §3; vazia: pergunte
    git fetch origin [base]
    npx nx affected -t test lint --base=origin/[base]
+   npx nx affected -t build --base=origin/[base] --exclude=<excluidos>
+   # <excluidos>: "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio
    ```
 
-### Phase 5: Document
+4. **Document** (before the gates, so they cover these changes too):
+   - Add a comment if the fix is non-obvious:
+     ```typescript
+     // FIXME(TICKET-XXX): Workaround for [issue]
+     // Remove when [condition] is fixed
+     ```
+   - Update docs if behavior changed
 
-1. **Add comment if fix is non-obvious**:
-   ```typescript
-   // FIXME(TICKET-XXX): Workaround for [issue]
-   // Remove when [condition] is fixed
-   ```
+5. **Gates** (before any commit):
+   - Run `qa-runner` against `origin/[base]` in every case:
+     ```
+     Task tool:
+       subagent_type: qa-runner
+       description: "QA debug fix"
+       prompt: |
+         Run the affected pipeline against base origin/[base].
+         Report failures per project. Do not fix anything.
+     ```
+   - With QA green, measure the whole fix diff. The commit does not exist yet, so `origin/[base]...HEAD` would miss it:
+     ```bash
+     git diff --shortstat $(git merge-base origin/[base] HEAD)    # committed and uncommitted
+     git ls-files -o --exclude-standard                           # new untracked files: --shortstat skips them
+     git ls-files -o --exclude-standard -z | xargs -0 cat | wc -l # their lines, added to the total
+     ```
+   - Review against `.agent/Prompts/_context/critical_rules.md`:
+     - Diff up to ~300 lines: you review it inline (maintainer decision)
+     - Larger: spawn `code-reviewer` with `git diff $(git merge-base origin/[base] HEAD)` plus the new untracked files, as in `/review`
+   - QA failure or critical/high finding: fix it and repeat the gates
 
-2. **Update docs if behavior changed**
+### Phase 5: Commit
 
-3. **Create commit with context**:
+Only after the gates pass.
+
+1. **Create commit with context**:
    ```
    fix(scope): brief description
 
@@ -118,4 +143,4 @@ After investigation, provide:
 2. **Affected Files**: List of files involved
 3. **Fix Applied**: What was changed
 4. **Test Added**: Description of regression test
-5. **Validation**: Results of lint/test/build
+5. **Validation**: Results of lint/test/build and of the gates (`qa-runner`; lead or `code-reviewer` verdict)
