@@ -63,7 +63,7 @@ uma spec que já delimita o escopo.
 
 ### 2.1 Advisor: por que o lead é Opus e não Fable
 
-O Opus 5.5 custa metade do Fable 5.2 por token, é o ponto de partida que a Anthropic recomenda para a maioria das cargas, e o Fable tem cota semanal própria. O lead é quem mais consome tokens (lê, delega, consolida), então rodá-lo em Fable gasta a cota cara em trabalho de coordenação.
+O Opus custa metade do Fable por token, é o ponto de partida que a Anthropic recomenda para a maioria das cargas, e o Fable tem cota semanal própria. O lead é quem mais consome tokens (lê, delega, consolida), então rodá-lo em Fable gasta a cota cara em trabalho de coordenação.
 
 Configuração (`.claude/settings.json`): `"model": "opus"`, `"effortLevel": "high"`, `"advisorModel": "fable"`. O advisor recebe a sessão inteira a cada consulta e devolve orientação; o Opus aplica. Consultas:
 
@@ -183,10 +183,9 @@ Com `context: fork` quem manda em model/tools/permissões é o `agent:`. Sem `ag
 3. `effort:` no frontmatter do agente
 4. Effort herdado ou default do modelo, conforme as [regras do Claude Code](https://code.claude.com/docs/en/sub-agents#when-a-subagent-has-no-effort-field-or-parameter)
 
-**Níveis por modelo:** Fable 5.2/5.1/5, Opus 5.5/5, Sonnet 5.5/5, Haiku 5.5, Opus 4.8/4.7 → `low`…`max`. O default muda conforme o canal: na API, `high` na maioria e `medium` no Opus 5.5 e no Haiku 5.5; no Claude Code, `medium` em Fable 5.2, Opus 5.5, Sonnet 5.5 e Haiku 5.5. Por isso o projeto fixa `effortLevel: high`, que vale como default para todos os modelos.
-Opus 4.6 / Sonnet 4.6 → sem `xhigh`. Nível não suportado cai para o maior nível abaixo dele.
+**Níveis por modelo:** a versão atual das quatro famílias aceita `low`…`max`. O default muda conforme o modelo e o canal ([effort](https://platform.claude.com/docs/en/build-with-claude/effort)); por isso o projeto fixa `effortLevel: high`, que vale como default para todos os modelos. Nível não suportado cai para o maior nível abaixo dele. Cada versão recalibra os níveis: quando uma nova sair, confira se o effort de cada papel ainda serve.
 
-**Haiku 5.5** (recomendação oficial): `medium` na maior parte do trabalho, `low` para volume
+**Haiku** (recomendação oficial): `medium` na maior parte do trabalho, `low` para volume
 simples, `high` para agentes longos e seguimento estrito de instruções. Agentes/skills T4 aqui
 não declaram `effort`, então neste repo vale o `high` do projeto, não o `medium` do modelo.
 
@@ -194,14 +193,14 @@ não declaram `effort`, então neste repo vale o `high` do projeto, não o `medi
 
 ### Modelos atuais
 
-| Modelo | ID | Preço por MTok (entrada/saída) | Thinking |
-|---|---|---|---|
-| Claude Fable 5.2 | `claude-fable-5-2` | $8 / $40 | adaptativo, sempre ativo |
-| Claude Opus 5.5 | `claude-opus-5-5` | $4 / $20 | adaptativo, sempre ativo |
-| Claude Sonnet 5.5 | `claude-sonnet-5-5` | $2 / $10 | adaptativo |
-| Claude Haiku 5.5 | `claude-haiku-5-5` | a partir de $0,10 / $0,50 | adaptativo |
+| Família | Use no `model` | Versão, ID, preço e limites atuais |
+|---|---|---|
+| Fable | `fable` | [models overview](https://platform.claude.com/docs/en/models/overview) |
+| Opus | `opus` | idem |
+| Sonnet | `sonnet` | idem |
+| Haiku | `haiku` | idem |
 
-Todos têm 1M de contexto e 128K de saída.
+O apelido abre a última versão que o Claude Code instalado conhece, então mantenha-o atualizado (`claude update`). Ele pode abrir uma anterior com fast mode ligado, restrição da organização, outro provedor ou `ANTHROPIC_DEFAULT_*_MODEL` definido ([exceções](https://code.claude.com/docs/en/model-config#model-aliases)).
 
 ---
 
