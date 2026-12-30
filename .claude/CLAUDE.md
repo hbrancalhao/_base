@@ -15,7 +15,7 @@
 
 ## 🤖 Sub-Agent Execution Protocol
 
-Os fluxos `/plan`, `/spec`, `/task`, `/review` e `/pentest` delegam aos agentes da tabela abaixo; siga o fluxo do comando quando ele for usado. Fora deles, trabalhe direto: subagente custa caro (relê o contexto, explora de novo e devolve um relatório que você relê), então delegue só trabalho grande, independente e paralelizável, como uma investigação ampla em vários arquivos, e não o que você termina em poucas chamadas de ferramenta. Ao delegar, passe o briefing completo de uma vez e não refaça o trabalho do subagente. Os gates `qa-runner` → `code-reviewer` continuam valendo para toda implementação.
+Os comandos que chamam agentes, como `/plan`, `/spec`, `/task`, `/review`, `/pentest` e `/debug`, delegam aos agentes da tabela abaixo; siga o fluxo do comando quando ele for usado. Fora deles, trabalhe direto: subagente custa caro (relê o contexto, explora de novo e devolve um relatório que você relê), então delegue só trabalho grande, independente e paralelizável, como uma investigação ampla em vários arquivos, e não o que você termina em poucas chamadas de ferramenta. Ao delegar, passe o briefing completo de uma vez e não refaça o trabalho do subagente. Os gates `qa-runner` → `code-reviewer` valem conforme a regra de gates abaixo.
 
 ---
 

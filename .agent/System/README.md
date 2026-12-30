@@ -6,7 +6,7 @@ Technical documentation for AI agents and developers.
 
 ## Quick Navigation
 
-### Architecture (Read First)
+### Architecture (on demand; `project_profile.md` first)
 
 | Doc                                                              | Purpose                                                                                                                                                  | Priority |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
