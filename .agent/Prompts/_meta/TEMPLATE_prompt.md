@@ -1,7 +1,7 @@
 <!--
 TEMPLATE para criar novos prompts neste repositório.
 Princípios: menor conjunto de tokens de alto sinal (context_engineering_principles.md).
-Fonte das orientações de escrita: Prompting best practices e as páginas por modelo (Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2) em platform.claude.com, conferidas em 2026-12-16.
+Fonte das orientações de escrita: Prompting best practices e as páginas por modelo (a mais nova de cada família) em platform.claude.com, conferidas em 2026-12-29.
 -->
 
 # [NOME DO PROMPT] - [Categoria]
