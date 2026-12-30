@@ -116,7 +116,7 @@ pnpm exec nx run-many -t lint --fix
 pnpm exec commitlint --edit
 ```
 
-O único hook do Git é o `commit-msg`, que valida a mensagem com o commitlint. Nenhum hook roda Prettier, ESLint, lint, test ou build: rode `pnpm nx affected -t lint test build --base=[base]` antes do commit, e o CI repete a validação na PR.
+O único hook do Git é o `commit-msg`, que valida a mensagem com o commitlint. Nenhum hook roda Prettier, ESLint, lint, test ou build: antes do commit rode `pnpm nx affected -t lint test --base=origin/[base]` e `pnpm nx affected -t build --base=origin/[base] --exclude=<excluidos>` (`<excluidos>`: "Projetos fora do build afetado" do `project_profile.md` §2; sem `--exclude` se "nenhum" ou vazio), e o CI repete a validação na PR.
 
 ---
 

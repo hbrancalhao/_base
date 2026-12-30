@@ -9,7 +9,7 @@ Migrate legacy Angular/TypeScript patterns to modern equivalents.
 ```
 
 - `migration-type` (required): `standalone` | `control-flow` | `signals` | `inputs-outputs` | `inject` | `primeng` | `barrel-to-direct` | `all`
-- `scope`: file path, project name, scope name, or `affected` (default)
+- `scope`: file path, project name, scope name, or `affected` (default): the files the current branch changed
 - `--mode`: `report` (default, dry-run) | `fix` (apply changes)
 
 ## Examples
@@ -32,10 +32,15 @@ Extract migration type, scope, and mode from $ARGUMENTS.
 
 Before the scan, in both modes (the default scope, `affected`, depends on the base): resolve `[base]` (`refactor` e `chore` usam a linha de feature em "Base das PRs" do project_profile.md §3; vazia: pergunte) and run `git fetch origin [base]`.
 
-With the `affected` scope, in both modes, compute the set before the scan; the scan covers these projects. If the list is empty, say so and ask for a scope:
+With the `affected` scope, in both modes, list the files the branch changed before the scan (not `nx show projects --affected`, which adds dependents). That list is the scope; if it is empty, say so and ask for a scope:
 
 ```bash
-npx nx show projects --affected --base=origin/[base]
+# one block: the variable does not survive between shell calls
+cd "$(git rev-parse --show-toplevel)"   # in a subdirectory, ls-files -o lists only that subdirectory
+merge_base=$(git merge-base origin/[base] HEAD)
+[ -n "$merge_base" ] || { echo "merge-base failed: stop" >&2; exit 1; }
+git diff --name-only --diff-filter=d "$merge_base"   # committed and uncommitted, without deleted files
+git ls-files -o --exclude-standard                   # new untracked files
 ```
 
 ### 3. Prepare the Working Tree (`--mode=fix` only)
@@ -43,14 +48,14 @@ npx nx show projects --affected --base=origin/[base]
 1. Require a clean tree (`git status --porcelain` empty). If it is not, stop and ask: never stash or discard.
 2. Choose the branch before the scan:
    - Explicit scope: create the working branch with `git switch --no-track -c refactor/migrate-[type]-[date] origin/[base]` (o `type` de branch é `refactor` ou `chore`, conforme `.agent/SOPs/git_commit_instructions.md`; nunca `migration/`)
-   - `affected`: stay on the current branch, because the scope is its work
+   - `affected`: stay on the current branch, because the scope is its work. If the current branch is `[base]` itself, ask for an explicit scope.
 
 ### 4. Run Migration Scan
 
 ```
 @migration-assistant
   migration: [parsed type]
-  scope: [parsed scope]
+  scope: [parsed scope; for affected, the file list]
   mode: [parsed mode]
   base: [base]
 ```

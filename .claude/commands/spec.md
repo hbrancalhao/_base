@@ -35,7 +35,7 @@ Confirma a geração de specs para todas as PRDs listadas?
 
 ### Fase 2: Conversao em Paralelo
 
-Após confirmação, resolva a `base` de cada PRD ANTES de spawnar (o subagente não conversa com o usuário): a linha do tipo da PRD (`bug` → bugfix; `enhancement` e `feature` → feature; release ou hotfix quando a PRD ou a task declarar) em "Base das PRs" de `.agent/System/project_profile.md` §3; perfil antigo com um valor só vale para feature. Linha vazia ou perfil ausente (hotfix inclusive): pergunte você mesmo ao usuário e não infira. Então, para cada PRD aprovada, spawne `spec-writer` (sonnet via frontmatter) em PARALELO — uma mensagem, N Task calls:
+Após confirmação, resolva a `base` de cada PRD ANTES de spawnar (o subagente não conversa com o usuário): a linha do tipo da PRD (`bug` → bugfix; `enhancement` e `feature` → feature; release ou hotfix quando a PRD ou a task declarar) em "Base das PRs" de `.agent/System/project_profile.md` §3; perfil antigo com um valor só vale para feature. Linha vazia ou perfil ausente (hotfix inclusive): pergunte você mesmo ao usuário e não infira. Então, para cada PRD aprovada, spawne `spec-writer` (opus via frontmatter) em PARALELO — uma mensagem, N Task calls:
 
 ```
 Task tool:

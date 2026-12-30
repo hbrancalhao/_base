@@ -29,6 +29,8 @@ Migrates code from legacy Angular/TypeScript patterns to modern equivalents defi
   base: [base branch]
 ```
 
+`affected` means the files the branch changed, not `nx show projects --affected`, which adds dependents. When you receive no list, build it from the repository root: `git diff --name-only --diff-filter=d "$merge_base"` plus `git ls-files -o --exclude-standard`, with `merge_base=$(git merge-base origin/[base] HEAD)` set in the same shell call (stop if empty). Ask for a scope when the list is empty, or in `fix` mode on `[base]` itself.
+
 ## Available Migrations
 
 Use the official Angular schematics when one covers the migration (`standalone`, `control-flow`, `inputs-outputs`, `inject`) and review the result by hand. The rules below are what the schematics and general Angular knowledge do not cover.
