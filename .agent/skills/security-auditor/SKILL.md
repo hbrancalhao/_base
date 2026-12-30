@@ -111,7 +111,7 @@ Exemplo de step no GitHub Actions (`.github/workflows/security.yml`):
 ```
 
 Checklist:
-- [ ] Workflow dedicado de segurança rodando em PRs
+- [ ] Workflow dedicado de segurança rodando em PRs para a branch de produção
 - [ ] `dependabot.yml` habilitado
 - [ ] CodeQL configurado para TypeScript
 - [ ] Falha de build em vulnerabilidades `high`/`critical`

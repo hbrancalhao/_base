@@ -123,6 +123,7 @@ Cada critério é um comando com resultado esperado. No relato final, cite a sa�
 
 ```bash
 npx nx affected -t lint test --base=origin/[base]
+# + comando de "Checagem de tipos (afetado)" do project_profile.md §2, se houver
 npx nx affected -t build --base=origin/[base] --exclude=<excluídos do perfil §2, sem --exclude se "nenhum">
 ```
 
@@ -132,6 +133,7 @@ npx nx affected -t build --base=origin/[base] --exclude=<excluídos do perfil §
 - [ ] Testes unitários escritos e passando (>80% de cobertura)
 - [ ] `npx nx affected -t lint --base=origin/[base]` passando
 - [ ] `npx nx affected -t test --base=origin/[base]` passando
+- [ ] Comando de "Checagem de tipos (afetado)" do perfil §2 passando, se houver
 - [ ] `npx nx affected -t build --base=origin/[base] --exclude=<excluídos do perfil §2>` passando
 - [ ] Commit seguindo a convenção: `feat(scope): WORK-XXXX descrição`
 - [ ] Nenhum `throw new Error('TODO')` no codigo

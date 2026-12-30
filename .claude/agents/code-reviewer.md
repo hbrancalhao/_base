@@ -3,8 +3,8 @@ name: code-reviewer
 description: >
   Review gate for Angular/Nx + NestJS code. Reviews diffs against project standards
   (architecture boundaries, Facade Pattern, signals, PrimeNG components, clean code)
-  and reports findings by severity. Final quality gate in /review, and in /task
-  and /debug when the diff exceeds ~300 lines.
+  and reports findings by severity. Final quality gate in /review and /migrate, and
+  in /task and /debug when the diff exceeds ~300 lines.
 tools: Read, Glob, Grep, Bash
 model: opus
 permissionMode: default

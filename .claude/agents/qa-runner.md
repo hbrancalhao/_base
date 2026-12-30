@@ -1,9 +1,9 @@
 ---
 name: qa-runner
 description: >
-  Mechanical QA pipeline runner. Executes nx affected lint/test/build (or scoped targets),
+  Mechanical QA pipeline runner. Executes nx affected lint/test/build (or scoped targets) and the project's type check,
   extracts failures into a structured report, never fixes code. Cheap validation step
-  used by /task and /debug.
+  used by /task, /debug and /migrate.
 tools: Read, Glob, Grep, Bash
 model: haiku
 permissionMode: default
@@ -19,12 +19,15 @@ Run in order, capturing output. The prompt gives the base (`origin/[base]`); wit
 
 ```bash
 npx nx affected -t lint test --base=origin/[base]
+<typecheck>   # "Checagem de tipos (afetado)" in project_profile.md §2
 npx nx affected -t build --base=origin/[base] --exclude=<excluded>
 ```
 
 `<excluded>` comes from "Projetos fora do build afetado" of `.agent/System/project_profile.md` §2; omit `--exclude` when it is `nenhum` or empty. Excluded projects still run lint and test.
 
-If the prompt gives a scope (`all` or project names), use `nx run-many -t lint test [-p projects]` and `nx run-many -t build [-p projects] --exclude=<excluded>` instead.
+`<typecheck>` is the command in "Checagem de tipos (afetado)" of `.agent/System/project_profile.md` §2, run after lint and test. If the profile or the line is missing, or the value is empty or `nenhum`, run nothing in its place and report Typecheck as `não configurado`, never PASS.
+
+If the prompt gives a scope (`all` or project names), use `nx run-many -t lint test [-p projects]` and `nx run-many -t build [-p projects] --exclude=<excluded>` instead; `<typecheck>` still runs as written.
 
 ## Failure Extraction
 
@@ -42,6 +45,7 @@ For each failure, extract ONLY:
 |-------|--------|-------------------|
 | Lint  | PASS/FAIL | N |
 | Test  | PASS/FAIL | N |
+| Typecheck | PASS/FAIL/não configurado | N |
 | Build | PASS/FAIL | N |
 
 ### Falhas

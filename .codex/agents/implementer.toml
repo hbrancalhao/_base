@@ -61,6 +61,8 @@ npx nx affected -t build --base=origin/[base] --exclude=<excluded>
 
 `<excluded>` comes from "Projetos fora do build afetado" of `.agent/System/project_profile.md` §2; omit `--exclude` when it is `nenhum` or empty. `[base]` is the spec `base` field (a branch); run `git fetch origin [base]` first.
 
+Also run the command in "Checagem de tipos (afetado)" of the profile §2, after lint and test; skip it when the line is missing, empty or `nenhum`.
+
 If ANY fails:
 
 1. Read the error output

@@ -116,7 +116,7 @@ pnpm exec nx run-many -t lint --fix
 pnpm exec commitlint --edit
 ```
 
-O único hook do Git é o `commit-msg`, que valida a mensagem com o commitlint. Nenhum hook roda Prettier, ESLint, lint, test ou build: antes do commit rode `pnpm nx affected -t lint test --base=origin/[base]` e `pnpm nx affected -t build --base=origin/[base] --exclude=<excluidos>` (`<excluidos>`: "Projetos fora do build afetado" do `project_profile.md` §2; sem `--exclude` se "nenhum" ou vazio), e o CI repete a validação só na PR para a branch de produção (ver "O que roda em cada PR", na seção 3).
+O único hook do Git é o `commit-msg`, que valida a mensagem com o commitlint. Nenhum hook roda Prettier, ESLint, lint, test ou build: antes do commit rode `pnpm nx affected -t lint test --base=origin/[base]`, o comando de "Checagem de tipos (afetado)" do `project_profile.md` §2 (se houver) e `pnpm nx affected -t build --base=origin/[base] --exclude=<excluidos>` (`<excluidos>`: "Projetos fora do build afetado" do `project_profile.md` §2; sem `--exclude` se "nenhum" ou vazio), e o CI repete a validação só na PR para a branch de produção (ver "O que roda em cada PR", na seção 3).
 
 ---
 
@@ -172,14 +172,15 @@ jobs:
 
 | PR para | Workflows de validação (lint, test, build, e2e, segurança) | Code review da PR | Onde se valida |
 |---|---|---|---|
-| Base de integração | Não iniciam | Não recebe | Local: build, checagem de tipos e hook de commit, além do gate manual antes do commit (seção 2) |
+| Base de integração | Não iniciam | Não recebe | Local: build, checagem de tipos ("Checagem de tipos (afetado)" do `project_profile.md` §2) e hook de commit, além do gate manual antes do commit (seção 2) |
 | Branch de produção (`main`/`master`) | Rodam | Recebe | CI e code review |
 
 - `push` em base de integração ou em branch de trabalho não dispara validação. Deploy, publicação, tag, `schedule` e `workflow_dispatch` seguem o próprio gatilho.
 - A PR de release fica em rascunho até o head congelar; sem isso, cada merge na base de integração roda tudo de novo.
 - `cancel-in-progress` só na validação, nunca em deploy.
+- Trocar a base de uma PR gera `edited`, fora dos tipos padrão: a PR redirecionada para `main`/`master` não inicia o CI. Depois da troca, feche e reabra a PR ou envie um commit novo, e só mescle com o CI rodado no head.
 - Check obrigatório de workflow que o filtro de branch deixou de iniciar fica pendente e trava o merge ([documentação do GitHub](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)): antes de filtrar, liste os checks obrigatórios da base de integração. Mudar a proteção de branch exige OK do dono do repositório.
-- Dependabot: aponte `target-branch` para a base de integração; sem isso, as PRs dele vão para a branch padrão. A opção vale para version updates: PRs de security updates vão sempre para a branch padrão ([documentação do GitHub](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)).
+- Dependabot: aponte `target-branch` para a base de integração; sem isso, as PRs dele vão para a branch padrão. A opção vale para version updates: PRs de security updates vão sempre para a branch padrão ([documentação do GitHub](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)). PR dele para a base de integração também fica sem CI: antes do merge, rode a validação local no head dela.
 - Projeto sem base de integração (feature direto em `main`): toda PR roda tudo.
 
 ---
@@ -374,12 +375,13 @@ Degrau 1: PR para a base de integração
    ↓
 2. Gate manual antes do commit:
    nx affected -t lint test --base=origin/[base]
+   comando de "Checagem de tipos (afetado)" do project_profile.md §2 (se houver)
    nx affected -t build --base=origin/[base] --exclude=<excluidos>
    (<excluidos>: "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio)
    ↓ (se falhar, não commitar)
 3. Push da branch de trabalho (não dispara validação)
    ↓
-4. PR para a base de integração: validação local (build, checagem de tipos, hook de commit), sem CI e sem code review
+4. PR para a base de integração: validação local (build, checagem de tipos do passo 2, hook de commit), sem CI e sem code review
    ↓
 5. Merge na base de integração
 
@@ -407,7 +409,7 @@ Projeto sem base de integração: a PR da feature vai direto para a branch de pr
 1. **Jest com preset compartilhado** - config consistente em todo pacote
 2. **Testes unitarios nos Use Cases** - mock dos ports
 3. **ESLint com module boundaries** - arquitetura enforced automaticamente
-4. **Gate antes do commit** - lint, test e build manuais; o hook `commit-msg` só valida a mensagem
+4. **Gate antes do commit** - lint, checagem de tipos, test e build manuais; o hook `commit-msg` só valida a mensagem
 5. **Affected commands** - so testa o que mudou
 6. **Cache de build** - evita re-executar o que nao mudou
 7. **CI na PR para a branch de produção** - lint + test + build no pipeline

@@ -1136,6 +1136,7 @@ npx nx g @nx/angular:service [name] --project=[scope]-data-access --path=libs/[s
 
 # Verify changes
 npx nx affected -t lint test --base=origin/[base]
+# + comando de "Checagem de tipos (afetado)" do project_profile.md §2, se houver
 npx nx affected -t build --base=origin/[base] --exclude=<excluidos>   # <excluidos>: "Projetos fora do build afetado" (project_profile.md §2); sem --exclude se "nenhum" ou vazio
 
 # Serve applications

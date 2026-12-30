@@ -24,7 +24,7 @@ $ARGUMENTS
 
 ### Fase 2: Delegar ao Implementer
 
-Spawne UM `implementer` (sonnet via frontmatter). Sem worktree — trabalho solo direto na branch. Antes do primeiro acionamento, `git status --porcelain -uno -- ':(top,exclude).claude/agent-memory' ':(top,exclude).agent/Tasks' ':(top,exclude).agent/Plans'` (mais `':(top,exclude)<arquivo>'` para task legada fora de `.agent/Tasks`) precisa sair vazio; se não sair (stage ocupado ou arquivo rastreado alterado), pare e pergunte, sem stash nem descarte. Numa sessão retomada, se o usuário confirmar que o que está solto é a implementação interrompida, siga sem exigir commit, entregue essas mudanças ao `implementer` como parte dela e passe tudo pelos gates. Não rastreado pode ficar, mas, se a spec precisa criar ou modificar um que já existe, pare e pergunte. Nos reenvios, o que está solto é do próprio `implementer`.
+Spawne UM `implementer` (sonnet via frontmatter). Sem worktree — trabalho solo direto na branch. Antes do primeiro acionamento, `git status --porcelain -uno -- ':(top,exclude).claude/agent-memory' ':(top,exclude).agent/Tasks' ':(top,exclude).agent/Plans'` (mais `':(top,exclude)<arquivo>'` para task legada fora de `.agent/Tasks`) precisa sair vazio; se não sair (stage ocupado ou arquivo rastreado alterado), pare e pergunte, sem stash nem descarte. Também, sem exclusão: `git diff --cached --quiet` precisa ter sucesso e o `git status` não pode mostrar merge, rebase, cherry-pick ou revert em andamento; senão, pare e pergunte antes da primeira edição, sem mexer no stage. Numa sessão retomada, se o usuário confirmar que o que está solto é a implementação interrompida, siga sem exigir commit, entregue essas mudanças ao `implementer` como parte dela e passe tudo pelos gates. Não rastreado pode ficar, mas, se a spec precisa criar ou modificar um que já existe, pare e pergunte. Nos reenvios, o que está solto é do próprio `implementer`.
 
 ```
 Task tool:
@@ -43,6 +43,7 @@ Task tool:
     1. git fetch origin [base]; npx nx affected -t lint test --base=origin/[base] e
        npx nx affected -t build --base=origin/[base] --exclude=<excluidos> — tudo verde
        (<excluidos> = "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio)
+       Rode também o comando de "Checagem de tipos (afetado)" do project_profile.md §2, se houver
     2. Commit convencional: feat|fix(scope): WORK-XXXX descricao
     3. Reporte: arquivos criados/modificados, resultado da validacao, hash do commit
 ```

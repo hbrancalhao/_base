@@ -45,7 +45,7 @@ git -c core.quotePath=false ls-files -o --exclude-standard                   # n
 
 ### 3. Prepare the Working Tree (`--mode=fix` only)
 
-1. Require a clean tree: `git status --porcelain -uall -- ':(top,exclude).claude/agent-memory' ':(top,exclude).agent/Tasks' ':(top,exclude).agent/Plans'` prints nothing (the migration never edits the excluded paths). If it does, stop and ask: never stash or discard.
+1. Require a clean tree: `git status --porcelain -uall -- ':(top,exclude).claude/agent-memory' ':(top,exclude).agent/Tasks' ':(top,exclude).agent/Plans'` prints nothing (the migration never edits the excluded paths). If it does, stop and ask: never stash or discard. Also, with no exclusion, `git diff --cached --quiet` must succeed and `git status` must show no merge, rebase, cherry-pick, or revert in progress; otherwise stop and ask before the first edit, without touching the stage.
 2. Choose the branch before the scan:
    - Explicit scope: create the working branch with `git switch --no-track -c refactor/migrate-[type]-[date] origin/[base]` (o `type` de branch é `refactor` ou `chore`, conforme `.agent/SOPs/git_commit_instructions.md`; nunca `migration/`)
    - `affected`: stay on the current branch, because the scope is its work. With a detached HEAD, or on `[base]`, the "Branch de produção", or any branch listed in "Base das PRs" (project_profile.md §3), ask for an explicit scope.
@@ -74,7 +74,7 @@ Generate migration report showing:
 When `--mode=fix`, after steps 2 to 4:
 1. Apply migrations file by file
 2. Run `npx nx affected -t lint --base=origin/[base]` after each batch
-3. Run `npx nx affected -t test --base=origin/[base]` after all changes
+3. Run `npx nx affected -t test --base=origin/[base]` after all changes, then the command of "Checagem de tipos (afetado)" in project_profile.md §2, if configured
 4. Run `npx nx affected -t build --base=origin/[base] --exclude=<excluidos>` for final validation (<excluidos> = "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio)
 5. Gates: `qa-runner` (contra `origin/[base]`) → `code-reviewer` (diff da migração contra `origin/[base]`, incluindo o que não foi commitado, como no `/review`)
 6. Report results
@@ -85,6 +85,7 @@ When `--mode=fix`, after steps 2 to 4:
 # [base]: `refactor` e `chore` usam a linha de feature em "Base das PRs" do project_profile.md §3; vazia: pergunte
 git fetch origin [base]
 npx nx affected -t lint test --base=origin/[base]
+# + comando de "Checagem de tipos (afetado)" do project_profile.md §2, se houver
 npx nx affected -t build --base=origin/[base] --exclude=<excluidos>
 # <excluidos>: "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio
 ```

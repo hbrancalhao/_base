@@ -73,6 +73,7 @@ git commit -m "type(scope): description"
 
 - `npx nx affected -t lint --base=origin/[base]` passes
 - `npx nx affected -t test --base=origin/[base]` passes
+- The command of "Checagem de tipos (afetado)" in `.agent/System/project_profile.md` §2 passes, when configured
 - `npx nx affected -t build --base=origin/[base] --exclude=<excluded>` passes (`[base]`: the spec `base` or the work-type row in "Base das PRs", `<excluded>`: "Projetos fora do build afetado"; both in `.agent/System/project_profile.md`; omit `--exclude` when `nenhum`/empty)
 - Message follows convention
 

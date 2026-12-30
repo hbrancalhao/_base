@@ -32,6 +32,7 @@
 | Gerenciador de pacotes e instalação congelada (o prefixo dos comandos `nx g`, `nx affected` etc. vem daqui) | `<comando>` |
 | Runner de testes por tipo de projeto (`--unitTestRunner` dos geradores) | `<runner por tipo: lib Angular, lib Nest ou js, app web, app mobile>` |
 | Lint, test e build (afetado) | `<comandos>` |
+| Checagem de tipos (afetado) | `<comando>` (`[base]` vira a base da task) ou `nenhum` (só o build compila; erro de tipo em teste pode passar) |
 | Projetos fora do build afetado (o `build` afetado os exclui; lint e test não) | `<projetos Nx, separados por vírgula>` ou `nenhum`; por exemplo, app cujo build publica ou roda em serviço externo. Só os comandos e agentes dos fluxos leem o campo: o CI não o lê e ainda roda o build desses projetos a cada PR para a branch de produção |
 | E2E e smoke | `<comandos e projetos>` |
 | Banco e ORM | `<banco, ORM>` |
