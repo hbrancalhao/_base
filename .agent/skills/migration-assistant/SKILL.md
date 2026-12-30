@@ -24,6 +24,7 @@ Migrates code from legacy Angular/TypeScript patterns to modern equivalents defi
   migration: [migration-type]
   scope: [files | project | scope | affected]
   mode: report | fix
+  base: [base branch]
 ```
 
 ## Available Migrations

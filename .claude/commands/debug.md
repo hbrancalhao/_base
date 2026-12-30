@@ -114,20 +114,31 @@ Task tool:
      ```
    - With QA green, measure the whole fix diff. The commit does not exist yet, so `origin/[base]...HEAD` would miss it:
      ```bash
-     git diff --shortstat $(git merge-base origin/[base] HEAD)    # committed and uncommitted
+     # one block: the variable does not survive between shell calls
+     cd "$(git rev-parse --show-toplevel)"   # in a subdirectory, ls-files -o lists only that subdirectory
+     merge_base=$(git merge-base origin/[base] HEAD)
+     [ -n "$merge_base" ] || { echo "merge-base failed: stop, do not measure" >&2; exit 1; }
+     git diff --shortstat "$merge_base"                           # committed and uncommitted
      git ls-files -o --exclude-standard                           # new untracked files: --shortstat skips them
      git ls-files -o --exclude-standard -z | xargs -0 cat | wc -l # their lines, added to the total
+     echo "merge-base: $merge_base"
      ```
    - Review against `.agent/Prompts/_context/critical_rules.md`:
      - Diff up to ~300 lines: you review it inline (maintainer decision)
-     - Larger: spawn `code-reviewer` with `git diff $(git merge-base origin/[base] HEAD)` plus the new untracked files, as in `/review`
+     - Larger: spawn `code-reviewer` with `git diff <merge-base printed above>` plus the new untracked files, as in `/review`
    - QA failure or critical/high finding: fix it and repeat the gates
+   - Any other edit after the review, whatever its reason or severity, repeats them too
 
 ### Phase 5: Commit
 
 Only after the gates pass.
 
-1. **Create commit with context**:
+1. **Stage the reviewed files explicitly**, including the new test:
+   ```bash
+   git add <reviewed files>
+   ```
+
+2. **Create commit with context**:
    ```
    fix(scope): brief description
 
