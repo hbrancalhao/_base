@@ -24,7 +24,7 @@ $ARGUMENTS
 
 ### Fase 2: Delegar ao Implementer
 
-Spawne UM `implementer` (sonnet via frontmatter). Sem worktree — trabalho solo direto na branch:
+Spawne UM `implementer` (sonnet via frontmatter). Sem worktree — trabalho solo direto na branch. Antes de acioná-lo, o stage precisa estar vazio (`git diff --cached --quiet`); se não estiver, pare e pergunte.
 
 ```
 Task tool:
