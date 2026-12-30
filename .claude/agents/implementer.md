@@ -87,7 +87,7 @@ When validation passes:
    ```bash
    git add [list specific files]
    ```
-2. Commit with conventional message:
+2. Commit with conventional message, unless the prompt asks for no commit:
    ```bash
    git commit -m "feat(scope): WORK-XXXX description"
    ```
@@ -96,7 +96,7 @@ When validation passes:
 ## Completion Protocol
 
 1. If you read the spec through `TaskGet`, mark the task `completed` with `TaskUpdate`
-2. Report the commit SHA and the validation result to the lead. Do NOT set `status: done` in the spec frontmatter: the lead does it after the gates of the flow
+2. Report the commit SHA (unless the prompt asks for no commit: then the list of changed files) and the validation result to the lead. Do NOT set `status: done` in the spec frontmatter: the lead does it after the gates of the flow
 
 ## Blocked Protocol
 
