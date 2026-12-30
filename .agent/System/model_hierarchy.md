@@ -17,9 +17,9 @@
 | 3-ag | `gemini-4-neon-*` no Antigravity | no id (`low`/`medium`/`high`) | Mão de obra como worker Orca, depois da spec | ver [MODELS.md §6.1](../../MODELS.md#61-mão-de-obra-no-antigravity-worker-orca) |
 | 4 | `haiku` | — (não declarado) | Braçal mecânico | `qa-runner`, skills de toolchain/git |
 
-IDs completos (SDK/CI): `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`.
+Use o apelido, sem versão: ele acompanha a última lançada. A API não tem apelido (todo ID é uma versão fixa); em código que a chama direto, pegue o ID atual na [models overview](https://platform.claude.com/docs/en/models/overview).
 
-**Advisor:** a sessão lead roda Opus 5.5 com `advisorModel: fable` (`.claude/settings.json`). O advisor não executa — é consultado antes de plano grande, quando um erro se repete e antes de encerrar tarefa longa. Fable é só planejamento e síntese do que outros subagentes coletaram (`prd-writer`, advisor); revisão nunca roda em Fable.
+**Advisor:** a sessão lead roda Opus com `advisorModel: fable` (`.claude/settings.json`). O advisor não executa — é consultado antes de plano grande, quando um erro se repete e antes de encerrar tarefa longa. Fable é só planejamento e síntese do que outros subagentes coletaram (`prd-writer`, advisor); revisão nunca roda em Fable.
 
 **Cota semanal do Fable:** com esgotamento explícito, repita a etapa de
 `prd-writer` com o mesmo agente, contexto e estado da tarefa,
@@ -42,7 +42,7 @@ EXECUTA instrução já decidida (subagente)?    → sonnet + high
 Na dúvida, o tier mais barato + gate no tier acima. O Antigravity nunca planeja, especifica,
 investiga nem aprova, e nunca roda `claude-*`.
 
-O Haiku 5.5 aceita os cinco níveis de effort; o padrão do modelo é `medium`, mas neste repo vale o
+O Haiku aceita os cinco níveis de effort; o padrão do modelo é `medium`, mas neste repo vale o
 `effortLevel: high` do projeto. Recomendação oficial: `medium` na maior parte, `low` para volume
 simples, `high` para agentes longos e seguimento estrito de instruções.
 

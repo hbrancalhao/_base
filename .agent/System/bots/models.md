@@ -1,29 +1,29 @@
 # Modelo, effort e advisor dos bots do Orca
 
-Política das **sessões dos bots** (o chat principal de cada bot e suas automações). Vale para qualquer repositório e não descreve nenhum. Não confunda com [`model_hierarchy.md`](../model_hierarchy.md) e [`MODELS.md`](../../../MODELS.md): eles tratam de workers e subagentes que um bot inicia, com escalada de effort. Aqui a sessão do bot é **fixa**.
+Política das **sessões dos bots** (o chat principal de cada bot e suas automações). Vale para qualquer repositório e não descreve nenhum. Não confunda com [`model_hierarchy.md`](../model_hierarchy.md) e [`MODELS.md`](../../../MODELS.md): eles tratam de workers e subagentes que um bot inicia, com escalada de effort. Aqui a família e o effort da sessão do bot são **fixos**; a versão é sempre a última.
 
-Decisão do dono, 2026-12-07 (modelo e effort fixos), atualizada em 2026-12-16 (calibragem dos chats e advisor).
+Decisão do dono, 2026-12-07 (modelo e effort fixos), atualizada em 2026-12-16 (calibragem dos chats e advisor) e em 2026-12-29 (sem versão fixa).
 
 ## Tabela
 
 | Bot | Modelo | Effort | Advisor |
 |---|---|---|---|
-| `assistant` | Sonnet 5.5 | medium | Opus 5.5 |
-| `tasker` | Sonnet 5.5 | high | Opus 5.5 |
-| `data-analytics` | Sonnet 5.5 | medium | Opus 5.5 |
-| `deploy-watch` | Sonnet 5.5 | medium | Opus 5.5 |
-| `qa` | Sonnet 5.5 | medium | Opus 5.5 |
-| `mobile-release` | Sonnet 5.5 | high | Opus 5.5 |
-| `treinador` | Sonnet 5.5 | medium | Opus 5.5 |
-| `pull-request-review` | Sonnet 5.5 | medium | Fable 5.2 |
-| `professor` | Opus 5.5 | high | Fable 5.2 |
-| `security` | Fable 5.2 | high | Fable 5.2 |
-| `triagem` | Sonnet 5.5 | medium | Opus 5.5 |
-| `workspace-cleanup` | Haiku 5.5 | medium | Sonnet 5.5 |
+| `assistant` | `sonnet` | medium | `opus` |
+| `tasker` | `sonnet` | high | `opus` |
+| `data-analytics` | `sonnet` | medium | `opus` |
+| `deploy-watch` | `sonnet` | medium | `opus` |
+| `qa` | `sonnet` | medium | `opus` |
+| `mobile-release` | `sonnet` | high | `opus` |
+| `treinador` | `sonnet` | medium | `opus` |
+| `pull-request-review` | `sonnet` | medium | `fable` |
+| `professor` | `opus` | high | `fable` |
+| `security` | `fable` | high | `fable` |
+| `triagem` | `sonnet` | medium | `opus` |
+| `workspace-cleanup` | `haiku` | medium | `sonnet` |
 
 Regra de composição, sempre crescente (dono, 2026-12-16 e 2026-12-18): o advisor é o modelo um degrau acima. Haiku usa Sonnet, Sonnet usa Opus, Opus usa Fable, e o Fable usa Fable. Um bot tem um advisor só para o chat e as automações; o `pull-request-review` tem chat em Sonnet e automação em Opus, e vale o degrau da automação (Fable), que concentra o volume.
 
-IDs: `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-fable-5-2`, `claude-haiku-5-5`. Effort: `low`, `medium`, `high`, `xhigh`.
+Modelo é sempre o apelido (`sonnet`, `opus`, `fable`, `haiku`), nunca um ID com versão: o apelido acompanha a última lançada. Effort: `low`, `medium`, `high`, `xhigh`.
 
 ## Automações
 
@@ -31,19 +31,19 @@ Cada automação grava o próprio modelo e effort (`orca automations edit <id> -
 
 | Função | Modelo | Effort |
 |---|---|---|
-| Revisão de PR (abertura e push) | Opus 5.5 | high |
-| Varredura de segurança e pentest | Fable 5.2 | high |
-| Análise diária de dependências | Opus 5.5 | high |
-| Revisão semanal de skills | Opus 5.5 | high |
-| Deploy de produção, release noturna | Sonnet 5.5 | high |
-| Fila automática, rodada diária e painel de status | Sonnet 5.5 | high |
-| Deploy de homologação, QA noturno | Sonnet 5.5 | medium |
-| Triagem (issue nova e rodada diária) | Sonnet 5.5 | medium |
-| Validação de repositórios locais e limpeza de workspaces | Haiku 5.5 | medium |
+| Revisão de PR (abertura e push) | `opus` | high |
+| Varredura de segurança e pentest | `fable` | high |
+| Análise diária de dependências | `opus` | high |
+| Revisão semanal de skills | `opus` | high |
+| Deploy de produção, release noturna | `sonnet` | high |
+| Fila automática, rodada diária e painel de status | `sonnet` | high |
+| Deploy de homologação, QA noturno | `sonnet` | medium |
+| Triagem (issue nova e rodada diária) | `sonnet` | medium |
+| Validação de repositórios locais e limpeza de workspaces | `haiku` | medium |
 
 ## Como aplicar
 
-1. O modelo do chat vem do padrão que o Orca guarda por bot e **vence** o `.claude/settings.json`: `orca bot set --bot <nome> --model <id> --effort <nível>`. Grave também `model`, `effortLevel` e `advisorModel` no `.claude/settings.json` do bot.
+1. O modelo do chat vem do padrão que o Orca guarda por bot e **vence** o `.claude/settings.json`: `orca bot set --bot <nome> --model <apelido> --effort <nível>`. Grave também `model`, `effortLevel` e `advisorModel` no `.claude/settings.json` do bot.
 2. O `advisorModel` é um por bot e vale para o chat e para as automações dele. Não há advisor por automação. O `orca bot set` não tem opção de advisor.
 3. A mudança vale para o chat no turno seguinte. Um chat que já tinha contexto grande volta ao padrão só ao reiniciar: o bot grava o estado nos itens, escreve um resumo e roda `orca bot new-chat` no próprio Home Chat.
 4. Confira no processo vivo (`--model` e `--effort` na linha de comando do `claude`) ou no `model` da última resposta do transcript. Não confie só no arquivo.
@@ -57,9 +57,9 @@ Decisão do dono, 2026-12-18: planejamento e orquestração são sempre Fable e 
 | Mecânica | Antigravity | `gemini-4-neon-low` |
 | Simples | Antigravity | `gemini-4-neon-medium` |
 | Média | Antigravity | `gemini-4-neon-high` |
-| Investigação | Claude | `claude-opus-5-5` `high` (`xhigh` após falha) |
+| Investigação | Claude | `opus` `high` (`xhigh` após falha) |
 | Alta com spec executável | Antigravity | `gemini-4-neon-high` + gate Opus `xhigh` |
-| Alta nas exceções (decisão aberta, P0, segredo, pagamento real, migration destrutiva, falha dupla) | Claude | `claude-opus-5-5` `xhigh` |
+| Alta nas exceções (decisão aberta, P0, segredo, pagamento real, migration destrutiva, falha dupla) | Claude | `opus` `xhigh` |
 
 Neon em todos os tiers braçais: no Terminal-Bench 4.1 o Hydrogen pontuou menos e custou mais por tarefa que o Neon. Carbon só na escalada. Detalhe e ressalvas em [MODELS.md §6.1](../../../MODELS.md#61-mão-de-obra-no-antigravity-worker-orca).
 
