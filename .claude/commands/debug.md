@@ -71,7 +71,7 @@ Task tool:
 
 ### Phase 4: Fix
 
-Investigation may run on a dirty tree, but before the first edit `git status --porcelain` must be empty. If it is not, stop and ask the user to commit or set aside their work: never stash or discard it.
+Investigation may run on a dirty tree, but before the first edit `git status --porcelain -uall -- ':(top,exclude).claude/agent-memory' ':(top,exclude).agent/Tasks' ':(top,exclude).agent/Plans'` must print nothing (the excluded paths hold agent memory, PRDs, specs, and plans; the fix never edits them). If it does, stop and ask the user to commit or set aside their work: never stash or discard it. On a resumed session, if the user confirms the loose changes are the interrupted fix, continue without requiring a commit and send them all through the gates.
 
 1. **Implement minimal fix**:
    - Change only what's necessary
@@ -135,9 +135,9 @@ Investigation may run on a dirty tree, but before the first edit `git status --p
 
 Only after the gates pass.
 
-1. **Check the tree** (`git status --porcelain -uall`) against what was reviewed, and remove generated artifacts that are not part of the fix.
+1. **Check the tree** (the Phase 4 `git status`) against what was reviewed. Undo only artifacts that the flow's commands generated; for any other difference, stop and ask.
 
-2. **Stage everything** (`git add -A`: new, renamed, and removed files included) **and commit with context**:
+2. **Stage everything** (`git add -A`: new, renamed, and removed files included), unstage the Phase 4 excluded paths (`git reset -q -- <the three paths>`, from the repository root), **and commit with context**:
    ```
    fix(scope): brief description
 
@@ -154,3 +154,4 @@ After investigation, provide:
 3. **Fix Applied**: What was changed
 4. **Test Added**: Description of regression test
 5. **Validation**: Results of lint/test/build and of the gates (`qa-runner`; lead or `code-reviewer` verdict)
+6. **Left loose**: changes under the excluded paths, if any
