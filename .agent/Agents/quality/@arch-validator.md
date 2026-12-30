@@ -82,7 +82,7 @@ libs/[scope]/[lib-type]/
 
 ### 3. Dependency Matrix
 
-A matriz de dependências vale como está em `.claude/CLAUDE.md` ("Matriz de dependências", com Shell e Data-Source); este agente não mantém cópia. Quando o `eslint.config.mjs` do projeto define `depConstraints` por tipo, ele é a fonte e a matriz é o resumo.
+A matriz de dependências vale como está em `.claude/CLAUDE.md` ("Matriz de dependências", com Shell e Data-Source); em projeto sem a matriz no `CLAUDE.md`, vale a seção 5.2 de `.agent/System/libs_architecture_pattern.md`. Este agente não mantém cópia. Quando o `eslint.config.mjs` do projeto define `depConstraints` por tipo, ele é a fonte e a matriz é o resumo.
 
 ---
 
@@ -224,22 +224,4 @@ SOLUTION:
 
 ## Integration with ESLint
 
-```json
-// .eslintrc.json
-{
-  "rules": {
-    "@nx/enforce-module-boundaries": [
-      "error",
-      {
-        "depConstraints": [
-          { "sourceTag": "type:feature", "onlyDependOnLibsWithTags": ["type:data-access", "type:ui", "type:util"] },
-          { "sourceTag": "type:data-access", "onlyDependOnLibsWithTags": ["type:domain", "type:util"] },
-          { "sourceTag": "type:domain", "onlyDependOnLibsWithTags": ["type:util"] },
-          { "sourceTag": "type:ui", "onlyDependOnLibsWithTags": ["type:ui", "type:util"] },
-          { "sourceTag": "type:util", "onlyDependOnLibsWithTags": ["type:util"] }
-        ]
-      }
-    ]
-  }
-}
-```
+A regra é `@nx/enforce-module-boundaries`, com `depConstraints` no `eslint.config.mjs`. Toda tag `type:*` em uso precisa de uma entrada, inclusive Shell e Data-Source, porque projeto cujas tags não casam com nenhuma restrição não pode depender de outra lib.

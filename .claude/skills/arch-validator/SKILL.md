@@ -46,7 +46,7 @@ Before validating, consult:
 
 ### Dependency Matrix
 
-A matriz de dependências vale como está em `.claude/CLAUDE.md` ("Matriz de dependências", com Shell e Data-Source); esta skill não mantém cópia. Quando o `eslint.config.mjs` do projeto define `depConstraints` por tipo, ele é a fonte e a matriz é o resumo.
+A matriz de dependências vale como está em `.claude/CLAUDE.md` ("Matriz de dependências", com Shell e Data-Source); em projeto sem a matriz no `CLAUDE.md`, vale a seção 5.2 de `.agent/System/libs_architecture_pattern.md`. Esta skill não mantém cópia. Quando o `eslint.config.mjs` do projeto define `depConstraints` por tipo, ele é a fonte e a matriz é o resumo.
 
 ## Commands
 

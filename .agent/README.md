@@ -1,6 +1,6 @@
 # .agent - AI Assistant Documentation Hub
 
-> **Read the project profile (`System/project_profile.md`) first. Consult the other documents on demand, only the section the task needs.**
+> **Read the project profile (`System/project_profile.md`), if it exists, first. Consult the other documents on demand, only the section the task needs.**
 
 ---
 
