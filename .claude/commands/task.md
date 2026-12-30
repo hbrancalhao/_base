@@ -49,6 +49,8 @@ Task tool:
 
 Implementer falhou validação 2× → escale UM tier: re-spawne com `model: opus` + histórico do erro.
 
+Implementer devolveu `BLOCKED on WORK-XXXX:` (`.claude/agents/implementer.md`, "Blocked Protocol") → leia o relato. Se um ajuste na spec resolve, corrija-a, volte-a para `status: pending` e reenvie com o relato; se falta decisão ou informação, pergunte ao usuário. Não rode os gates nem marque `done`, e isso não conta como as duas falhas de validação que escalam o modelo.
+
 ### Fase 3: Gates
 
 Compare sempre a tarefa inteira com a base remota, nunca `HEAD~1` (a tarefa pode ter vários commits): `git fetch origin [base]` e o range `origin/[base]...HEAD`.

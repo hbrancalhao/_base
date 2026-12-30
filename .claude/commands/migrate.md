@@ -28,7 +28,18 @@ Migrate legacy Angular/TypeScript patterns to modern equivalents.
 
 Extract migration type, scope, and mode from $ARGUMENTS.
 
-### 2. Run Migration Scan
+### 2. Resolve Base
+
+Before the scan, in both modes (the default scope, `affected`, depends on the base): resolve `[base]` (`refactor` e `chore` usam a linha de feature em "Base das PRs" do project_profile.md §3; vazia: pergunte) and run `git fetch origin [base]`.
+
+### 3. Prepare the Working Tree (`--mode=fix` only)
+
+1. Require a clean tree (`git status --porcelain` empty). If it is not, stop and ask: never stash or discard.
+2. Choose the branch before the scan:
+   - Explicit scope: create the working branch with `git switch --no-track -c refactor/migrate-[type]-[date] origin/[base]` (o `type` de branch é `refactor` ou `chore`, conforme `.agent/SOPs/git_commit_instructions.md`; nunca `migration/`)
+   - `affected`: stay on the current branch, because the scope is its work. If nothing is affected, say so and ask for a scope.
+
+### 4. Run Migration Scan
 
 ```
 @migration-assistant
@@ -37,7 +48,7 @@ Extract migration type, scope, and mode from $ARGUMENTS.
   mode: [parsed mode]
 ```
 
-### 3. Report Mode (default)
+### 5. Report Mode (default)
 
 Generate migration report showing:
 - Files affected
@@ -46,24 +57,24 @@ Generate migration report showing:
 - Risks and breaking changes
 - Recommended migration order
 
-### 4. Fix Mode
+### 6. Fix Mode
 
-When `--mode=fix`:
-1. Resolve `[base]` (`refactor` e `chore` usam a linha de feature em "Base das PRs" do project_profile.md §3; vazia: pergunte) e rode `git fetch origin [base]`
-2. Create a working branch from `origin/[base]`: `refactor/migrate-[type]-[date]` (o `type` de branch é `refactor` ou `chore`, conforme `.agent/SOPs/git_commit_instructions.md`; nunca `migration/`)
-3. Apply migrations file by file
-4. Run `npx nx affected -t lint --base=origin/[base]` after each batch
-5. Run `npx nx affected -t test --base=origin/[base]` after all changes
-6. Run `npx nx affected -t build --base=origin/[base]` for final validation
-7. Gates: `qa-runner` (contra `origin/[base]`) → `code-reviewer` (diff da migração contra `origin/[base]`, incluindo o que não foi commitado, como no `/review`)
-8. Report results
+When `--mode=fix`, after steps 2 to 4:
+1. Apply migrations file by file
+2. Run `npx nx affected -t lint --base=origin/[base]` after each batch
+3. Run `npx nx affected -t test --base=origin/[base]` after all changes
+4. Run `npx nx affected -t build --base=origin/[base] --exclude=<excluidos>` for final validation (<excluidos> = "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio)
+5. Gates: `qa-runner` (contra `origin/[base]`) → `code-reviewer` (diff da migração contra `origin/[base]`, incluindo o que não foi commitado, como no `/review`)
+6. Report results
 
-### 5. Post-Migration Validation
+### 7. Post-Migration Validation
 
 ```bash
 # [base]: `refactor` e `chore` usam a linha de feature em "Base das PRs" do project_profile.md §3; vazia: pergunte
 git fetch origin [base]
-npx nx affected -t lint test build --base=origin/[base]
+npx nx affected -t lint test --base=origin/[base]
+npx nx affected -t build --base=origin/[base] --exclude=<excluidos>
+# <excluidos>: "Projetos fora do build afetado" do project_profile.md §2; sem --exclude se "nenhum" ou vazio
 ```
 
 ## Migration Order (when using `all`)

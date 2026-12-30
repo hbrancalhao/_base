@@ -349,8 +349,8 @@ module.exports = {
 ```
 1. Developer faz mudanca
    ↓
-2. Pre-commit hook: nx affected -t lint test
-   ↓ (se falhar, commit bloqueado)
+2. Gate manual antes do commit: nx affected -t lint test build
+   ↓ (se falhar, não commitar)
 3. Push para branch
    ↓
 4. PR criado
@@ -373,7 +373,7 @@ module.exports = {
 1. **Jest com preset compartilhado** - config consistente em todo pacote
 2. **Testes unitarios nos Use Cases** - mock dos ports
 3. **ESLint com module boundaries** - arquitetura enforced automaticamente
-4. **Pre-commit hooks** - lint e test antes de cada commit
+4. **Gate antes do commit** - lint, test e build manuais; o hook `commit-msg` só valida a mensagem
 5. **Affected commands** - so testa o que mudou
 6. **Cache de build** - evita re-executar o que nao mudou
 7. **CI em PRs** - lint + test + build no pipeline
