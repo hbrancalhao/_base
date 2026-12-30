@@ -71,6 +71,8 @@ Task tool:
 
 ### Phase 4: Fix
 
+Before the first edit, run `git status --porcelain -uall` and note what is already modified or untracked: that is the user's work. If there is any, warn the user and ask whether to continue, without stashing or discarding. If the fix needs one of those files, stop and ask.
+
 1. **Implement minimal fix**:
    - Change only what's necessary
    - Don't refactor unrelated code
@@ -112,7 +114,7 @@ Task tool:
          Run the affected pipeline against base origin/[base].
          Report failures per project. Do not fix anything.
      ```
-   - With QA green, measure the whole fix diff. The commit does not exist yet, so `origin/[base]...HEAD` would miss it:
+   - With QA green, measure the whole fix diff. The commit does not exist yet, so `origin/[base]...HEAD` would miss it (the user's work may be counted too, which only makes the review stricter):
      ```bash
      # one block: the variable does not survive between shell calls
      cd "$(git rev-parse --show-toplevel)"   # in a subdirectory, ls-files -o lists only that subdirectory
@@ -133,12 +135,13 @@ Task tool:
 
 Only after the gates pass.
 
-1. **Stage the reviewed files explicitly**, including the new test:
+1. **Stage only the files you edited** (or `implementer` reported), including the new test, and check the index:
    ```bash
-   git add <reviewed files>
+   git add -- <fix files>
+   git diff --cached --name-only
    ```
 
-2. **Create commit with context**:
+2. **Create commit with context**, naming the paths (`git commit -- <fix files>`) so that anything the user had staged stays out:
    ```
    fix(scope): brief description
 
@@ -155,3 +158,4 @@ After investigation, provide:
 3. **Fix Applied**: What was changed
 4. **Test Added**: Description of regression test
 5. **Validation**: Results of lint/test/build and of the gates (`qa-runner`; lead or `code-reviewer` verdict)
+6. **Left out**: the user's changes that were not committed, if any
