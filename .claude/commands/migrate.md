@@ -45,7 +45,7 @@ git -c core.quotePath=false ls-files -o --exclude-standard                   # n
 
 ### 3. Prepare the Working Tree (`--mode=fix` only)
 
-1. Require a clean tree: `git status --porcelain -uall -- ':(top,exclude).claude/agent-memory' ':(top,exclude).agent/Tasks' ':(top,exclude).agent/Plans'` prints nothing (the migration never edits the excluded paths). If it does, stop and ask: never stash or discard.
+1. Require a clean tree: `git status --porcelain -uall -- ':(top,exclude).claude/agent-memory' ':(top,exclude).agent/Tasks' ':(top,exclude).agent/Plans'` prints nothing (the migration never edits the excluded paths). If it does, stop and ask: never stash or discard. Also, with no exclusion, `git diff --cached --quiet` must succeed and `git status` must show no merge, rebase, cherry-pick, or revert in progress; otherwise stop and ask before the first edit, without touching the stage.
 2. Choose the branch before the scan:
    - Explicit scope: create the working branch with `git switch --no-track -c refactor/migrate-[type]-[date] origin/[base]` (o `type` de branch é `refactor` ou `chore`, conforme `.agent/SOPs/git_commit_instructions.md`; nunca `migration/`)
    - `affected`: stay on the current branch, because the scope is its work. With a detached HEAD, or on `[base]`, the "Branch de produção", or any branch listed in "Base das PRs" (project_profile.md §3), ask for an explicit scope.
