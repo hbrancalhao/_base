@@ -139,7 +139,7 @@ stack:
 2. Revisa DEV_PRD, marca "aprovado"
 3. /spec                       → Gera spec executável
 4. /task                       → Implementa a spec
-5. Hooks validam lint/test/build no commit
+5. Gate manual de lint/test/build antes do commit (o hook só valida a mensagem)
 ```
 
 ### Antes do primeiro `/task` com worktree: `.gitignore` do projeto

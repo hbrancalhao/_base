@@ -3,7 +3,7 @@ name: qa-runner
 description: >
   Mechanical QA pipeline runner. Executes nx affected lint/test/build (or scoped targets),
   extracts failures into a structured report, never fixes code. Cheap validation step
-  used by /task.
+  used by /task and /debug.
 tools: Read, Glob, Grep, Bash
 model: haiku
 permissionMode: default
