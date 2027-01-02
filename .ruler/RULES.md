@@ -19,12 +19,12 @@ Os comandos que chamam agentes, como `/plan`, `/spec`, `/task`, `/review`, `/pen
 
 ### Agentes em uso (`.claude/agents/`)
 
-| Fluxo       | Agentes                                                  | Comando            |
-| ----------- | -------------------------------------------------------- | ------------------ |
-| Planejar    | `bug-investigator`, `enhancement-analyst`, `prd-writer`  | `/plan`            |
-| Especificar | `spec-writer`                                            | `/spec`            |
-| Implementar | `implementer` → `qa-runner` → `code-reviewer`            | `/task`, `/review` |
-| Auditar     | `security-auditor`, `architecture-reviewer`, `pentester` | `/pentest`         |
+| Fluxo       | Agentes                                                  | Comando                      |
+| ----------- | -------------------------------------------------------- | ---------------------------- |
+| Planejar    | `bug-investigator`, `enhancement-analyst`, `prd-writer`  | `/plan`                      |
+| Especificar | `spec-writer`                                            | `/spec`                      |
+| Implementar | `implementer` → `qa-runner` → `code-reviewer`            | `/task`, `/debug`, `/review` |
+| Auditar     | `security-auditor`, `architecture-reviewer`, `pentester` | `/pentest`                   |
 
 ---
 
