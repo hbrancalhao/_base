@@ -236,7 +236,7 @@ O apelido abre a última versão que o Claude Code instalado conhece, então man
 | `enhancement-analyst` | 🧠 T2 | `opus` | `high` | Impacto de melhoria contra a base de regras de negócio | Análise de impacto com contexto de domínio |
 | `pentester` | 🧠 T2 | `opus` | `xhigh` | Red team OWASP (web/api/mobile/supply-chain) | Adversarial por definição; recall é o produto |
 | `security-auditor` | 🧠 T2 | `opus` | `xhigh` | SAST, secret scan, SCA, pinagem | Falso-negativo é caro; effort alto = mais cobertura |
-| `implementer` | ⚙️ T3 | `sonnet` | `high` | Implementa UMA spec end-to-end (teammate) | Segue spec já decidida; sonnet entrega no orçamento certo |
+| `implementer` | ⚙️ T3 | `sonnet` | `high` | Implementa UMA spec end-to-end (teammate) e escreve a correção do `/debug` | Segue spec ou diagnóstico já decidido; sonnet entrega no orçamento certo |
 | `spec-writer` | 🧠 T2 | `opus` | `high` | Converte PRD aprovada em spec executável | A spec decide o que o executor faz: erro aqui vira retrabalho barato só na aparência (decisão do dono, 2026-12-18) |
 | `qa-runner` | 🔧 T4 | `haiku` | — | Roda lint/test/build e reporta — nunca corrige | Roda comando e extrai falha — zero julgamento |
 
@@ -329,7 +329,7 @@ O conteúdo (checklist, comandos, formato de output) mora na `SKILL.md`; o agent
 | `/task` | `implementer` → `qa-runner` (sempre) → revisão do lead (diff ≤ ~300 linhas em `origin/[base]...HEAD`) ou `code-reviewer` (diff maior) | T3 → T4 → T1 (lead) ou T1 xhigh | review do diff |
 | `/review` | `code-reviewer` | T1 xhigh | — |
 | `/pentest` | `pentester` (+ skills `pentest-*`) | T2 xhigh | relatório com PoC e CVSS |
-| `/debug` | `bug-investigator` → correção do lead → `qa-runner` (sempre) → revisão do lead (diff ≤ ~300 linhas, do `git merge-base origin/[base] HEAD` à árvore de trabalho, mais os não rastreados) ou `code-reviewer` (diff maior) | T2 xhigh → T1 (lead) → T4 → T1 (lead) ou T1 xhigh | hipótese confirmada com evidência; review do diff antes do commit |
+| `/debug` | `bug-investigator` → `implementer` (correção, sem commit) → `qa-runner` (sempre) → revisão do lead (diff ≤ ~300 linhas, do `git merge-base origin/[base] HEAD` à árvore de trabalho, mais os não rastreados) ou `code-reviewer` (diff maior) | T2 xhigh → T3 → T4 → T1 (lead) ou T1 xhigh | hipótese confirmada com evidência; review do diff antes do commit |
 | `/migrate` | skill `migration-assistant` | T3 high | `qa-runner` → `code-reviewer` |
 
 ---

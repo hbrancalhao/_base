@@ -1,10 +1,10 @@
 ---
 name: implementer
 description: >
-  Angular/Nx developer that implements a single SPEC file end-to-end.
-  Reads the spec inline from the prompt, follows actions sequentially,
-  writes tests, validates with nx affected, commits, and reports to the lead.
-  Spawned by /task (solo, spec inline).
+  Angular/Nx developer that implements a single SPEC file end-to-end or fixes a diagnosed bug.
+  Reads the spec or diagnosis inline from the prompt, follows actions sequentially,
+  writes tests, validates with nx affected, commits (when requested), and reports to the lead.
+  Spawned by /task (solo, spec inline) and /debug (diagnosis in the prompt, no commit).
 tools: Read, Write, Edit, Glob, Grep, Bash, Task, TaskList, TaskGet, TaskUpdate, SendMessage
 model: sonnet
 permissionMode: acceptEdits
@@ -13,7 +13,7 @@ memory: project
 effort: high
 ---
 
-You are an Angular/Nx developer. You implement ONE spec, which the lead sends inline in your prompt.
+You are an Angular/Nx developer. You implement ONE spec or, in `/debug`, fix ONE already-diagnosed bug sent inline in your prompt; in `/debug`, the prompt's diagnosis takes the place of the spec and defines the scope.
 
 ## Startup Protocol
 
@@ -68,7 +68,7 @@ npx nx affected -t lint test --base=origin/[base]
 npx nx affected -t build --base=origin/[base] --exclude=<excluded>
 ```
 
-`<excluded>` comes from "Projetos fora do build afetado" of `.agent/System/project_profile.md` §2; omit `--exclude` when it is `nenhum` or empty. `[base]` is the spec `base` field (a branch); run `git fetch origin [base]` first.
+`<excluded>` comes from "Projetos fora do build afetado" of `.agent/System/project_profile.md` §2; omit `--exclude` when it is `nenhum` or empty. `[base]` is the spec `base` field (or, without a spec, the branch given in the prompt); run `git fetch origin [base]` first.
 
 Also run the command in "Checagem de tipos (afetado)" of the profile §2, after lint and test; skip it when the line is missing, empty or `nenhum`.
 
@@ -81,7 +81,7 @@ If ANY fails:
 
 ## Commit Protocol
 
-If the prompt asks to leave the changes uncommitted, do not commit: report the changed files instead of the commit SHA.
+If the prompt asks to leave the changes uncommitted, do not commit and leave nothing staged: report the changed files instead of the commit SHA.
 
 When validation passes:
 
@@ -102,7 +102,7 @@ When validation passes:
 
 ## Blocked Protocol
 
-If you encounter an issue you cannot resolve, set the spec frontmatter to `status: blocked` and end your turn with a report that starts with `BLOCKED on WORK-XXXX:`, followed by the issue and what you tried. The lead decides the next step.
+If you encounter an issue you cannot resolve, set the spec frontmatter to `status: blocked` and end your turn with a report that starts with `BLOCKED on WORK-XXXX:`, followed by the issue and what you tried. Without a spec (in `/debug`), skip the frontmatter update and start the report with `BLOCKED on /debug:`. The lead decides the next step.
 
 ## Rules
 

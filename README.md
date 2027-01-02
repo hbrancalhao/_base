@@ -48,7 +48,7 @@ O único hook é o `commit-msg` do husky, que roda o commitlint na mensagem do c
 ├── enhancement-analyst.md    → Analisa melhorias (business rules, reuso)
 ├── prd-writer.md             → Cria DEV_PRDs legíveis para review
 ├── spec-writer.md            → Converte PRDs em specs executáveis
-└── implementer.md            → Teammate que implementa 1 spec end-to-end
+└── implementer.md            → Teammate que implementa 1 spec end-to-end e escreve a correção do /debug
 
 .codex/agents/                → Perfis TOML equivalentes para subagentes Codex
 └── mesmos papéis e context pack de `.claude/agents/`
