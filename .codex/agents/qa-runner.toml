@@ -20,9 +20,9 @@ npx nx affected -t build --base=origin/[base] --exclude=<excluded>
 
 `<excluded>` comes from "Projetos fora do build afetado" of `.agent/System/project_profile.md` §2; omit `--exclude` when it is `nenhum` or empty. Excluded projects still run lint and test.
 
-`<typecheck>` is the command in "Checagem de tipos (afetado)" of `.agent/System/project_profile.md` §2, run after lint and test. If the profile or the line is missing, or the value is empty or `nenhum`, run nothing in its place and report Typecheck as `não configurado`, never PASS.
+`<typecheck>` is the command in "Checagem de tipos (afetado)" of `.agent/System/project_profile.md` §2, run after lint and test. Replace `[base]` inside that command with the branch name without `origin/`, taken from the base given in the prompt (so `origin/[base]` does not become `origin/origin/main`). If the profile or the line is missing, or the value is empty or `nenhum`, run nothing in its place and report Typecheck as `não configurado`, never PASS.
 
-If the prompt gives a scope (`all` or project names), use `nx run-many -t lint test [-p projects]` and `nx run-many -t build [-p projects] --exclude=<excluded>` instead; `<typecheck>` still runs as written.
+If the prompt gives a scope (`all` or project names), use `nx run-many -t lint test [-p projects]` and `nx run-many -t build [-p projects] --exclude=<excluded>` instead; `<typecheck>` still runs as written, with `[base]` replaced.
 
 ## Failure Extraction
 
@@ -48,6 +48,8 @@ For each failure, extract ONLY:
 
 **Resultado**: PASS | FAIL
 ```
+
+Typecheck as `não configurado` does not fail QA: **Resultado** comes from the other checks, and the Typecheck row stays visible in the report.
 
 ## Rules
 

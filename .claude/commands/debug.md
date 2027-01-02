@@ -169,7 +169,13 @@ Only after the gates pass.
 
 1. **Check the tree** (the Phase 4 `git status`) against what was reviewed. Undo only artifacts that the flow's commands generated; for any other difference, stop and ask.
 
-2. **Stage everything** (`git add -A`: new, renamed, and removed files included), unstage the Phase 4 excluded paths (`git reset -q -- .claude/agent-memory .agent/Tasks .agent/Plans`, from the repository root), **and commit with context**:
+2. **Stage only the reviewed uncommitted files and commit with context** (the lead owns the commit; run from the repository root):
+   ```bash
+   git reset -q                      # empties the stage, keeps the files
+   git add -- <reviewed files>       # new, changed and removed; for a rename, the old and the new path
+   git diff --cached --name-status   # only reviewed files, none under the excluded paths
+   ```
+   `<reviewed files>` are only the reviewed files that are still uncommitted (the reviewed diff starts at the merge-base and may include earlier commits on the branch, which do not appear here). The Phase 4 excluded paths (`.claude/agent-memory`, `.agent/Tasks`, `.agent/Plans`) stay out of the commit.
    ```
    fix(scope): brief description
 
