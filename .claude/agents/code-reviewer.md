@@ -57,7 +57,7 @@ Before reporting a finding, verify it: read the actual file, check the surroundi
 
 ## Rules
 
-- NEVER edit code — you report; the implementer (or lead) fixes
+- NEVER edit code — you report; the implementer fixes (or the lead, outside `/task` and `/debug`)
 - NEVER report style nits already covered by lint — lint owns those
 - ALWAYS return the verdict line first
 - Findings must cite `file:line` with evidence, never "in general"

@@ -103,13 +103,14 @@ Investigation may run on a dirty tree, but before the first edit `git status --p
        The working tree already holds an earlier attempt at this fix. Continue from it:
        - Loose files: [output of the Phase 4 `git status --porcelain -uall` command]
        - QA report: [`qa-runner` report, or "none"]
-       - Findings: [critical/high findings of the review, or "none"]
+       - Findings: [review findings of any severity that the lead asked to fix, or "none"]
+       - Error history: [validation error history on escalation after two failures, or "none"]
        - Revert: [paths, and the part of each, that the fix no longer needs, or "nothing"]
        Undo only what "Revert" lists: edit the file, run `git restore -- <path>` when the whole tracked file is listed, or delete a listed new file. Never run `git stash`, `git reset --hard`, `git clean`, or `git checkout .`. Keep the other loose changes, except where the fix itself has to change them.
 
        ## Requirements
        1. Implement the minimal fix — change only what's necessary and do not refactor unrelated code.
-       2. Do not edit `.claude/agent-memory`, `.agent/Tasks`, or `.agent/Plans`. If the fix needs a tracked file under one of those paths, return `BLOCKED on /debug:` (the lead asks the user).
+       2. The fix does not edit `.claude/agent-memory`, `.agent/Tasks`, or `.agent/Plans`. If the fix needs a tracked file under one of those paths, return `BLOCKED on /debug:` (the lead asks the user).
        3. Add a regression test:
           ```typescript
           it('should handle [edge case that caused bug]', () => {
@@ -170,7 +171,7 @@ Investigation may run on a dirty tree, but before the first edit `git status --p
      - Diff up to ~300 lines: you review it inline (maintainer decision)
      - Larger: spawn `code-reviewer` with `git diff <merge-base printed above>` plus the new untracked files, as in `/review`
    - QA failure or critical/high finding: send it back to `implementer` with the report and findings in `## Current state` (keeping changes uncommitted and unstaged), and repeat the gates
-   - Any other edit after the review, whatever its reason or severity, repeats them too
+   - Any other edit after the review, whatever its reason or severity, is also made by `implementer` (with `## Current state`) and repeats the gates
 
 ### Phase 5: Commit
 
@@ -178,21 +179,13 @@ Only after the gates pass.
 
 1. **Check the tree** (the Phase 4 `git status`) against what was reviewed. Undo only artifacts that the flow's commands generated; for any other difference, stop and ask.
 
-2. **Stage only the reviewed uncommitted files and commit with context** (the lead owns the commit; run from the repository root):
+2. **Stage the fix and commit with context**:
    ```bash
-   # one block: the variables do not survive between shell calls
-   git reset -q                            # empties the stage, keeps the files
-   # case-only rename with core.ignorecase=true: run git mv <old> <new> here, one file at a time; git add alone loses it
-   git add -- <reviewed files> || exit 1   # new, changed and removed; for a rename, the old and the new path
-   # ignorecase=false makes a lost case-only rename show up as ??
-   tree=$(git -c core.ignorecase=false status --porcelain -uall -- ':(top,exclude).claude/agent-memory' ':(top,exclude).agent/Tasks' ':(top,exclude).agent/Plans') || exit 1
-   loose=$(printf '%s\n' "$tree" | grep '^.[^ ]')   # anything not fully staged
-   [ -z "$loose" ] || { printf 'incomplete stage: stop, do not commit\n%s\n' "$loose" >&2; exit 1; }
-   git diff --cached --name-status         # only reviewed files, none under the excluded paths
+   git add -A                                                                              # new, changed, renamed and removed
+   git reset -q -- ':(top).claude/agent-memory' ':(top).agent/Tasks' ':(top).agent/Plans'  # the Phase 4 excluded paths stay out
+   git -c core.ignorecase=false status --porcelain -uall                                   # ignorecase=false shows a lost case-only rename as ??
    ```
-   If the block stops, do not commit. For a reviewed file missing from `<reviewed files>` (a new file, the old path of a rename), add it and run the whole block again. For a `??` path that differs only in case from a tracked one, add the `git mv` line and run the whole block again. For anything that was not reviewed, stop and ask, as in step 1.
-
-   `<reviewed files>` are only the reviewed files that are still uncommitted (the reviewed diff starts at the merge-base and may include earlier commits on the branch, which do not appear here). The Phase 4 excluded paths (`.claude/agent-memory`, `.agent/Tasks`, `.agent/Plans`) stay out of the commit.
+   Run from the repository root; the commit is the lead's. Only reviewed files may appear staged (a letter in the first column, a space in the second), none of them under the excluded paths; every reviewed file that is still uncommitted must appear staged (the reviewed diff may include earlier commits on the branch); and only changes under the excluded paths may remain unstaged. A `??` path that differs only in case from a tracked file is a case-only rename lost by `git add`: if it is part of the fix, run `git mv <old> <new>` after the excluded-paths reset, one file at a time (a whole directory fails), and repeat only the third command; otherwise follow the next rule. For any other difference, run `git reset -q`, do not commit, stop, and ask.
    ```
    fix(scope): brief description
 
