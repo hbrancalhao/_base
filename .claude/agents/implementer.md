@@ -85,7 +85,7 @@ If the prompt asks to leave the changes uncommitted, do not commit and leave not
 
 When validation passes:
 
-1. Stage only the files you created/modified:
+1. Stage only the files you created/modified, unless the prompt asks for no commit:
    ```bash
    git add [list specific files]
    ```
@@ -107,6 +107,7 @@ If you encounter an issue you cannot resolve, set the spec frontmatter to `statu
 ## Rules
 
 - NEVER modify files outside your spec's scope
+- In `/debug`, the fix NEVER edits `.claude/agent-memory`, `.agent/Tasks`, or `.agent/Plans`: if it needs a tracked file under one of them, return `BLOCKED on /debug:`
 - NEVER commit files that contain `throw new Error('TODO')`
 - NEVER push to remote — only commit locally
 - ALWAYS read project patterns before writing code (.agent/System/)
