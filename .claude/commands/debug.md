@@ -185,7 +185,7 @@ Only after the gates pass.
    git reset -q -- ':(top).claude/agent-memory' ':(top).agent/Tasks' ':(top).agent/Plans'  # the Phase 4 excluded paths stay out
    git -c core.ignorecase=false status --porcelain -uall                                   # ignorecase=false shows a lost case-only rename as ??
    ```
-   The commit is the lead's. Every reviewed file that is still uncommitted must appear staged (a letter in the first column, a space in the second; the reviewed diff may include earlier commits on the branch), and only changes under the excluded paths may remain unstaged. A `??` path that differs only in case from a tracked file is a case-only rename lost by `git add`: if it is part of the fix, run `git mv <old> <new>` after the excluded-paths reset, one file at a time (a whole directory fails), and repeat only the third command; otherwise follow the next rule. For any other difference, run `git reset -q`, do not commit, stop, and ask.
+   Run from the repository root; the commit is the lead's. Only reviewed files may appear staged (a letter in the first column, a space in the second), none of them under the excluded paths; every reviewed file that is still uncommitted must appear staged (the reviewed diff may include earlier commits on the branch); and only changes under the excluded paths may remain unstaged. A `??` path that differs only in case from a tracked file is a case-only rename lost by `git add`: if it is part of the fix, run `git mv <old> <new>` after the excluded-paths reset, one file at a time (a whole directory fails), and repeat only the third command; otherwise follow the next rule. For any other difference, run `git reset -q`, do not commit, stop, and ask.
    ```
    fix(scope): brief description
 
