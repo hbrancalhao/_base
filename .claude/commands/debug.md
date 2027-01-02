@@ -103,7 +103,7 @@ Investigation may run on a dirty tree, but before the first edit `git status --p
        The working tree already holds an earlier attempt at this fix. Continue from it:
        - Loose files: [output of the Phase 4 `git status --porcelain -uall` command]
        - QA report: [`qa-runner` report, or "none"]
-       - Findings: [critical/high findings of the review, or "none"]
+       - Findings: [review findings of any severity that the lead asked to fix, or "none"]
        - Error history: [validation error history on escalation after two failures, or "none"]
        - Revert: [paths, and the part of each, that the fix no longer needs, or "nothing"]
        Undo only what "Revert" lists: edit the file, run `git restore -- <path>` when the whole tracked file is listed, or delete a listed new file. Never run `git stash`, `git reset --hard`, `git clean`, or `git checkout .`. Keep the other loose changes, except where the fix itself has to change them.
@@ -181,11 +181,11 @@ Only after the gates pass.
 
 2. **Stage the fix and commit with context**:
    ```bash
-   git add -A                                                        # new, changed, renamed and removed
-   git reset -q -- .claude/agent-memory .agent/Tasks .agent/Plans    # the Phase 4 excluded paths stay out
-   git diff --cached --name-status                                   # must match the reviewed uncommitted files
+   git add -A                                                                              # new, changed, renamed and removed
+   git reset -q -- ':(top).claude/agent-memory' ':(top).agent/Tasks' ':(top).agent/Plans'  # the Phase 4 excluded paths stay out
+   git -c core.ignorecase=false status --porcelain -uall                                   # ignorecase=false shows a lost case-only rename as ??
    ```
-   Run from the repository root; the commit is the lead's. If the list does not match the reviewed uncommitted files (the reviewed diff may include earlier commits on the branch), run `git reset -q`, do not commit, stop, and ask. A case-only rename disappears on a case-insensitive filesystem: if it is part of the fix, run `git mv <old> <new>` after `git reset` and before `git diff`; if it is not, stop and ask.
+   The commit is the lead's. Every reviewed file that is still uncommitted must appear staged (a letter in the first column, a space in the second; the reviewed diff may include earlier commits on the branch), and only changes under the excluded paths may remain unstaged. A `??` path that differs only in case from a tracked file is a case-only rename lost by `git add`: if it is part of the fix, run `git mv <old> <new>` after the excluded-paths reset, one file at a time (a whole directory fails), and repeat only the third command; otherwise follow the next rule. For any other difference, run `git reset -q`, do not commit, stop, and ask.
    ```
    fix(scope): brief description
 
