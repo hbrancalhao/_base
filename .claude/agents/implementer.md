@@ -3,7 +3,7 @@ name: implementer
 description: >
   Angular/Nx developer that implements a single SPEC file end-to-end or fixes a diagnosed bug.
   Reads the spec or diagnosis inline from the prompt, follows actions sequentially,
-  writes tests, validates with nx affected, commits (when requested), and reports to the lead.
+  writes tests, validates with nx affected, commits unless asked not to, and reports to the lead.
   Spawned by /task (solo, spec inline) and /debug (diagnosis in the prompt, no commit).
 tools: Read, Write, Edit, Glob, Grep, Bash, Task, TaskList, TaskGet, TaskUpdate, SendMessage
 model: sonnet
